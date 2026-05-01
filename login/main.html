@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background: #0f172a;
+      color: white;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #020617;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      border-right: 1px solid #1e293b;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 20px;
+    }
+
+    .menu-item {
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-item:hover {
+      background: #1e293b;
+    }
+
+    /* Right side */
+    .content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    iframe {
+      width: 360px;
+      height: 450px;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>My App</h2>
+
+    <div class="menu-item">Home</div>
+    <div class="menu-item">Profile</div>
+    <div class="menu-item">Settings</div>
+    <div class="menu-item">Help</div>
+  </div>
+
+  <!-- Right Content -->
+  <div class="content">
+    <iframe src="login.html"></iframe>
+  </div>
+
+</body>
+</html>

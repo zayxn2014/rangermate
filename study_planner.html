@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study Planner</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#0f1729] text-white min-h-screen">
+
+<div class="max-w-5xl mx-auto p-5">
+  <h1 class="text-2xl font-bold mb-2">Smart Study Planner</h1>
+  <p class="text-sm text-gray-400 mb-4">Stay focused, stay ahead!</p>
+
+  <!-- Tabs -->
+  <div class="flex gap-4 border-b border-gray-700 mb-4">
+    <button class="tab-btn text-indigo-400 border-b-2 border-indigo-400" data-tab="timetable">Timetable</button>
+    <button class="tab-btn text-gray-400" data-tab="homework">Homework</button>
+    <button class="tab-btn text-gray-400" data-tab="exams">Exams</button>
+  </div>
+
+  <!-- Timetable -->
+  <div id="tab-timetable" class="tab-content">
+    <button onclick="openModal('study')" class="bg-indigo-500 px-3 py-1 rounded mb-3">Add Session</button>
+    <div id="timetableGrid"></div>
+  </div>
+
+  <!-- Homework -->
+  <div id="tab-homework" class="tab-content hidden">
+    <button onclick="openModal('homework')" class="bg-indigo-500 px-3 py-1 rounded mb-3">Add Homework</button>
+    <div id="homeworkList"></div>
+  </div>
+
+  <!-- Exams -->
+  <div id="tab-exams" class="tab-content hidden">
+    <button onclick="openModal('exam')" class="bg-indigo-500 px-3 py-1 rounded mb-3">Add Exam</button>
+    <div id="examList"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center">
+  <div class="bg-[#1e293b] p-5 rounded-xl w-80 text-white" id="modalContent"></div>
+</div>
+
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let data = JSON.parse(localStorage.getItem('planner')) || [];
+
+let editId = null;
+let editType = null;
+
+// Save
+function save(){
+  localStorage.setItem('planner', JSON.stringify(data));
+}
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>{
+      b.classList.remove('text-indigo-400','border-b-2','border-indigo-400');
+      b.classList.add('text-gray-400');
+    });
+
+    btn.classList.add('text-indigo-400','border-b-2','border-indigo-400');
+    btn.classList.remove('text-gray-400');
+
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.add('hidden'));
+    document.getElementById('tab-'+btn.dataset.tab).classList.remove('hidden');
+  }
+});
+
+// Modal
+function openModal(type){
+  const m = document.getElementById('modal');
+  const c = document.getElementById('modalContent');
+  m.classList.remove('hidden');
+
+  let title = editId ? "Update" : "Add";
+  let content = '';
+
+  if(type==='study'){
+    content = `
+    <div class="flex justify-between mb-2">
+      <h2>${title} Study</h2>
+      <button onclick="closeModal()">✖</button>
+    </div>
+
+    <input id="studySub" placeholder="Subject" class="w-full p-2 mb-2 bg-[#334155] rounded">
+    <select id="studyDay" class="w-full p-2 mb-2 bg-[#334155] rounded">
+      ${DAYS.map(d=>`<option>${d}</option>`).join('')}
+    </select>
+    <input id="studyStart" type="time" class="w-full p-2 mb-2 bg-[#334155] rounded">
+    <input id="studyEnd" type="time" class="w-full p-2 mb-2 bg-[#334155] rounded">
+
+    <button onclick="addStudy()" class="bg-indigo-500 w-full p-2 rounded">${title}</button>
+    `;
+  }
+
+  if(type==='homework'){
+    content = `
+    <div class="flex justify-between mb-2">
+      <h2>${title} Homework</h2>
+      <button onclick="closeModal()">✖</button>
+    </div>
+
+    <input id="hwTitle" placeholder="Title" class="w-full p-2 mb-2 bg-[#334155] rounded">
+    <input id="hwSub" placeholder="Subject" class="w-full p-2 mb-2 bg-[#334155] rounded">
+    <input id="hwDate" type="date" class="w-full p-2 mb-2 bg-[#334155] rounded">
+
+    <button onclick="addHomework()" class="bg-indigo-500 w-full p-2 rounded">${title}</button>
+    `;
+  }
+
+  if(type==='exam'){
+    content = `
+    <div class="flex justify-between mb-2">
+      <h2>${title} Exam</h2>
+      <button onclick="closeModal()">✖</button>
+    </div>
+
+    <input id="examTitle" placeholder="Title" class="w-full p-2 mb-2 bg-[#334155] rounded">
+    <input id="examSub" placeholder="Subject" class="w-full p-2 mb-2 bg-[#334155] rounded">
+    <input id="examDate" type="date" class="w-full p-2 mb-2 bg-[#334155] rounded">
+
+    <button onclick="addExam()" class="bg-indigo-500 w-full p-2 rounded">${title}</button>
+    `;
+  }
+
+  c.innerHTML = content;
+}
+
+// Close modal
+function closeModal(){
+  document.getElementById('modal').classList.add('hidden');
+  editId = null;
+}
+
+// Click outside close
+document.getElementById('modal').addEventListener('click', e=>{
+  if(e.target.id==='modal') closeModal();
+});
+
+// Add / Update functions
+function addStudy(){
+  const subject = document.getElementById('studySub').value.trim();
+  const day = document.getElementById('studyDay').value;
+  const start = document.getElementById('studyStart').value;
+  const end = document.getElementById('studyEnd').value;
+
+  if(!subject || !start || !end){
+    alert("Fill all fields!");
+    return;
+  }
+
+  if(editId){
+    let item = data.find(x=>x.id===editId);
+    item.subject=subject; item.day=day; item.time_start=start; item.time_end=end;
+  } else {
+    data.push({type:'study',subject,day,time_start:start,time_end:end,id:Date.now()});
+  }
+
+  save(); closeModal(); render();
+}
+
+function addHomework(){
+  const title = document.getElementById('hwTitle').value.trim();
+  const subject = document.getElementById('hwSub').value.trim();
+  const date = document.getElementById('hwDate').value;
+
+  if(!title || !subject || !date){
+    alert("Fill all fields!");
+    return;
+  }
+
+  if(editId){
+    let item = data.find(x=>x.id===editId);
+    item.title=title; item.subject=subject; item.due_date=date;
+  } else {
+    data.push({type:'homework',title,subject,due_date:date,id:Date.now()});
+  }
+
+  save(); closeModal(); render();
+}
+
+function addExam(){
+  const title = document.getElementById('examTitle').value.trim();
+  const subject = document.getElementById('examSub').value.trim();
+  const date = document.getElementById('examDate').value;
+
+  if(!title || !subject || !date){
+    alert("Fill all fields!");
+    return;
+  }
+
+  if(editId){
+    let item = data.find(x=>x.id===editId);
+    item.title=title; item.subject=subject; item.due_date=date;
+  } else {
+    data.push({type:'exam',title,subject,due_date:date,id:Date.now()});
+  }
+
+  save(); closeModal(); render();
+}
+
+// Edit
+function editItem(id){
+  const item = data.find(x=>x.id===id);
+  editId = id;
+  openModal(item.type);
+
+  setTimeout(()=>{
+    if(item.type==='study'){
+      studySub.value=item.subject;
+      studyDay.value=item.day;
+      studyStart.value=item.time_start;
+      studyEnd.value=item.time_end;
+    }
+    if(item.type==='homework'){
+      hwTitle.value=item.title;
+      hwSub.value=item.subject;
+      hwDate.value=item.due_date;
+    }
+    if(item.type==='exam'){
+      examTitle.value=item.title;
+      examSub.value=item.subject;
+      examDate.value=item.due_date;
+    }
+  },50);
+}
+
+// Delete
+function del(id){
+  data = data.filter(x=>x.id!==id);
+  save(); render();
+}
+
+// Render
+function render(){
+  renderTime(); renderHW(); renderExam();
+}
+
+function renderTime(){
+  let html = `<div class='grid grid-cols-2 md:grid-cols-4 gap-3'>`;
+
+  DAYS.forEach(d=>{
+    const sessions = data.filter(x=>x.type==='study' && x.day===d);
+
+    html += `<div class='bg-[#1e293b] p-3 rounded'>
+    <div class='font-bold text-indigo-400 mb-2'>${d}</div>`;
+
+    sessions.forEach(s=>{
+      html += `
+      <div class='bg-[#334155] p-2 rounded mb-2 flex justify-between'>
+        <span>${s.subject} (${s.time_start}-${s.time_end})</span>
+        <div>
+          <button onclick='editItem(${s.id})'>✏️</button>
+          <button onclick='del(${s.id})'>✖</button>
+        </div>
+      </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  html += `</div>`;
+  timetableGrid.innerHTML = html;
+}
+
+function renderHW(){
+  homeworkList.innerHTML = data.filter(x=>x.type==='homework').map(h=>
+  `<div class='bg-[#1e293b] p-2 rounded mb-2 flex justify-between'>
+    <span>${h.title} (${h.subject})</span>
+    <div>
+      <button onclick='editItem(${h.id})'>✏️</button>
+      <button onclick='del(${h.id})'>✖</button>
+    </div>
+  </div>`).join('');
+}
+
+function renderExam(){
+  examList.innerHTML = data.filter(x=>x.type==='exam').map(e=>
+  `<div class='bg-[#1e293b] p-2 rounded mb-2 flex justify-between'>
+    <span>${e.title} (${e.subject})</span>
+    <div>
+      <button onclick='editItem(${e.id})'>✏️</button>
+      <button onclick='del(${e.id})'>✖</button>
+    </div>
+  </div>`).join('');
+}
+
+render();
+</script>
+
+</body>
+</html>

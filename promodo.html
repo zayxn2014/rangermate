@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Timer</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  text-align: center;
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 20px;
+  width: 320px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+.timer {
+  font-size: 48px;
+  margin: 20px 0;
+}
+
+.controls button {
+  margin: 5px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.start { background: #22c55e; }
+.pause { background: #f59e0b; }
+.reset { background: #ef4444; }
+
+input {
+  width: 80px;
+  padding: 5px;
+  border-radius: 8px;
+  border: none;
+  text-align: center;
+}
+
+.mode {
+  margin-top: 10px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Focus Timer</h1>
+
+  <div class="timer" id="timer">25:00</div>
+
+  <div>
+    <input type="number" id="minutes" placeholder="Min" min="1">
+  </div>
+
+  <div class="controls">
+    <button class="start" onclick="startTimer()">Start</button>
+    <button class="pause" onclick="pauseTimer()">Pause</button>
+    <button class="reset" onclick="resetTimer()">Reset</button>
+  </div>
+
+  <div class="mode" id="mode">Focus Time</div>
+</div>
+
+<script>
+let time = 1500; // 25 min default
+let timerInterval = null;
+let isRunning = false;
+let isBreak = false;
+
+const timerDisplay = document.getElementById("timer");
+const modeDisplay = document.getElementById("mode");
+
+function updateDisplay() {
+  let minutes = Math.floor(time / 60);
+  let seconds = time % 60;
+  timerDisplay.textContent =
+    String(minutes).padStart(2, '0') + ":" +
+    String(seconds).padStart(2, '0');
+}
+
+function startTimer() {
+  if (isRunning) return;
+
+  let input = document.getElementById("minutes").value;
+  if (!isRunning && input && time === 1500) {
+    time = input * 60;
+    localStorage.setItem("focusTime", input);
+  }
+
+  isRunning = true;
+
+  timerInterval = setInterval(() => {
+    if (time > 0) {
+      time--;
+      updateDisplay();
+    } else {
+      switchMode();
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  isRunning = false;
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  isRunning = false;
+  isBreak = false;
+  time = (localStorage.getItem("focusTime") || 25) * 60;
+  modeDisplay.textContent = "Focus Time";
+  updateDisplay();
+}
+
+function switchMode() {
+  playSound();
+  clearInterval(timerInterval);
+
+  isBreak = !isBreak;
+
+  if (isBreak) {
+    time = 300; // 5 min break
+    modeDisplay.textContent = "Break Time";
+  } else {
+    time = (localStorage.getItem("focusTime") || 25) * 60;
+    modeDisplay.textContent = "Focus Time";
+  }
+
+  isRunning = false;
+  updateDisplay();
+}
+
+function playSound() {
+  let audio = new Audio("https://www.soundjay.com/buttons/beep-07.wav");
+  audio.play();
+}
+
+// Load saved time
+window.onload = () => {
+  let saved = localStorage.getItem("focusTime");
+  if (saved) {
+    time = saved * 60;
+  }
+  updateDisplay();
+};
+</script>
+
+</body>
+</html>

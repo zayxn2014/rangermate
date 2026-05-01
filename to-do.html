@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-do </title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+body {
+  background: linear-gradient(135deg, #0a0f1f, #111827);
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Glass effect */
+.glass {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Task animation */
+.task {
+  animation: slideUp 0.4s ease;
+  transition: all 0.25s ease;
+}
+
+.task:hover {
+  transform: translateY(-3px) scale(1.01);
+}
+
+/* Add animation */
+@keyframes slideUp {
+  from {opacity:0; transform: translateY(20px);}
+  to {opacity:1; transform: translateY(0);}
+}
+
+/* Button press */
+button:active {
+  transform: scale(0.9);
+}
+
+/* Checkbox pop */
+.check {
+  animation: pop 0.25s ease;
+}
+
+@keyframes pop {
+  0% {transform: scale(0.7);}
+  50% {transform: scale(1.2);}
+  100% {transform: scale(1);}
+}
+
+/* Glow hover */
+.glow:hover {
+  box-shadow: 0 0 10px rgba(56,189,248,0.5);
+}
+</style>
+</head>
+
+<body class="text-white">
+
+<div class="max-w-2xl mx-auto p-4">
+
+  <!-- Header -->
+  <h1 class="text-4xl font-bold mb-1 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+    To-Do list
+  </h1>
+  <p class="text-gray-400 mb-6">Stay consistent. Win daily 🚀</p>
+
+  <!-- Add Task -->
+  <form id="form" class="glass p-4 rounded-2xl mb-6 shadow-xl">
+    <div class="flex gap-2 mb-3">
+      <input id="taskInput" required placeholder="What are you doing today?"
+        class="flex-1 p-3 rounded-xl bg-transparent border border-gray-600 outline-none focus:border-cyan-400 transition">
+
+      <button class="bg-gradient-to-r from-blue-500 to-cyan-400 px-5 rounded-xl flex items-center gap-1 shadow-lg hover:scale-105 transition glow">
+        <i data-lucide="plus"></i> Add
+      </button>
+    </div>
+
+    <div class="flex gap-2 text-sm flex-wrap">
+      <select id="category" class="glass p-2 rounded-lg">
+        <option>General</option>
+        <option>Homework</option>
+        <option>Exam</option>
+      </select>
+
+      <select id="priority" class="glass p-2 rounded-lg">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+
+      <input type="date" id="date" class="glass p-2 rounded-lg">
+    </div>
+  </form>
+
+  <!-- Filters -->
+  <div class="flex gap-2 mb-4">
+    <button onclick="setFilter('all')" class="filter bg-gradient-to-r from-blue-500 to-cyan-400 px-3 py-1 rounded-full">All</button>
+    <button onclick="setFilter('active')" class="filter glass px-3 py-1 rounded-full">Active</button>
+    <button onclick="setFilter('done')" class="filter glass px-3 py-1 rounded-full">Done</button>
+  </div>
+
+  <!-- Task List -->
+  <div id="list"></div>
+
+  <p id="empty" class="text-center text-gray-400 mt-10">No tasks yet 📚</p>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+let filter = "all";
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+document.getElementById("form").onsubmit = (e) => {
+  e.preventDefault();
+
+  const task = {
+    id: Date.now(),
+    text: taskInput.value,
+    done: false,
+    category: category.value,
+    priority: priority.value,
+    date: date.value
+  };
+
+  tasks.unshift(task);
+  save();
+  render();
+  form.reset();
+};
+
+function remove(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  save();
+  render();
+}
+
+function toggle(id) {
+  const t = tasks.find(t => t.id === id);
+  t.done = !t.done;
+  save();
+  render();
+}
+
+function setFilter(f) {
+  filter = f;
+
+  document.querySelectorAll(".filter").forEach(b => {
+    b.classList.remove("bg-gradient-to-r","from-blue-500","to-cyan-400");
+    b.classList.add("glass");
+  });
+
+  event.target.classList.remove("glass");
+  event.target.classList.add("bg-gradient-to-r","from-blue-500","to-cyan-400");
+
+  render();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  let filtered = tasks;
+  if (filter === "active") filtered = tasks.filter(t => !t.done);
+  if (filter === "done") filtered = tasks.filter(t => t.done);
+
+  document.getElementById("empty").style.display =
+    filtered.length ? "none" : "block";
+
+  filtered.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "task glass p-4 rounded-xl mb-3 flex justify-between items-center shadow-md";
+
+    div.innerHTML = `
+      <div>
+        <p class="${t.done ? 'line-through text-gray-400' : ''}">
+          ${t.text}
+        </p>
+        <small class="text-gray-400">
+          ${t.category} • ${t.priority} • ${t.date || ""}
+        </small>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="toggle(${t.id})" class="${t.done ? 'check' : ''}">
+          <i data-lucide="check-circle"></i>
+        </button>
+        <button onclick="remove(${t.id})">
+          <i data-lucide="trash-2"></i>
+        </button>
+      </div>
+    `;
+
+    list.appendChild(div);
+  });
+
+  lucide.createIcons();
+}
+
+render();
+</script>
+
+</body>
+</html>

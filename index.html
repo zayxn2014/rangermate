@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RangerMate</title>
+
+<!-- Icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 70px;
+  background: #0f1729;
+  color: white;
+  transition: width 0.4s ease;
+  overflow: hidden;
+}
+
+/* Expand on hover */
+.sidebar:hover {
+  width: 250px;
+}
+
+.logo {
+  text-align: center;
+  padding: 20px 0;
+  font-size: 20px;
+  font-weight: bold;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.sidebar:hover .logo {
+  opacity: 1;
+}
+
+.menu {
+  list-style: none;
+  padding: 0;
+}
+
+.menu li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.menu li:hover {
+  background: #1e293b;
+  transform: translateX(5px);
+}
+
+.menu li i {
+  font-size: 18px;
+  width: 20px;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.menu li:hover i {
+  transform: scale(1.2) rotate(5deg);
+}
+
+/* Hide text initially */
+.text {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+/* Show text on hover */
+.sidebar:hover .text {
+  opacity: 1;
+}
+
+.main {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  opacity: 0;
+  transform: scale(0.98);
+  transition: all 0.4s ease;
+}
+
+iframe.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#chat-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;   /* 👈 changed */
+}
+
+#chat-box {
+  position: fixed;
+  bottom: 90px;
+  right: 20px;   /* 👈 changed */
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">App</div>
+  <ul class="menu">
+    <li onclick="loadPage('study_planner.html')">
+      <i class="fas fa-calendar-check"></i>
+      <span class="text">Study Planner</span>
+    </li>
+    <li onclick="loadPage('promodo.html')">
+      <i class="fas fa-hourglass-half"></i>
+      <span class="text">Focus Timer</span>
+    </li>
+    <li onclick="loadPage('progress_tracker.html')">
+      <i class="fas fa-chart-line"></i>
+      <span class="text">Progress Tracker</span>
+    </li>
+    <li onclick="loadPage('notes.html')">
+      <i class="fas fa-note-sticky"></i>
+      <span class="text">Notes</span>
+    </li>
+    <li onclick="loadPage('quiz.html')">
+      <i class="fas fa-circle-question"></i>
+      <span class="text">Quiz</span>
+    </li>
+    <li onclick="loadPage('flashcards.html')">
+      <i class="fas fa-layer-group"></i>
+      <span class="text">Flashcards</span>
+    </li>
+    <li onclick="loadPage('goals.html')">
+      <i class="fas fa-bullseye"></i>
+      <span class="text">Goal Setting</span>
+    </li>
+    <li onclick="loadPage('AI/ai.index.html')">
+      <i class="fas fa-robot"></i>
+      <span class="text">AI Study Assistant</span>
+    </li>
+    <li onclick="loadPage('resources.html')">
+      <i class="fas fa-book-open"></i>
+      <span class="text">Study Resources</span>
+    </li>
+      <li onclick="loadPage('to-do.html')">
+      <i class="fas fa-list-check"></i>
+      <span class="text">To-Do</span>
+    </li>
+  </ul>
+</div>
+
+<div class="main">
+  <iframe id="frame" src="home.html"></iframe>
+</div>
+
+<script>
+const frame = document.getElementById('frame');
+
+function loadPage(page) {
+  frame.classList.remove('active');
+
+  setTimeout(() => {
+    frame.src = page;
+  }, 200);
+}
+
+frame.onload = () => {
+  frame.classList.add('active');
+};
+</script>
+
+</body>
+</html>

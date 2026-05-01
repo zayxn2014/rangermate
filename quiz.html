@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Time for quiz</title>
+
+  <style>
+
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+
+    h1 { text-align: center; }
+
+    button { padding: 10px 20px; margin: 10px; }
+
+    #question-box { margin-top: 20px; }
+
+    .hidden { display: none; }
+
+    input { padding: 10px; width: 100%; margin: 10px 0; }
+
+    button {
+
+        background-color: blanchedalmond;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <h1>Quiz</h1>
+
+ 
+
+  <div id="game">
+
+    <div id="start-screen">
+
+      <p>Welcome, Detective! Choose a category:</p>
+
+      <center><button onclick="startGame('General Knowledge')" style="width: 300px; height: 100px; font-size: large; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;" > General Knowledge</button>
+
+      <center><button onclick="startGame('Technology')" style="width: 300px; height: 100px; font-size: large; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;"> Technology</button>
+
+      <center><button onclick="startGame('Riddles & Logic')" style="width: 300px; height: 100px; font-size: medium; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;"> Riddles & Logic</button><br></center>
+
+     
+    </div>
+
+ 
+
+    <div id="question-box" class="hidden">
+
+      <p id="category"></p>
+
+      <p id="question-count"></p>
+
+      <p id="question"></p>
+
+      <input type="text" id="answer" placeholder="Type your answer here..." required />
+
+      <button onclick="submitAnswer()">Submit</button>
+
+    </div>
+
+ 
+
+    <div id="result-box" class="hidden">
+
+      <p id="result"></p>
+
+      <button onclick="nextQuestion()">Next</button>
+
+    </div>
+
+ 
+
+    <div id="play-again" class="hidden">
+
+      <p>Do you want to play again?</p>
+
+      <button onclick="restartGame()">Yes</button>
+
+      <button onclick="endGame()">No</button>
+
+    </div>
+
+  </div>
+
+ 
+  <script>
+    const questions = {
+      "General Knowledge": [
+      {"hint":"What is the capital of France?","word":"Paris"}, // Capital of France
+      {"hint":"Who wrote Romeo and Juliet?","word":"Shakespeare"}, // Author
+      {"hint":"What is the currency of Japan?","word":"Yen"}, // Japan currency
+      {"hint":"What is the tallest mountain?","word":"Everest"}, // Tallest mountain
+      {"hint":"What is H2O?","word":"Water"}, // Chemical formula
+      {"hint":"Which continent is Egypt in?","word":"Africa"}, // Egypt location
+      {"hint":"What is the longest river?","word":"Nile"}, // Longest river
+      {"hint":"What is the largest ocean?","word":"Pacific"}, // Largest ocean
+      {"hint":"What is the currency of India?","word":"Rupee"}, // Indian currency
+      {"hint":"Who painted Mona Lisa?","word":"Da Vinci"}, // Painting
+      {"hint":"What gas do we breathe in?","word":"Oxygen"}, // Air gas
+      {"hint":"Which country is called the Land of Rising Sun?","word":"Japan"}, // Japan nickname
+      {"hint":"What is the largest desert?","word":"Sahara"}, // Largest desert
+      {"hint":"What is the fastest animal on land?","word":"Cheetah"}, // Fastest animal
+      {"hint":"Who discovered gravity?","word":"Newton"}, // Scientist
+      {"hint":"Which planet is closest to the Sun?","word":"Mercury"}, // Closest planet
+      {"hint":"Who invented the telephone?","word":"Bell"}, // Inventor
+      {"hint":"What is the largest island?","word":"Greenland"}, // Largest island
+      {"hint":"Which ocean is India surrounded by?","word":"Indian"}, // Indian ocean
+      {"hint":"Which is the smallest continent?","word":"Australia"}, // Smallest continent
+      {"hint":"How many continents are there?","word":"Seven"}, // Number of continents
+      {"hint":"What is the freezing point of water?","word":"0°C"}, // Freezing point
+      {"hint":"Which bird cannot fly?","word":"Penguin"}, // Flightless bird
+      {"hint":"What is the hardest natural substance?","word":"Diamond"}, // Hardest substance
+      {"hint":"Which instrument measures temperature?","word":"Thermometer"}, // Instrument
+      {"hint":"What is the main gas in the air?","word":"Nitrogen"}, // Air composition
+      {"hint":"Which country invented pizza?","word":"Italy"}, // Origin of pizza
+      {"hint":"What is the largest mammal?","word":"Blue Whale"}, // Largest mammal
+      {"hint":"How many colors in a rainbow?","word":"Seven"}, // Rainbow colors
+      {"hint":"What is the largest continent?","word":"Asia"}, // Largest continent
+      {"hint":"What is the currency of USA?","word":"Dollar"}, // USA currency
+      {"hint":"What do bees produce?","word":"Honey"}, // Bees product
+      {"hint":"Which metal is liquid at room temp?","word":"Mercury"}, // Liquid metal
+      {"hint":"What is photosynthesis?","word":"Making food using sunlight"}, // Photosynthesis
+      {"hint":"What is Earth's satellite?","word":"Moon"}, // Earth's satellite
+      {"hint":"What do we use to see stars?","word":"Telescope"}, // Tool
+      {"hint":"Who is known as Father of Computers?","word":"Charles Babbage"}, // Father of computers
+      {"hint":"What is the boiling point of water?","word":"100°C"}, // Boiling point
+      {"hint":"Which animal is man's best friend?","word":"Dog"}, // Pet
+      {"hint":"What is the smallest unit of life?","word":"Cell"}, // Cell
+      {"hint":"Who invented light bulb?","word":"Edison"}, // Inventor
+      {"hint":"What is the human body's largest organ?","word":"Skin"}, // Largest organ
+      {"hint":"How many days in a year?","word":"365"}, // Days in year
+      {"hint":"What is the red planet?","word":"Mars"}, // Red planet
+      {"hint":"What do caterpillars become?","word":"Butterflies"}, // Lifecycle
+      {"hint":"Which is the longest bone in human body?","word":"Femur"}, // Longest bone
+      {"hint":"What is the study of weather?","word":"Meteorology"}, // Study of weather
+      {"hint":"Who wrote Harry Potter?","word":"J.K. Rowling"}, // Author
+      {"hint":"Which organ pumps blood?","word":"Heart"}, // Organ
+      {"hint":"What do you call baby cat?","word":"Kitten"}, // Baby animal
+      {"hint":"Which month has 28/29 days?","word":"February"}, // Month
+      {"hint":"How many seconds in a minute?","word":"60"}, // Seconds
+      {"hint":"Which planet has rings?","word":"Saturn"}, // Planet with rings
+      {"hint":"Who discovered America?","word":"Columbus"}, // Explorer
+      {"hint":"What is the currency of UK?","word":"Pound"}, // UK currency
+      {"hint":"What is the process of water cycle?","word":"Evaporation and condensation"}, // Water cycle
+      {"hint":"What is the smallest prime number?","word":"2"}, // Prime number
+      {"hint":"What is the sum of angles in triangle?","word":"180°"}, // Angles
+      {"hint":"Which is the largest organ inside body?","word":"Liver"}, // Organ
+      {"hint":"What is a baby dog called?","word":"Puppy"}, // Baby animal
+      {"hint":"What do you call house of bees?","word":"Hive"}, // Bees house
+      {"hint":"Which country has pyramids?","word":"Egypt"}, // Pyramids
+      {"hint":"Which animal gives us wool?","word":"Sheep"}, // Wool animal
+      {"hint":"What is Earth's shape?","word":"Spherical"}, // Shape
+      {"hint":"What is the opposite of day?","word":"Night"}, // Opposite
+      {"hint":"How many legs does spider have?","word":"Eight"}, // Spider legs
+      {"hint":"What is the plural of mouse?","word":"Mice"}, // Plural
+      {"hint":"Which insect makes honey?","word":"Bee"}, // Insect
+      {"hint":"What is the national flower of India?","word":"Lotus"}, // National flower
+      {"hint":"What is 10+10?","word":"20"}, // Math
+      {"hint":"Which is the tallest animal?","word":"Giraffe"}, // Tallest animal
+      {"hint":"Which animal is called king of jungle?","word":"Lion"}, // King
+      {"hint":"What is the color of grass?","word":"Green"}, // Color
+      {"hint":"How many days in February in leap year?","word":"29"}, // Leap year
+      {"hint":"What is the national animal of India?","word":"Tiger"}, // National animal
+      {"hint":"What is the national bird of India?","word":"Peacock"}, // National bird
+      {"hint":"Which festival is festival of lights?","word":"Diwali"}, // Festival
+      {"hint":"Which festival is festival of colors?","word":"Holi"}, // Festival
+      {"hint":"Which gas do plants take in?","word":"Carbon dioxide"}, // Plant gas
+      {"hint":"What do plants release?","word":"Oxygen"}, // Plants
+      {"hint":"What is the first letter in English alphabet?","word":"A"}, // Alphabet
+      {"hint":"What is the largest sea creature?","word":"Blue whale"}, // Sea creature
+      {"hint":"Which sense organ do we use to see?","word":"Eyes"}, // Sense
+      {"hint":"Which sense organ do we use to hear?","word":"Ears"}, // Sense
+      {"hint":"Which sense organ do we use to smell?","word":"Nose"}, // Sense
+      {"hint":"Which sense organ do we use to taste?","word":"Tongue"}, // Sense
+      {"hint":"Which sense organ do we use to touch?","word":"Skin"}, // Sense
+      {"hint":"How many wheels does a car have?","word":"Four"}, // Car wheels
+      {"hint":"What is the opposite of hot?","word":"Cold"}, // Opposite
+      {"hint":"What is the opposite of big?","word":"Small"}, // Opposite
+      {"hint":"What is the opposite of up?","word":"Down"}, // Opposite
+      {"hint":"What is the opposite of left?","word":"Right"}, // Opposite
+      {"hint":"How many hours in a day?","word":"24"} // Hours in day
+      ],
+    
+  
+      "Technology": [
+      {"hint":"What does CPU stand for?","word":"Central Processing Unit"}, // CPU
+      {"hint":"What does RAM stand for?","word":"Random Access Memory"}, // RAM
+      {"hint":"What is the brain of the computer?","word":"CPU"}, // Brain
+      {"hint":"What does HTML stand for?","word":"HyperText Markup Language"}, // HTML
+      {"hint":"What does URL stand for?","word":"Uniform Resource Locator"}, // URL
+      {"hint":"What is the full form of Wi-Fi?","word":"Wireless Fidelity"}, // Wi-Fi
+      {"hint":"Which company makes iPhones?","word":"Apple"}, // iPhone
+      {"hint":"Who founded Microsoft?","word":"Bill Gates"}, // Microsoft
+      {"hint":"Who invented World Wide Web?","word":"Tim Berners-Lee"}, // WWW
+      {"hint":"What is Google’s email service?","word":"Gmail"}, // Gmail
+      {"hint":"What is used to store large data?","word":"Hard Disk"}, // Storage
+      {"hint":"Which device prints documents?","word":"Printer"}, // Printer
+      {"hint":"What is the main page of website?","word":"Homepage"}, // Homepage
+      {"hint":"What is an app?","word":"Application"}, // App
+      {"hint":"What does SMS stand for?","word":"Short Message Service"}, // SMS
+      {"hint":"What is Android?","word":"Operating System"}, // Android
+      {"hint":"What is the Apple laptop called?","word":"MacBook"}, // MacBook
+      {"hint":"What is used to move cursor?","word":"Mouse"}, // Mouse
+      {"hint":"What is an input device?","word":"Keyboard"}, // Keyboard
+      {"hint":"Which device shows output?","word":"Monitor"}, // Monitor
+      {"hint":"What is www?","word":"World Wide Web"}, // WWW
+      {"hint":"What does USB stand for?","word":"Universal Serial Bus"}, // USB
+      {"hint":"What is the shortcut for copy?","word":"Ctrl+C"}, // Copy
+      {"hint":"What is the shortcut for paste?","word":"Ctrl+V"}, // Paste
+      {"hint":"What is a computer virus?","word":"Malicious program"}, // Virus
+      {"hint":"What is antivirus?","word":"Virus protection software"}, // Antivirus
+      {"hint":"What is cloud storage?","word":"Online storage"}, // Cloud
+      {"hint":"What is Google’s browser?","word":"Chrome"}, // Chrome
+      {"hint":"What is Microsoft’s browser?","word":"Edge"}, // Edge
+      {"hint":"What is the icon for saving?","word":"Floppy Disk"}, // Save icon
+      {"hint":"What does PDF stand for?","word":"Portable Document Format"}, // PDF
+      {"hint":"What is an IP address?","word":"Internet Protocol Address"}, // IP
+      {"hint":"What is coding?","word":"Writing instructions"}, // Coding
+      {"hint":"What is AI?","word":"Artificial Intelligence"}, // AI
+      {"hint":"What is IoT?","word":"Internet of Things"}, // IoT
+      {"hint":"What is Bluetooth used for?","word":"Wireless communication"}, // Bluetooth
+      {"hint":"What is LAN?","word":"Local Area Network"}, // LAN
+      {"hint":"What is WAN?","word":"Wide Area Network"}, // WAN
+      {"hint":"What is VPN?","word":"Virtual Private Network"}, // VPN
+      {"hint":"What is CAPTCHA?","word":"Human verification"}, // CAPTCHA
+      {"hint":"What is QR code?","word":"Quick Response code"}, // QR
+      {"hint":"What is a search engine?","word":"Finds info online"}, // Search engine
+      {"hint":"What is blogging?","word":"Writing online"}, // Blogging
+      {"hint":"What is Vlog?","word":"Video Blog"}, // Vlog
+      {"hint":"What is 5G?","word":"Fifth generation network"}, // 5G
+      {"hint":"What is GPS?","word":"Global Positioning System"}, // GPS
+      {"hint":"What is HTML used for?","word":"Webpages"}, // HTML use
+      {"hint":"What is CSS?","word":"Cascading Style Sheets"}, // CSS
+      {"hint":"What is JavaScript?","word":"Programming language"}, // JS
+      {"hint":"What is SQL?","word":"Structured Query Language"}, // SQL
+      {"hint":"What is Git?","word":"Version control"}, // Git
+      {"hint":"What is open source?","word":"Free to modify"}, // Open source
+      {"hint":"What is a bug?","word":"Program error"}, // Bug
+      {"hint":"What is debugging?","word":"Fixing errors"}, // Debug
+      {"hint":"What is encryption?","word":"Data protection"}, // Encryption
+      {"hint":"What is firewall?","word":"Security system"}, // Firewall
+      {"hint":"What is router?","word":"Connects networks"}, // Router
+      {"hint":"What is modem?","word":"Internet access"}, // Modem
+      {"hint":"What is bandwidth?","word":"Data transfer rate"}, // Bandwidth
+      {"hint":"What is pixel?","word":"Picture element"}, // Pixel
+      {"hint":"What is resolution?","word":"Image clarity"}, // Resolution
+      {"hint":"What is cloud computing?","word":"Internet-based computing"}, // Cloud computing
+      {"hint":"What is SaaS?","word":"Software as a Service"}, // SaaS
+      {"hint":"What is RAM used for?","word":"Temporary storage"}, // RAM use
+      {"hint":"What is ROM?","word":"Read Only Memory"}, // ROM
+      {"hint":"What is motherboard?","word":"Main circuit board"}, // Motherboard
+      {"hint":"What is GUI?","word":"Graphical User Interface"}, // GUI
+      {"hint":"What is CLI?","word":"Command Line Interface"}, // CLI
+      {"hint":"What is an algorithm?","word":"Step by step process"}, // Algorithm
+      {"hint":"What is database?","word":"Data collection"}, // Database
+      {"hint":"What is spreadsheet?","word":"Data table"}, // Spreadsheet
+      {"hint":"What is slide in presentation?","word":"Page of content"}, // Slide
+      {"hint":"What is hyperlink?","word":"Clickable link"}, // Hyperlink
+      {"hint":"What is screenshot?","word":"Screen capture"}, // Screenshot
+      {"hint":"What is emoji?","word":"Symbol expressing feeling"}, // Emoji
+      {"hint":"What is spam?","word":"Unwanted messages"}, // Spam
+      {"hint":"What is phishing?","word":"Fraud attempt"}, // Phishing
+      {"hint":"What is recycle bin?","word":"Deleted items"}, // Recycle bin
+      {"hint":"What is operating system?","word":"System software"}, // OS
+      {"hint":"What is update?","word":"Software improvement"}, // Update
+      {"hint":"What is upgrade?","word":"Newer version"}, // Upgrade
+      {"hint":"What is icon?","word":"Small image"}, // Icon
+      {"hint":"What is login?","word":"Sign in"}, // Login
+      {"hint":"What is logout?","word":"Sign out"}, // Logout
+      {"hint":"What is user account?","word":"Personal profile"}, // Account
+      {"hint":"What is password?","word":"Secret code"}, // Password
+      {"hint":"What is biometric?","word":"Body measurement"}, // Biometric
+      {"hint":"What is 3D printing?","word":"Layered printing"}, // 3D printing
+      {"hint":"What is drone?","word":"Flying robot"}, // Drone
+      {"hint":"What is touchscreen?","word":"Touch sensitive screen"}, // Touchscreen
+      {"hint":"What is smart home?","word":"Automated home"}, // Smart home
+      {"hint":"What is wearable tech?","word":"Wearable devices"}, // Wearable
+      {"hint":"What is app store?","word":"App marketplace"} // App store
+    ],      
+     "Riddles & Logic": [
+     {"hint":"I speak without a mouth and hear without ears. What am I?","word":"Echo"}, // Sound reflection
+     {"hint":"I follow you but vanish in the dark. What am I?","word":"Shadow"}, // Light and shadow
+     {"hint":"What has keys but no locks?","word":"Keyboard"}, // Computer keys
+     {"hint":"The more you take, the more you leave behind. What is it?","word":"Footsteps"}, // Walking
+     {"hint":"What has to be broken before you can use it?","word":"Egg"}, // Cooking
+     {"hint":"What goes up but never comes down?","word":"Age"}, // Growing older
+     {"hint":"I have branches but no fruit, trunk or leaves. What am I?","word":"Bank"}, // Financial institution
+     {"hint":"What can travel around the world while staying in a corner?","word":"Stamp"}, // Post
+     {"hint":"What has hands but cannot clap?","word":"Clock"}, // Time
+     {"hint":"What has a head and a tail but no body?","word":"Coin"}, // Money
+     {"hint":"What has many teeth but can’t bite?","word":"Comb"}, // Grooming
+     {"hint":"What runs without legs?","word":"Water"}, // River
+     {"hint":"What has an eye but can’t see?","word":"Needle"}, // Sewing
+     {"hint":"What gets wetter the more it dries?","word":"Towel"}, // Bath
+     {"hint":"What can you catch but not throw?","word":"Cold"}, // Illness
+     {"hint":"What belongs to you but is used more by others?","word":"Your name"}, // Identity
+     {"hint":"What has a neck but no head?","word":"Bottle"}, // Container
+     {"hint":"What is full of holes but still holds water?","word":"Sponge"}, // Cleaning
+     {"hint":"What has one eye but cannot see?","word":"Needle"}, // Sewing
+     {"hint":"What can be cracked, made, told, and played?","word":"Joke"}, // Humor
+     {"hint":"What has a bottom at the top?","word":"Legs"}, // Body
+     {"hint":"What comes down but never goes up?","word":"Rain"}, // Weather
+     {"hint":"What is always in front of you but can’t be seen?","word":"Future"}, // Time
+     {"hint":"What has a face and two hands but no arms or legs?","word":"Clock"}, // Timepiece
+     {"hint":"What has cities, but no houses; forests, but no trees; and rivers, but no water?","word":"Map"}, // Geography
+     {"hint":"What has four wheels and flies?","word":"Garbage truck"}, // Vehicle
+     {"hint":"What gets bigger the more you take away?","word":"Hole"}, // Space
+     {"hint":"What can fill a room but takes up no space?","word":"Light"}, // Illumination
+     {"hint":"What kind of room has no doors or windows?","word":"Mushroom"}, // Nature
+     {"hint":"What goes up and down but doesn’t move?","word":"Stairs"}, // House
+     {"hint":"What comes once in a minute, twice in a moment, but never in a thousand years?","word":"Letter M"}, // Alphabet
+     {"hint":"What has legs but doesn’t walk?","word":"Table"}, // Furniture
+     {"hint":"What has a ring but no finger?","word":"Telephone"}, // Communication
+     {"hint":"What can you hold without using your hands?","word":"Breath"}, // Breathing
+     {"hint":"What kind of tree can you carry in your hand?","word":"Palm"}, // Plant
+     {"hint":"What can’t be used until it’s broken?","word":"Egg"}, // Cooking
+     {"hint":"What comes once in a year, twice in a week, but never in a day?","word":"Letter E"}, // Alphabet
+     {"hint":"What has words but never speaks?","word":"Book"}, // Reading
+     {"hint":"What can run but never walks?","word":"Water"}, // River
+     {"hint":"What has a bed but doesn’t sleep?","word":"River"}, // Nature
+     {"hint":"What has roots but no branches?","word":"Tooth"}, // Body
+     {"hint":"What has ears but cannot hear?","word":"Corn"}, // Plant
+     {"hint":"What has a spine but no bones?","word":"Book"}, // Reading
+     {"hint":"What can you break without touching?","word":"Promise"}, // Trust
+     {"hint":"What has a heart that doesn’t beat?","word":"Artichoke"}, // Food
+     {"hint":"What has one foot but no legs?","word":"Ruler"}, // Measurement
+     {"hint":"What has two hands but no arms?","word":"Clock"}, // Time
+     {"hint":"What has a tongue but cannot taste?","word":"Shoe"}, // Clothing
+     {"hint":"What comes after rain but never gets wet?","word":"Rainbow"}, // Nature
+     {"hint":"What is always coming but never arrives?","word":"Tomorrow"}, // Time
+     {"hint":"What flies without wings?","word":"Time"}, // Concept
+     {"hint":"What is so fragile even saying its name breaks it?","word":"Silence"}, // Sound
+     {"hint":"What can you serve but never eat?","word":"Tennis ball"}, // Sports
+     {"hint":"What gets sharper the more you use it?","word":"Brain"}, // Intelligence
+     {"hint":"What has four eyes but can’t see?","word":"Mississippi"}, // Wordplay
+     {"hint":"What can you find in a cupboard that can’t be put into a saucepan?","word":"Its lid"}, // Kitchen
+     {"hint":"What can’t talk but will reply when spoken to?","word":"Echo"}, // Sound
+     {"hint":"What gets broken if not kept?","word":"Promise"}, // Trust
+     {"hint":"What has 13 hearts but no other organs?","word":"Deck of cards"}, // Games
+     {"hint":"What can you hear but not see or touch?","word":"Voice"}, // Sound
+     {"hint":"What can you see once in a minute, twice in a moment?","word":"Letter M"}, // Alphabet
+     {"hint":"What kind of band never plays music?","word":"Rubber band"}, // Object
+     {"hint":"What has a bank but no money?","word":"River"}, // Nature
+     {"hint":"What is easy to lift but hard to throw?","word":"Feather"}, // Object
+     {"hint":"What gets whiter the dirtier it gets?","word":"Blackboard"}, // Education
+     {"hint":"What can you put between 7 and 8 to make it bigger?","word":"Decimal point"}, // Math
+     {"hint":"What gets smaller as you use it?","word":"Pencil"}, // Writing
+     {"hint":"What has a lock but no key?","word":"Hair"}, // Body
+     {"hint":"What has an end but no beginning?","word":"Stick"}, // Object
+     {"hint":"What is black when you buy it, red when you use it, and gray when you throw it away?","word":"Charcoal"}, // Fuel
+     {"hint":"What can’t be burned in a fire nor drowned in water?","word":"Ice"}, // Nature
+     {"hint":"What begins with T, ends with T, and has T in it?","word":"Teapot"}, // Object
+     {"hint":"What is round on both ends and high in the middle?","word":"Ohio"}, // Wordplay
+     {"hint":"What kind of coat is always wet when you put it on?","word":"Paint"}, // Art
+     {"hint":"What has no beginning, end, or middle?","word":"Circle"}, // Shape
+     {"hint":"What has keys that open no locks?","word":"Piano"}, // Music
+     {"hint":"What has many rings but no fingers?","word":"Tree"}, // Nature
+     {"hint":"What is always running but never moves?","word":"Refrigerator"}, // Appliance
+     {"hint":"What kind of table doesn’t have legs?","word":"Periodic table"}, // Science
+     {"hint":"What has stripes but no clothes?","word":"Zebra"}, // Animal
+     {"hint":"What is heavier than a ton but lighter than a feather?","word":"Thought"}, // Concept
+     {"hint":"What can you hold in your right hand but never in your left hand?","word":"Your left hand"}, // Body
+     {"hint":"What has four fingers and a thumb but is not alive?","word":"Glove"}, // Clothing
+     {"hint":"What has 88 keys but cannot open a door?","word":"Piano"}, // Music
+     {"hint":"What can you find at the end of a rainbow?","word":"Letter W"}, // Alphabet
+     {"hint":"What has holes but can still hold water?","word":"Sponge"}, // Cleaning
+     {"hint":"What is made of water but if you put it in water it dies?","word":"Ice"}, // Nature
+     {"hint":"What kind of tree can fit in your hand?","word":"Palm"}, // Plant
+     {"hint":"What has feet but no legs?","word":"Ruler"}, // Measurement
+     {"hint":"What has bark but no bite?","word":"Tree"}, // Nature
+     {"hint":"What has teeth but cannot chew?","word":"Comb"}, // Grooming
+     {"hint":"What can fill a room without taking space?","word":"Light"}, // Illumination
+     {"hint":"What can you keep after giving it?","word":"Word"}, // Promise
+     {"hint":"What has many keys but opens nothing?","word":"Piano"} // Music
+   ]     
+       };
+  
+    let currentCategory = "";
+    let questionPool = [];
+    let currentQuestionIndex = 0;
+    let currentQuestion = null;
+    let score = 0;
+  
+    function startGame(category) {
+      currentCategory = category;
+      questionPool = [...questions[category]];  
+      shuffle(questionPool);
+      currentQuestionIndex = 0;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("question-box").classList.remove("hidden");
+      showQuestion();
+    }
+  
+    function showQuestion() {
+      if (currentQuestionIndex >= 5 || questionPool.length === 0) {
+        document.getElementById("question-box").classList.add("hidden");
+        document.getElementById("play-again").classList.remove("hidden");
+        return;
+      }
+  
+      currentQuestion = questionPool[currentQuestionIndex];
+      document.getElementById("category").innerText = `Category: ${currentCategory}`;
+      document.getElementById("question-count").innerText = `Question ${currentQuestionIndex + 1} of 5`;
+      document.getElementById("question").innerText = `Hint: ${currentQuestion.hint}`;
+      document.getElementById("answer").value = "";
+    }
+  
+    function submitAnswer() {
+      const userAnswer = document.getElementById("answer").value.trim().toLowerCase();
+      const correctAnswer = currentQuestion.word.toLowerCase();
+      const resultText = userAnswer === correctAnswer
+        ? "✅ Correct!"
+        : `❌ Incorrect. The correct answer was: ${currentQuestion.word}`;
+  
+      document.getElementById("result").innerText = resultText;
+      document.getElementById("question-box").classList.add("hidden");
+      document.getElementById("result-box").classList.remove("hidden");
+      currentQuestionIndex++;
+    }
+  
+    function nextQuestion() {
+      document.getElementById("result-box").classList.add("hidden");
+      document.getElementById("question-box").classList.remove("hidden");
+      showQuestion();
+    }
+  
+    function restartGame() {
+      alert("🕵️‍♂️ Let's go, Detective!");
+      document.getElementById("play-again").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+  
+    function endGame() {
+      alert("👋 Goodbye, Detective!");
+      document.getElementById("game").innerHTML = "<center><h2>Thanks for playing!</h2></center>";
+    }
+  
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+  </script>
+  
+ 
+
+  </div>
+
+</body>
+
+</html>
+
+
