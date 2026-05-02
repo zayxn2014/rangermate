@@ -1,172 +1,233 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Focus Timer</title>
 
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #0f172a;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-}
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #1b1440, #1a2a6c);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
 
-.container {
-  text-align: center;
-  background: #1e293b;
-  padding: 30px;
-  border-radius: 20px;
-  width: 320px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-}
+    .container {
+        text-align: center;
+        background: rgba(20, 18, 40, 0.85);
+        padding: 45px 35px;
+        border-radius: 18px;
+        width: 360px;
+        box-shadow: 0 0 30px rgba(120, 90, 255, 0.25);
+        border: 1px solid rgba(120, 160, 255, 0.25);
 
-h1 {
-  margin-bottom: 10px;
-}
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
 
-.timer {
-  font-size: 48px;
-  margin: 20px 0;
-}
+    h1 {
+        margin: 0;
+        font-size: 22px;
+        color: white;
+    }
 
-.controls button {
-  margin: 5px;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 14px;
-}
+    .timer {
+        font-size: 64px;
+        font-weight: bold;
+        color: white;
+        text-shadow: 0 0 20px rgba(120,160,255,0.4);
+    }
 
-.start { background: #22c55e; }
-.pause { background: #f59e0b; }
-.reset { background: #ef4444; }
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
 
-input {
-  width: 80px;
-  padding: 5px;
-  border-radius: 8px;
-  border: none;
-  text-align: center;
-}
+    button {
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        color: white;
+        transition: 0.2s ease;
+    }
 
-.mode {
-  margin-top: 10px;
-  font-size: 14px;
-  opacity: 0.8;
-}
+    button:hover {
+        transform: scale(1.05);
+    }
+
+    /* 🟣🔵 Purple Blue Buttons */
+    .start {
+        background: #6d5dfc;
+    }
+
+    .pause {
+        background: #4ea1ff;
+    }
+
+    .reset {
+        background: #3a2fd1;
+    }
+
+    .music {
+        background: #7c6cff;
+    }
+
+    .settings {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 14px;
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    input {
+        width: 70px;
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #3a3a60;
+        background: #0f0c25;
+        color: white;
+        text-align: center;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #6d5dfc;
+        box-shadow: 0 0 10px rgba(109,93,252,0.4);
+    }
+
+    .apply {
+        background: #4ea1ff;
+        margin-top: 5px;
+    }
 </style>
 </head>
 
 <body>
 
 <div class="container">
-  <h1>Focus Timer</h1>
+    <h1>🎯 Focus Timer</h1>
 
-  <div class="timer" id="timer">25:00</div>
+    <div class="timer" id="timer">25:00</div>
 
-  <div>
-    <input type="number" id="minutes" placeholder="Min" min="1">
-  </div>
+    <div class="buttons">
+        <button class="start" onclick="startTimer()">Start</button>
+        <button class="pause" onclick="pauseTimer()">Pause</button>
+        <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
 
-  <div class="controls">
-    <button class="start" onclick="startTimer()">Start</button>
-    <button class="pause" onclick="pauseTimer()">Pause</button>
-    <button class="reset" onclick="resetTimer()">Reset</button>
-  </div>
+    <div class="settings">
+        <div class="row">
+            <span>Focus</span>
+            <input type="number" id="focusTime" value="25"> min
+        </div>
 
-  <div class="mode" id="mode">Focus Time</div>
+        <div class="row">
+            <span>Break</span>
+            <input type="number" id="breakTime" value="5"> min
+        </div>
+
+        <button class="apply" onclick="applySettings()">Apply</button>
+    </div>
 </div>
 
-<script>
-let time = 1500; // 25 min default
-let timerInterval = null;
-let isRunning = false;
-let isBreak = false;
+<!-- 🔊 Sound effects -->
+<audio id="beep">
+    <source src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" type="audio/mpeg">
+</audio>
 
-const timerDisplay = document.getElementById("timer");
-const modeDisplay = document.getElementById("mode");
+<!-- 🎵 Lo-fi music (loop) -->
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a5c8b2.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let timer;
+let isRunning = false;
+let isFocus = true;
+
+let focusMinutes = 25;
+let breakMinutes = 5;
+
+let timeLeft = focusMinutes * 60;
+
+const display = document.getElementById("timer");
+const beep = document.getElementById("beep");
+const music = document.getElementById("music");
+
+let musicPlaying = false;
 
 function updateDisplay() {
-  let minutes = Math.floor(time / 60);
-  let seconds = time % 60;
-  timerDisplay.textContent =
-    String(minutes).padStart(2, '0') + ":" +
-    String(seconds).padStart(2, '0');
+    let m = Math.floor(timeLeft / 60);
+    let s = timeLeft % 60;
+
+    display.textContent =
+        `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
 }
 
 function startTimer() {
-  if (isRunning) return;
+    if (isRunning) return;
 
-  let input = document.getElementById("minutes").value;
-  if (!isRunning && input && time === 1500) {
-    time = input * 60;
-    localStorage.setItem("focusTime", input);
-  }
+    isRunning = true;
 
-  isRunning = true;
+    timer = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
 
-  timerInterval = setInterval(() => {
-    if (time > 0) {
-      time--;
-      updateDisplay();
-    } else {
-      switchMode();
-    }
-  }, 1000);
+        if (timeLeft <= 0) {
+            beep.play();
+            isFocus = !isFocus;
+
+            timeLeft = (isFocus ? focusMinutes : breakMinutes) * 60;
+
+            alert(isFocus ? "Back to Focus!" : "Take a Break!");
+        }
+    }, 1000);
 }
 
 function pauseTimer() {
-  clearInterval(timerInterval);
-  isRunning = false;
+    clearInterval(timer);
+    isRunning = false;
 }
 
 function resetTimer() {
-  clearInterval(timerInterval);
-  isRunning = false;
-  isBreak = false;
-  time = (localStorage.getItem("focusTime") || 25) * 60;
-  modeDisplay.textContent = "Focus Time";
-  updateDisplay();
+    pauseTimer();
+    isFocus = true;
+    timeLeft = focusMinutes * 60;
+    updateDisplay();
 }
 
-function switchMode() {
-  playSound();
-  clearInterval(timerInterval);
-
-  isBreak = !isBreak;
-
-  if (isBreak) {
-    time = 300; // 5 min break
-    modeDisplay.textContent = "Break Time";
-  } else {
-    time = (localStorage.getItem("focusTime") || 25) * 60;
-    modeDisplay.textContent = "Focus Time";
-  }
-
-  isRunning = false;
-  updateDisplay();
+function applySettings() {
+    focusMinutes = parseInt(document.getElementById("focusTime").value);
+    breakMinutes = parseInt(document.getElementById("breakTime").value);
+    resetTimer();
 }
 
-function playSound() {
-  let audio = new Audio("https://www.soundjay.com/buttons/beep-07.wav");
-  audio.play();
+function toggleMusic() {
+    if (musicPlaying) {
+        music.pause();
+    } else {
+        music.play();
+    }
+    musicPlaying = !musicPlaying;
 }
 
-// Load saved time
-window.onload = () => {
-  let saved = localStorage.getItem("focusTime");
-  if (saved) {
-    time = saved * 60;
-  }
-  updateDisplay();
-};
+updateDisplay();
 </script>
 
 </body>

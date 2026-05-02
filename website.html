@@ -1,479 +1,496 @@
 <!doctype html>
 <html lang="en" class="h-full">
  <head>
-  <link rel="icon" href="favicon.png" type="image/png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RangerFlow</title>
+  <title>Ranger Mate</title>
+   <link rel="icon" type="image/png" href="favicion2.png">
+  <script src="/_sdk/element_sdk.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
-  <script src="/_sdk/element_sdk.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&amp;family=Instrument+Serif&amp;display=swap" rel="stylesheet">
   <style>
-    html { scroll-behavior: smooth; }
-    .font-display { font-family: 'Fraunces', serif; }
-    .font-body { font-family: 'DM Sans', sans-serif; }
+  html, body { height: 100%; width: 100%; }
+  body {
+    font-family: 'Sora', system-ui, sans-serif;
+    background: #0a0618;
+    color: #e9e7f5;
+    overflow-x: hidden;
+  }
+  .font-serif-accent { font-family: 'Instrument Serif', serif; font-style: italic; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes scaleIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-12px); }
-    }
-    @keyframes shimmer {
-      0% { background-position: -200% center; }
-      100% { background-position: 200% center; }
-    }
-    .anim-fade-up { animation: fadeUp 0.7s ease-out both; }
-    .anim-fade-up-d1 { animation: fadeUp 0.7s ease-out 0.15s both; }
-    .anim-fade-up-d2 { animation: fadeUp 0.7s ease-out 0.3s both; }
-    .anim-fade-up-d3 { animation: fadeUp 0.7s ease-out 0.45s both; }
-    .anim-fade-up-d4 { animation: fadeUp 0.7s ease-out 0.6s both; }
-    .anim-scale-in { animation: scaleIn 0.6s ease-out both; }
-    .anim-float { animation: float 4s ease-in-out infinite; }
-    .anim-float-d1 { animation: float 4s ease-in-out 0.5s infinite; }
-    .anim-float-d2 { animation: float 4s ease-in-out 1s infinite; }
+  /* Animated gradient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: float 14s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(30px,-40px) scale(1.1); }
+  }
+  @keyframes floatAlt {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(-40px,30px) scale(1.05); }
+  }
+  .orb-alt { animation: floatAlt 18s ease-in-out infinite; }
 
-    .shimmer-text {
-      background: linear-gradient(90deg, #1a1a2e, #e94560, #1a1a2e);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 4s linear infinite;
-    }
+  /* Grid pattern */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(139,92,246,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,92,246,0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
 
-    .feature-card {
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    .feature-card:hover {
-      transform: translateY(-6px);
-    }
+  .gradient-text {
+    background: linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
-    .blob {
-      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-      filter: blur(60px);
-      opacity: 0.25;
-    }
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+  }
 
-    .testimonial-card {
-      transition: transform 0.3s ease;
-    }
-    .testimonial-card:hover {
-      transform: scale(1.03);
-    }
+  .btn-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #3b82f6 100%);
+    box-shadow: 0 10px 30px -10px rgba(124,58,237,0.7), inset 0 1px 0 rgba(255,255,255,0.25);
+    transition: all .3s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -10px rgba(124,58,237,0.9), inset 0 1px 0 rgba(255,255,255,0.3); }
 
-    .nav-link {
-      position: relative;
-    }
-    .nav-link::after {
-      content: '';
-      position  : absolute;
-      bottom: -2px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      transition: width 0.3s ease;
-    }
-    .nav-link:hover::after {
-      width: 100%;
-    }
+  .feature-card {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px;
+    transition: all .4s ease;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(600px circle at var(--mx,50%) var(--my,50%), rgba(139,92,246,0.15), transparent 40%);
+    opacity: 0; transition: opacity .4s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: rgba(139,92,246,0.35); }
+  .feature-card:hover::before { opacity: 1; }
 
-    .stat-counter {
-      transition: transform 0.3s ease;
-    }
-    .stat-counter:hover {
-      transform: scale(1.08);
-    }
-  </style>
+  .icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(59,130,246,0.25));
+    border: 1px solid rgba(139,92,246,0.3);
+    color: #c4b5fd;
+  }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: all .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(139,92,246,0.1);
+    border: 1px solid rgba(139,92,246,0.25);
+    font-size: 13px; color: #c4b5fd;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 99px; background: #a78bfa; box-shadow: 0 0 12px #a78bfa; }
+
+  .step-line {
+    background: linear-gradient(90deg, rgba(139,92,246,0.4), rgba(59,130,246,0.4));
+    height: 2px;
+  }
+
+  .marquee-track { animation: marquee 40s linear infinite; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .nav-blur {
+    background: rgba(10,6,24,0.6);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Mock dashboard */
+  .mock-card { background: linear-gradient(180deg, #1a1430, #120c24); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; }
+  .progress-bar { background: linear-gradient(90deg, #8b5cf6, #3b82f6); border-radius: 99px; }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+  .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+  html { scroll-behavior: smooth; }
+
+  /* hero shine */
+  .hero-shine {
+    background: conic-gradient(from 180deg at 50% 50%, #7c3aed 0deg, #3b82f6 120deg, #a855f7 240deg, #7c3aed 360deg);
+    filter: blur(120px);
+    opacity: 0.35;
+  }
+</style>
   <style>body { box-sizing: border-box; }</style>
   <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
  </head>
- <body class="h-full font-body">
-  <div id="app-wrapper" class="w-full h-full overflow-auto" style="background-color: #0d0d1a; color: #e8e6f0;">
-   <!-- Navbar -->
-   <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 backdrop-blur-lg border-b" style="background: rgba(13,13,26,0.85); border-color: rgba(233,69,96,0.15);">
-    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-     <div class="flex items-center gap-2">
-  <img src="favicon2.png" alt="logo" style="height: 1   cm;">
+ <body class="h-full w-full">
+  <div class="w-full min-h-full relative">
+   <!-- NAV -->
+   <header class="fixed top-0 left-0 right-0 z-50 nav-blur">
+    <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+     <a href="#" class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#7c3aed,#3b82f6);box-shadow:0 8px 20px -5px rgba(124,58,237,0.6)">
+       <i data-lucide="compass" class="text-white" style="width:20px;height:20px"></i>
+      </div><span class="text-lg font-bold tracking-tight" id="nav-brand">Ranger Mate</span> </a>
+     <div class="hidden md:flex items-center gap-8 text-sm text-white/70">
+      <a href="#why" class="hover:text-white transition">Why</a> <a href="#features" class="hover:text-white transition">Features</a> <a href="#how" class="hover:text-white transition">How it works</a> <a href="#testimonials" class="hover:text-white transition">Reviews</a>
      </div>
-     <div class="hidden md:flex items-center gap-8">
-      <a href="#features" class="nav-link text-sm font-medium" style="color: #a9a6bf;">Features<span class="absolute bottom-[-2px] left-0 h-[2px]" style="background-color: #e94560;"></span></a> <a href="#pricing" class="nav-link text-sm font-medium" style="color: #a9a6bf;">Pricing</a> <a href="#contact" class="nav-link text-sm font-medium" style="color: #a9a6bf;">Contact</a> <button class="px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 hover:opacity-90" style="background-color: #e94560; color: #ffffff;" onclick="window.open('https://example.com/download', '_blank')"> Download App </button>
-     </div><button class="md:hidden" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" aria-label="Toggle menu"> <i data-lucide="menu" style="width:24px;height:24px;color:#e8e6f0;"></i> </button>
-    </div>
-    <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 flex flex-col gap-3">
-     <a href="#features" class="text-sm py-2" style="color: #a9a6bf;">Features</a> <a href="#pricing" class="text-sm py-2" style="color: #a9a6bf;">Pricing</a> <a href="#contact" class="text-sm py-2" style="color: #a9a6bf;">Contact</a> <button class="px-5 py-2 rounded-full text-sm font-semibold w-full" style="background-color: #e94560; color: #ffffff;" onclick="window.open('https://example.com/download', '_blank')">Download App</button>
-    </div>
-   </nav><!-- Hero Section -->
-   <section id="hero" class="relative pt-32 pb-20 px-6 overflow-hidden" style="min-height: 90%;">
-    <div class="blob absolute top-20 left-10 w-72 h-72" style="background-color: #e94560;"></div>
-    <div class="blob absolute bottom-20 right-10 w-96 h-96" style="background-color: #533483;"></div>
-    <div class="max-w-6xl mx-auto relative z-10 flex flex-col lg:flex-row items-center gap-12">
-     <div class="flex-1 text-center lg:text-left">
-      <div class="anim-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium mb-6" style="background: rgba(233,69,96,0.15); color: #e94560; border: 1px solid rgba(233,69,96,0.25);">
-       <i data-lucide="sparkles" style="width:14px;height:14px;"></i> <span>Trusted by 50,000+ students</span>
-      </div>
-      <h1 id="hero-title" class="anim-fade-up-d1 font-display font-bold text-4xl md:text-5xl lg:text-6xl leading-tight mb-6">Study Smarter,<br><span class="shimmer-text">Not Harder</span></h1>
-      <p id="hero-subtitle" class="anim-fade-up-d2 text-lg md:text-xl mb-8 max-w-lg mx-auto lg:mx-0" style="color: #a9a6bf;">AI-powered flashcards, smart scheduling, and collaborative notes — all in one beautiful app designed for how students actually learn.</p>
-      <div class="anim-fade-up-d3 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-       <button id="cta-button" class="px-8 py-3.5 rounded-full font-semibold text-base transition-all duration-300 hover:shadow-lg hover:shadow-red-500/20 hover:scale-105" style="background-color: #e94560; color: #ffffff;" onclick="window.open('https://example.com/get-started', '_blank')"> Get Started Free </button> <button class="px-8 py-3.5 rounded-full font-semibold text-base transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2" style="border: 1px solid rgba(233,69,96,0.4); color: #e8e6f0;" onclick="window.open('https://example.com/demo-video', '_blank')"> <i data-lucide="play-circle" style="width:20px;height:20px;"></i> Watch Demo </button>
-      </div><!-- Stats -->
-      <div class="anim-fade-up-d4 flex flex-wrap gap-8 mt-12 justify-center lg:justify-start">
-       <div class="stat-counter text-center">
-        <div class="font-display font-bold text-2xl" style="color: #e94560;">
-         4.9★
-        </div>
-        <div class="text-xs mt-1" style="color: #a9a6bf;">
-         App Store Rating
-        </div>
-       </div>
-       <div class="stat-counter text-center">
-        <div class="font-display font-bold text-2xl" style="color: #e94560;">
-         50K+
-        </div>
-        <div class="text-xs mt-1" style="color: #a9a6bf;">
-         Active Students
-        </div>
-       </div>
-       <div class="stat-counter text-center">
-        <div class="font-display font-bold text-2xl" style="color: #e94560;">
-         2M+
-        </div>
-        <div class="text-xs mt-1" style="color: #a9a6bf;">
-         Flashcards Created
-        </div>
-       </div>
-      </div>
-     </div><!-- Hero Visual -->
-     <div class="flex-1 relative anim-scale-in max-w-md w-full">
-      <div class="rounded-3xl p-6 relative" style="background: linear-gradient(145deg, rgba(30,30,55,0.9), rgba(20,20,40,0.95)); border: 1px solid rgba(233,69,96,0.2); box-shadow: 0 25px 60px rgba(0,0,0,0.4);">
-       <!-- Mock App UI -->
-       <div class="flex items-center gap-2 mb-5">
-        <div class="w-3 h-3 rounded-full" style="background:#e94560;"></div>
-        <div class="w-3 h-3 rounded-full" style="background:#533483;"></div>
-        <div class="w-3 h-3 rounded-full" style="background:#2d2d4a;"></div>
-       </div>
-       <div class="rounded-xl p-4 mb-3" style="background: rgba(233,69,96,0.08); border: 1px solid rgba(233,69,96,0.15);">
-        <div class="flex items-center gap-3 mb-2">
-         <i data-lucide="brain" style="width:20px;height:20px;color:#e94560;"></i> <span class="font-semibold text-sm">Today's Study Plan</span>
-        </div>
-        <div class="space-y-2">
-         <div class="flex items-center gap-2">
-          <div class="w-4 h-4 rounded flex items-center justify-center" style="background:#e94560;"><i data-lucide="check" style="width:10px;height:10px;color:#fff;"></i>
-          </div><span class="text-xs line-through" style="color:#a9a6bf;">Organic Chemistry Ch.5</span>
-         </div>
-         <div class="flex items-center gap-2">
-          <div class="w-4 h-4 rounded" style="border:1.5px solid #533483;"></div><span class="text-xs">Linear Algebra Review</span>
-         </div>
-         <div class="flex items-center gap-2">
-          <div class="w-4 h-4 rounded" style="border:1.5px solid #533483;"></div><span class="text-xs">Psychology Essay Draft</span>
-         </div>
-        </div>
-       </div>
-       <div class="rounded-xl p-4" style="background: rgba(83,52,131,0.12); border: 1px solid rgba(83,52,131,0.2);">
-        <div class="flex items-center justify-between mb-2">
-         <span class="text-xs font-medium" style="color:#a9a6bf;">Weekly Progress</span> <span class="text-xs font-bold" style="color:#e94560;">78%</span>
-        </div>
-        <div class="w-full h-2 rounded-full" style="background: rgba(83,52,131,0.3);">
-         <div class="h-2 rounded-full" style="width:78%; background: linear-gradient(90deg, #e94560, #533483);"></div>
-        </div>
-       </div>
-      </div><!-- Floating badges -->
-      <div class="anim-float absolute -top-4 -right-4 px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5" style="background: rgba(30,30,55,0.95); border: 1px solid rgba(233,69,96,0.25); box-shadow: 0 8px 25px rgba(0,0,0,0.3);">
-       <i data-lucide="zap" style="width:14px;height:14px;color:#e94560;"></i> AI Powered
-      </div>
-      <div class="anim-float-d1 absolute -bottom-3 -left-4 px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5" style="background: rgba(30,30,55,0.95); border: 1px solid rgba(83,52,131,0.3); box-shadow: 0 8px 25px rgba(0,0,0,0.3);">
-       <i data-lucide="users" style="width:14px;height:14px;color:#533483;"></i> Study Groups
-      </div>
+     <div class="flex items-center gap-3">
+      <button class="hidden sm:block text-sm text-white/80 hover:text-white transition">Sign in</button> <button onclick="scrollToId('cta')" class="btn-primary text-white text-sm font-semibold px-4 py-2 rounded-xl">Launch app</button>
      </div>
-    </div>
-   </section><!-- Features Section -->
-   <section id="features" class="py-20 px-6 relative">
+    </nav>
+   </header><!-- HERO -->
+   <section class="relative pt-40 pb-28 px-6 overflow-hidden">
+    <div class="absolute inset-0 grid-bg"></div>
+    <div class="orb" style="width:500px;height:500px;background:#7c3aed;top:-100px;left:-100px"></div>
+    <div class="orb orb-alt" style="width:600px;height:600px;background:#3b82f6;top:100px;right:-200px"></div>
+    <div class="absolute left-1/2 top-1/3 -translate-x-1/2 w-[800px] h-[400px] hero-shine rounded-full"></div>
+    <div class="relative max-w-5xl mx-auto text-center">
+     <div class="reveal inline-flex items-center gap-2 pill mb-8">
+      <span class="dot pulse-dot"></span> <span>Your Mate to the Success</span> </i>
+     </div>
+     <h1 class="reveal text-5xl sm:text-6xl md:text-7xl lg:text-[84px] font-extrabold leading-[1.05] tracking-tight mb-6" style="transition-delay:.1s">Study <span class="font-serif-accent gradient-text font-normal">smarter</span>,<br>
+       not harder.</h1>
+     <p class="reveal text-lg md:text-xl text-white/60 max-w-2xl mx-auto mb-4" style="transition-delay:.2s" id="hero-tag">Your all-in-one AI-powered study companion for smarter learning.</p>
+     <p class="reveal text-base text-white/45 max-w-xl mx-auto mb-10" style="transition-delay:.3s" id="hero-desc">Ranger Mate helps you organize studies, manage time, improve focus, and boost productivity with intelligent tools built for modern learners.</p>
+     <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" style="transition-delay:.4s">
+      <button onclick="scrollToId('cta')" class="btn-primary text-white font-semibold px-7 py-3.5 rounded-2xl flex items-center gap-2" id="hero-cta-btn"> <span>Get Started Free</span> <i data-lucide="arrow-right" style="width:18px;height:18px"></i> </button> <button class="text-white/80 hover:text-white font-medium px-5 py-3.5 rounded-2xl flex items-center gap-2 border border-white/10 hover:border-white/25 transition"> <i data-lucide="play-circle" style="width:18px;height:18px"></i> <span>Watch demo</span> </button>
+     </div><!-- Mock dashboard preview -->
+  
+  
+   </section><!-- WHY -->
+   <section id="why" class="relative py-28 px-6">
     <div class="max-w-6xl mx-auto">
-     <div class="text-center mb-16">
-      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-medium mb-4" style="background: rgba(83,52,131,0.2); color: #b388ff; border: 1px solid rgba(83,52,131,0.3);">FEATURES</span>
-      <h2 id="features-heading" class="font-display font-bold text-3xl md:text-4xl mb-4">Everything You Need to Ace Your Exams</h2>
-      <p class="max-w-xl mx-auto" style="color: #a9a6bf;">Powerful tools that adapt to your learning style and keep you on track.</p>
+     <div class="text-center mb-16 reveal">
+      <span class="pill mb-5"><i data-lucide="target" style="width:14px;height:14px"></i> The problem</span>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight mt-5 mb-4" id="why-title-el">Why <span class="font-serif-accent gradient-text font-normal">Ranger Mate</span></h2>
+      <p class="text-white/55 max-w-2xl mx-auto">Most students struggle not because they lack ability — but because they lack the right system.</p>
      </div>
-     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Feature 1 -->
-      <div class="feature-card rounded-2xl p-6" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(233,69,96,0.12);">
-       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(233,69,96,0.12);">
-        <i data-lucide="layers" style="width:24px;height:24px;color:#e94560;"></i>
+     <div class="grid md:grid-cols-2 gap-6 mb-16">
+      <div class="reveal glass rounded-2xl p-8">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-400/25 flex items-center justify-center"><i data-lucide="alert-triangle" class="text-red-300" style="width:18px;height:18px"></i>
+        </div>
+        <h3 class="text-xl font-semibold">The struggle</h3>
        </div>
-       <h3 class="font-display font-semibold text-lg mb-2">Smart Flashcards</h3>
-       <p class="text-sm leading-relaxed" style="color: #a9a6bf;">AI generates flashcards from your notes and uses spaced repetition to optimize your memory retention.</p>
-      </div><!-- Feature 2 -->
-      <div class="feature-card rounded-2xl p-6" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(83,52,131,0.15);">
-       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(83,52,131,0.15);">
-        <i data-lucide="calendar" style="width:24px;height:24px;color:#b388ff;"></i>
+       <ul class="space-y-3 text-white/65">
+        <li class="flex gap-3"><i data-lucide="x" class="text-red-300 mt-1 shrink-0" style="width:16px;height:16px"></i>Endless distractions breaking your focus</li>
+        <li class="flex gap-3"><i data-lucide="x" class="text-red-300 mt-1 shrink-0" style="width:16px;height:16px"></i>No clear plan or structure to your day</li>
+        <li class="flex gap-3"><i data-lucide="x" class="text-red-300 mt-1 shrink-0" style="width:16px;height:16px"></i>Forgotten deadlines and scattered notes</li>
+        <li class="flex gap-3"><i data-lucide="x" class="text-red-300 mt-1 shrink-0" style="width:16px;height:16px"></i>Burnout, stress, and low motivation</li>
+       </ul>
+      </div>
+      <div class="reveal glass rounded-2xl p-8" style="transition-delay:.1s;background:linear-gradient(180deg,rgba(124,58,237,0.12),rgba(59,130,246,0.05));border-color:rgba(139,92,246,0.25)">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center"><i data-lucide="sparkles" class="text-violet-300" style="width:18px;height:18px"></i>
+        </div>
+        <h3 class="text-xl font-semibold">Ranger Mate fixes it</h3>
        </div>
-       <h3 class="font-display font-semibold text-lg mb-2">Study Planner</h3>
-       <p class="text-sm leading-relaxed" style="color: #a9a6bf;">Intelligent scheduling that balances your subjects and adapts to deadlines automatically.</p>
-      </div><!-- Feature 3 -->
-      <div class="feature-card rounded-2xl p-6" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(233,69,96,0.12);">
-       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(233,69,96,0.12);">
-        <i data-lucide="file-text" style="width:24px;height:24px;color:#e94560;"></i>
+       <ul class="space-y-3 text-white/80">
+        <li class="flex gap-3"><i data-lucide="check" class="text-violet-300 mt-1 shrink-0" style="width:16px;height:16px"></i>AI-crafted schedules tailored to your goals</li>
+        <li class="flex gap-3"><i data-lucide="check" class="text-violet-300 mt-1 shrink-0" style="width:16px;height:16px"></i>Deep-focus timer with intelligent breaks</li>
+        <li class="flex gap-3"><i data-lucide="check" class="text-violet-300 mt-1 shrink-0" style="width:16px;height:16px"></i>All your notes, tasks &amp; flashcards in one place</li>
+        <li class="flex gap-3"><i data-lucide="check" class="text-violet-300 mt-1 shrink-0" style="width:16px;height:16px"></i>Real progress tracking that keeps you motivated</li>
+       </ul>
+      </div>
+     
+    </div>
+   </section><!-- FEATURES -->
+   <section id="features" class="relative py-28 px-6">
+    <div class="orb" style="width:400px;height:400px;background:#6366f1;top:20%;left:-150px;opacity:0.25"></div>
+    <div class="max-w-7xl mx-auto relative">
+     <div class="text-center mb-16 reveal">
+      <span class="pill mb-5"><i data-lucide="layers" style="width:14px;height:14px"></i> Features</span>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight mt-5 mb-4" id="features-title-el">Everything you need<br>
+        to <span class="font-serif-accent gradient-text font-normal">master your studies</span></h2>
+      <p class="text-white/55 max-w-2xl mx-auto">Ten powerful tools, one seamless workspace. Designed for the way you actually learn.</p>
+     </div>
+     <div id="features-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+   </section><!-- HOW IT WORKS -->
+   <section id="how" class="relative py-28 px-6">
+    <div class="max-w-6xl mx-auto">
+     <div class="text-center mb-20 reveal">
+      <span class="pill mb-5"><i data-lucide="route" style="width:14px;height:14px"></i> How it works</span>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight mt-5 mb-4" id="how-title-el">From chaos to clarity<br>
+        in <span class="font-serif-accent gradient-text font-normal">three steps</span></h2>
+     </div>
+     <div class="relative grid md:grid-cols-3 gap-8">
+      <div class="hidden md:block absolute top-10 left-[16.66%] right-[16.66%] step-line"></div>
+      <div class="reveal relative text-center">
+       <div class="relative mx-auto mb-6 w-20 h-20 rounded-2xl glass flex items-center justify-center" style="background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(59,130,246,0.1))">
+        <i data-lucide="user-plus" class="text-violet-300" style="width:28px;height:28px"></i> <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-blue-500 text-xs font-bold flex items-center justify-center">1</span>
        </div>
-       <h3 class="font-display font-semibold text-lg mb-2">Collaborative Notes</h3>
-       <p class="text-sm leading-relaxed" style="color: #a9a6bf;">Real-time note sharing with classmates. Highlight, annotate, and build knowledge together.</p>
-      </div><!-- Feature 4 -->
-      <div class="feature-card rounded-2xl p-6" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(83,52,131,0.15);">
-       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(83,52,131,0.15);">
-        <i data-lucide="bar-chart-3" style="width:24px;height:24px;color:#b388ff;"></i>
+       <h3 class="text-xl font-semibold mb-2">Login in seconds</h3>
+       <p class="text-white/55 text-sm">We will provide your login credentials once you become a customer.</p>
+      </div>
+      <div class="reveal relative text-center" style="transition-delay:.15s">
+       <div class="relative mx-auto mb-6 w-20 h-20 rounded-2xl glass flex items-center justify-center" style="background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(59,130,246,0.1))">
+        <i data-lucide="calendar-check" class="text-violet-300" style="width:28px;height:28px"></i> <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-blue-500 text-xs font-bold flex items-center justify-center">2</span>
        </div>
-       <h3 class="font-display font-semibold text-lg mb-2">Progress Analytics</h3>
-       <p class="text-sm leading-relaxed" style="color: #a9a6bf;">Visual dashboards that track your study hours, quiz scores, and improvement over time.</p>
-      </div><!-- Feature 5 -->
-      <div class="feature-card rounded-2xl p-6" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(233,69,96,0.12);">
-       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(233,69,96,0.12);">
-        <i data-lucide="clock" style="width:24px;height:24px;color:#e94560;"></i>
+       <h3 class="text-xl font-semibold mb-2">Plan with smart tools</h3>
+       <p class="text-white/55 text-sm">Build your schedule, set goals, organize your notes and etc.</p>
+      </div>
+      <div class="reveal relative text-center" style="transition-delay:.3s">
+       <div class="relative mx-auto mb-6 w-20 h-20 rounded-2xl glass flex items-center justify-center" style="background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(59,130,246,0.1))">
+        <i data-lucide="trophy" class="text-violet-300" style="width:28px;height:28px"></i> <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-blue-500 text-xs font-bold flex items-center justify-center">3</span>
        </div>
-       <h3 class="font-display font-semibold text-lg mb-2">Focus Timer</h3>
-       <p class="text-sm leading-relaxed" style="color: #a9a6bf;">Pomodoro-based focus sessions with ambient sounds and distraction blocking built in.</p>
-      </div><!-- Feature 6 -->
-      <div class="feature-card rounded-2xl p-6" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(83,52,131,0.15);">
-       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(83,52,131,0.15);">
-        <i data-lucide="message-circle" style="width:24px;height:24px;color:#b388ff;"></i>
-       </div>
-       <h3 class="font-display font-semibold text-lg mb-2">AI Tutor Chat</h3>
-       <p class="text-sm leading-relaxed" style="color: #a9a6bf;">Ask questions anytime and get clear, step-by-step explanations on any subject.</p>
+       <h3 class="text-xl font-semibold mb-2">Achieve your goals</h3>
+       <p class="text-white/55 text-sm">Stay consistent with the features, track your progress, and celebrate real results.</p>
       </div>
      </div>
-    </div><!-- Pricing Section -->
-    <section id="pricing" class="py-20 px-6">
-     <div class="max-w-4xl mx-auto">
-      <div class="text-center mb-16">
-       <span class="inline-block px-4 py-1.5 rounded-full text-xs font-medium mb-4" style="background: rgba(233,69,96,0.12); color: #e94560; border: 1px solid rgba(233,69,96,0.2);">PRICING</span>
-       <h2 class="font-display font-bold text-3xl md:text-4xl mb-4">Simple, Student-Friendly Pricing</h2>
-       <p style="color: #a9a6bf;">Start free, upgrade when you're ready.</p>
+    </div>
+   </section><!-- BENEFITS -->
+   <section class="relative py-28 px-6">
+    <div class="max-w-6xl mx-auto">
+     <div class="grid md:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+       <span class="pill mb-5"><i data-lucide="heart" style="width:14px;height:14px"></i> Benefits</span>
+       <h2 class="text-4xl md:text-5xl font-bold tracking-tight mt-5 mb-6" id="benefits-title-el">Real outcomes,<br><span class="font-serif-accent gradient-text font-normal">real students.</span></h2>
+       <p class="text-white/55 mb-8">Ranger Mate isn't just another app — it's a system that transforms how you learn, rest, and grow.</p>
+       <div class="space-y-4" id="benefits-list"></div>
       </div>
-      <div class="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-       <!-- Free Plan -->
-       <div class="rounded-2xl p-7" style="background: rgba(25,25,45,0.8); border: 1px solid rgba(83,52,131,0.2);">
-        <div class="text-sm font-medium mb-1" style="color: #a9a6bf;">
-         Free
-        </div>
-        <div class="font-display font-bold text-4xl mb-1">
-         $0
-        </div>
-        <div class="text-xs mb-6" style="color: #a9a6bf;">
-         Forever free
-        </div>
-        <ul class="space-y-3 mb-7">
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>100 Flashcards</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Basic Study Planner</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Focus Timer</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Progress Tracking</li>
-        </ul><button class="w-full py-3 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-105" style="border: 1px solid rgba(233,69,96,0.4); color: #e8e6f0;" onclick="window.open('https://example.com/get-started', '_blank')">Get Started</button>
-       </div><!-- Pro Plan -->
-       <div class="rounded-2xl p-7 relative overflow-hidden" style="background: linear-gradient(145deg, rgba(233,69,96,0.12), rgba(83,52,131,0.12)); border: 1px solid rgba(233,69,96,0.3);">
-        <div class="absolute top-4 right-4 px-2.5 py-1 rounded-full text-[10px] font-bold" style="background:#e94560; color:#fff;">
-         POPULAR
-        </div>
-        <div class="text-sm font-medium mb-1" style="color: #e94560;">
-         Pro
-        </div>
-        <div class="font-display font-bold text-4xl mb-1">
-         $4<span class="text-lg font-normal" style="color:#a9a6bf;">/mo</span>
-        </div>
-        <div class="text-xs mb-6" style="color: #a9a6bf;">
-         Billed annually
-        </div>
-        <ul class="space-y-3 mb-7">
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Unlimited Flashcards</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>AI Tutor Chat</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Collaborative Notes</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Advanced Analytics</li>
-         <li class="flex items-center gap-2 text-sm"><i data-lucide="check" style="width:16px;height:16px;color:#e94560;"></i>Priority Support</li>
-        </ul><button class="w-full py-3 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-red-500/20" style="background:#e94560; color:#fff;" onclick="window.open('https://example.com/upgrade', '_blank')">Upgrade to Pro</button>
-       </div>
+    
       </div>
      </div>
-    </section><!-- CTA Section -->
-    <section class="py-20 px-6">
-     <div class="max-w-3xl mx-auto text-center rounded-3xl p-12 relative overflow-hidden" style="background: linear-gradient(145deg, rgba(233,69,96,0.15), rgba(83,52,131,0.15)); border: 1px solid rgba(233,69,96,0.2);">
-      <div class="blob absolute -top-20 -left-20 w-48 h-48" style="background-color: #e94560;"></div>
-      <h2 class="font-display font-bold text-3xl md:text-4xl mb-4 relative z-10">Ready to Transform Your Grades?</h2>
-      <p class="mb-8 relative z-10" style="color: #a9a6bf;">Join 50,000+ students who are already studying smarter with RangerFlow.</p><button class="px-10 py-4 rounded-full font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-red-500/20 relative z-10" style="background:#e94560; color:#fff;" onclick="window.open('https://example.com/get-started', '_blank')"> Start Learning Today </button>
+    </div>
+   </section><!-- TESTIMONIALS -->
+   <section id="testimonials" class="relative py-28 px-6">
+    <div class="max-w-6xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <span class="pill mb-5"><i data-lucide="message-circle" style="width:14px;height:14px"></i> Testimonials</span>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight mt-5 mb-4" id="test-title-el">Loved by learners<br><span class="font-serif-accent gradient-text font-normal">everywhere.</span></h2>
      </div>
-    </section><!-- Contact Section -->
-    <section id="contact" class="py-20 px-6">
-     <div class="max-w-4xl mx-auto">
-      <div class="text-center mb-16">
-       <span class="inline-block px-4 py-1.5 rounded-full text-xs font-medium mb-4" style="background: rgba(83,52,131,0.2); color: #b388ff; border: 1px solid rgba(83,52,131,0.3);">CONTACT</span>
-       <h2 class="font-display font-bold text-3xl md:text-4xl mb-4">Get In Touch</h2>
-       <p style="color: #a9a6bf;">We'd love to hear from you. Reach out to us anytime.</p>
-      </div>
-      <div class="rounded-2xl p-8 md:p-12" style="background: linear-gradient(145deg, rgba(83,52,131,0.12), rgba(83,52,131,0.08)); border: 1px solid rgba(83,52,131,0.2);">
-       <div class="grid md:grid-cols-3 gap-8"><!-- Email -->
-        <div class="flex flex-col items-center text-center">
-         <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-4" style="background: rgba(83,52,131,0.15);">
-          <i data-lucide="mail" style="width:28px;height:28px;color:#ffffff;"></i>
-         </div>
-         <h3 class="font-display font-semibold text-lg mb-2">Email</h3><a href="mailto:support@RangerFlow.com" class="text-sm transition-colors duration-300 hover:text-opacity-70" style="color: #ffffff;">support@RangerFlow.com</a>
-        </div><!-- Phone -->
-        <div class="flex flex-col items-center text-center">
-         <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-4" style="background: rgba(83,52,131,0.15);">
-          <i data-lucide="phone" style="width:28px;height:28px;color:#ffffff;"></i>
-         </div>
-         <h3 class="font-display font-semibold text-lg mb-2">Phone</h3><a href="tel:+15551234567" class="text-sm transition-colors duration-300 hover:text-opacity-70" style="color: #ffffff;">+1 (555) 123-4567</a>
-        </div><!-- Location -->
-        <div class="flex flex-col items-center text-center">
-         <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-4" style="background: rgba(83,52,131,0.15);">
-          <i data-lucide="map-pin" style="width:28px;height:28px;color:#ffffff;"></i>
-         </div>
-         <h3 class="font-display font-semibold text-lg mb-2">Address</h3>
-         <p class="text-sm" style="color: #a9a6bf;">San Francisco, CA<br>
-           United States</p>
+     <div id="testimonials-grid" class="grid md:grid-cols-3 gap-5"></div>
+    </div>
+   </section><!-- CTA -->
+   <section id="cta" class="relative py-28 px-6">
+    <div class="max-w-5xl mx-auto reveal">
+     <div class="relative rounded-3xl overflow-hidden p-12 md:p-20 text-center" style="background:linear-gradient(135deg,#2e1065 0%,#1e1b4b 50%,#172554 100%);border:1px solid rgba(139,92,246,0.3)">
+      <div class="orb" style="width:400px;height:400px;background:#a855f7;top:-150px;left:-100px;opacity:0.5"></div>
+      <div class="orb orb-alt" style="width:400px;height:400px;background:#3b82f6;bottom:-150px;right:-100px;opacity:0.5"></div>
+      <div class="absolute inset-0 grid-bg opacity-40"></div>
+      <div class="relative">
+       
+       <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-5" id="final-cta-h">Start your smarter<br>
+         study journey <span class="font-serif-accent gradient-text font-normal">today.</span></h2>
+       <p class="text-white/60 max-w-xl mx-auto mb-10">    A powerful all-in-one study productivity app designed to help you succeed.</p>
+       <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button class="btn-primary text-white font-semibold px-8 py-4 rounded-2xl flex items-center gap-2" id="final-cta-btn"> <span>Get Started Now</span> <i data-lucide="arrow-right" style="width:18px;height:18px"></i> </button>
+        <div class="flex items-center gap-2 text-sm text-white/50">
+
         </div>
        </div>
       </div>
      </div>
-    </section><!-- Footer -->
-    <footer class="py-12 px-6" style="border-top: 1px solid rgba(233,69,96,0.1);">
-     <div class="max-w-6xl mx-auto">
-      <div class="flex flex-col items-center justify-center gap-6 text-center">
-       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #e94560, #c73e54);">
-         <i data-lucide="book-open" style="width:16px;height:16px;color:#fff;"></i>
-        </div><span class="font-display font-bold" style="color: #e8e6f0;">RangerFlow</span>
+    </div>
+   </section><!-- FOOTER -->
+   <footer class="relative border-t border-white/8 py-14 px-6 mt-10">
+    <div class="max-w-7xl mx-auto">
+     <div class="grid md:grid-cols-4 gap-10 mb-10">
+      <div class="md:col-span-2">
+       <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#7c3aed,#3b82f6)"><i data-lucide="compass" class="text-white" style="width:20px;height:20px"></i>
+        </div><span class="text-lg font-bold">Ranger Mate</span>
        </div>
-       <div>
-        <p class="text-sm mb-4" style="color: #a9a6bf;">Get in touch with us on social media</p>
-        <div class="flex gap-6 justify-center">
-         <a href="#" class="transition-colors duration-300 hover:opacity-80" style="color: #a9a6bf;" aria-label="Twitter"><i data-lucide="twitter" style="width:24px;height:24px;"></i></a> <a href="#" class="transition-colors duration-300 hover:opacity-80" style="color: #a9a6bf;" aria-label="Instagram"><i data-lucide="instagram" style="width:24px;height:24px;"></i></a> <a href="#" class="transition-colors duration-300 hover:opacity-80" style="color: #a9a6bf;" aria-label="LinkedIn"><i data-lucide="linkedin" style="width:24px;height:24px;"></i></a>
-        </div>
-       </div>
-       <p id="footer-text" class="text-sm" style="color: #a9a6bf;">© 2025 RangerFlow. Built with ❤️ for students.</p>
+       <p class="text-white/50 text-sm max-w-sm font-serif-accent text-base">"Learning is not a race — it's a journey of consistent, intentional growth."</p>
+      </div>
+      <div>
+       <p class="text-xs uppercase tracking-widest text-white/40 mb-4">Product</p>
+       <ul class="space-y-2 text-sm text-white/65">
+        <li><a href="#" class="hover:text-white transition">About</a></li>
+        <li><a href="#features" class="hover:text-white transition">Features</a></li>
+        <li><a href="#" class="hover:text-white transition">Pricing</a></li>
+        <li><a href="#" class="hover:text-white transition">Changelog</a></li>
+       </ul>
+      </div>
+      <div>
+       <p class="text-xs uppercase tracking-widest text-white/40 mb-4">Company</p>
+       <ul class="space-y-2 text-sm text-white/65">
+        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+       </ul>
       </div>
      </div>
-    </footer>
-   </section>
+     <div class="pt-8 border-t border-white/8 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <p class="text-xs text-white/40">© 2025 Ranger Mate. Crafted for curious minds.</p>
+      <div class="flex gap-4 text-white/50">
+       <a href="#" class="hover:text-white transition"><i data-lucide="twitter" style="width:18px;height:18px"></i></a> <a href="#" class="hover:text-white transition"><i data-lucide="instagram" style="width:18px;height:18px"></i></a> <a href="#" class="hover:text-white transition"><i data-lucide="github" style="width:18px;height:18px"></i></a> <a href="#" class="hover:text-white transition"><i data-lucide="linkedin" style="width:18px;height:18px"></i></a>
+      </div>
+     </div>
+    </div>
+   </footer>
   </div>
   <script>
-    const defaultConfig = {
-      hero_title: 'Study Smarter,<br><span class="shimmer-text">Not Harder</span>',
-      hero_subtitle: 'AI-powered flashcards, smart scheduling, and collaborative notes — all in one beautiful app designed for how students actually learn.',
-      cta_button_text: 'Get Started Free',
-      features_heading: 'Everything You Need to Ace Your Exams',
-      footer_text: '© 2025 RangerFlow. Built with ❤️ for students.',
-      background_color: '#0d0d1a',
-      surface_color: '#19192d',
-      text_color: '#e8e6f0',
-      primary_action_color: '#e94560',
-      secondary_action_color: '#a9a6bf',
-      font_family: 'DM Sans',
-      font_size: 16
-    };
+  const features = [
+    { icon: 'calendar-days', title: 'Study Planner', desc: 'Organize daily and weekly schedules with intelligent time-blocking tailored to your classes.' },
+    { icon: 'timer', title: 'Focus Timer', desc: 'Pomodoro-style sessions with adaptive breaks that keep you in deep-work flow for longer.' },
+    { icon: 'line-chart', title: 'Progress Tracker', desc: 'Visualize study habits and watch your improvements compound week over week.' },
+    { icon: 'notebook-pen', title: 'Smart Notes', desc: 'A minimal, organized note-taking system built for speed, structure, and recall.' },
+    { icon: 'clipboard-check', title: 'Quiz System', desc: 'Self-assessment quizzes that turn your notes into revision that actually sticks.' },
+    { icon: 'layers', title: 'Flashcards', desc: 'Spaced-repetition cards that boost long-term memory with every review.' },
+    { icon: 'target', title: 'Goal Setting', desc: 'Set academic and personal goals — track milestones with clear, motivating progress.' },
+    { icon: 'bot', title: 'AI Assistant', desc: 'A tutor on demand — explain topics, draft plans, and answer questions instantly.' },
+    { icon: 'book-open', title: 'Study Resources', desc: 'Curated learning materials, summaries, and references — all in one hub.' },
+    { icon: 'list-checks', title: 'To-Do List', desc: 'A beautifully simple task manager that syncs with your planner automatically.' }
+  ];
 
-    function applyConfig(config) {
-      const c = { ...defaultConfig, ...config };
+  const benefits = [
+    { icon: 'focus', text: 'Sharper focus and deeper concentration' },
+    { icon: 'clock', text: 'Better time management every day' },
+    { icon: 'zap', text: 'Higher productivity with less effort' },
+    { icon: 'smile', text: 'Reduced stress and healthier study habits' },
+    { icon: 'brain', text: 'Smarter, faster, more effective learning' }
+  ];
 
-      // Text content
-      document.getElementById('hero-title').innerHTML = c.hero_title;
-      document.getElementById('hero-subtitle').textContent = c.hero_subtitle;
-      document.getElementById('cta-button').textContent = c.cta_button_text;
-      document.getElementById('features-heading').textContent = c.features_heading;
-      document.getElementById('footer-text').textContent = c.footer_text;
+  const testimonials = [
+    { name: 'Aisha K.', role: 'Med student', quote: 'Ranger Mate completely changed how I prep for exams. The focus timer and flashcards together are magic.', grad: 'linear-gradient(135deg,#f472b6,#c084fc)' },
+    { name: 'Marco R.', role: 'Engineering, Year 3', quote: 'I went from scrambling every week to finishing tasks early. The AI assistant feels like a real study partner.', grad: 'linear-gradient(135deg,#60a5fa,#818cf8)' },
+    { name: 'Sophie L.', role: 'High school senior', quote: 'My grades jumped a full letter. Tracking progress keeps me motivated like nothing else I\'ve tried.', grad: 'linear-gradient(135deg,#34d399,#22d3ee)' }
+  ];
 
-      // Background color
-      document.getElementById('app-wrapper').style.backgroundColor = c.background_color;
+  function renderFeatures() {
+    const grid = document.getElementById('features-grid');
+    grid.innerHTML = features.map(f => `
+      <div class="feature-card p-6 md:p-7">
+        <div class="icon-wrap mb-5"><i data-lucide="${f.icon}" style="width:22px;height:22px"></i></div>
+        <h3 class="text-lg font-semibold mb-2">${f.title}</h3>
+        <p class="text-sm text-white/55 leading-relaxed">${f.desc}</p>
+        <div class="mt-5 flex items-center gap-1.5 text-xs text-violet-300/80 font-medium">
+          <span>Explore</span><i data-lucide="arrow-up-right" style="width:13px;height:13px"></i>
+        </div>
+      </div>
+    `).join('');
 
-      // Text color
-      document.getElementById('app-wrapper').style.color = c.text_color;
-
-      // Primary action color on buttons and accents
-      const primaryBtns = document.querySelectorAll('[data-primary-btn]');
-      primaryBtns.forEach(btn => {
-        btn.style.backgroundColor = c.primary_action_color;
+    document.querySelectorAll('.feature-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
       });
+    });
+  }
 
-      // Surface color on cards
-      const cards = document.querySelectorAll('.feature-card, .testimonial-card');
-      cards.forEach(card => {
-        card.style.backgroundColor = c.surface_color + 'cc';
-      });
+  function renderBenefits() {
+    document.getElementById('benefits-list').innerHTML = benefits.map(b => `
+      <div class="flex items-center gap-4 glass rounded-xl p-4">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,rgba(124,58,237,0.25),rgba(59,130,246,0.25));border:1px solid rgba(139,92,246,0.3)">
+          <i data-lucide="${b.icon}" class="text-violet-300" style="width:18px;height:18px"></i>
+        </div>
+        <p class="text-white/80">${b.text}</p>
+        <i data-lucide="check" class="ml-auto text-violet-400" style="width:18px;height:18px"></i>
+      </div>
+    `).join('');
+  }
 
-      // Secondary text
-      const secondaryEls = document.querySelectorAll('[data-secondary-text]');
-      secondaryEls.forEach(el => {
-        el.style.color = c.secondary_action_color;
-      });
+  function renderTestimonials() {
+    document.getElementById('testimonials-grid').innerHTML = testimonials.map(t => `
+      <div class="glass rounded-2xl p-7">
+        <div class="flex gap-0.5 mb-4 text-yellow-300">
+          ${Array(5).fill('<i data-lucide="star" style="width:14px;height:14px" fill="currentColor"></i>').join('')}
+        </div>
+        <p class="text-white/80 leading-relaxed mb-6">"${t.quote}"</p>
+        <div class="flex items-center gap-3 pt-5 border-t border-white/8">
+          <div class="w-10 h-10 rounded-full" style="background:${t.grad}"></div>
+          <div>
+            <p class="text-sm font-semibold">${t.name}</p>
+            <p class="text-xs text-white/45">${t.role}</p>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
 
-      // Font
-      const fontStack = `${c.font_family}, Arial, sans-serif`;
-      document.body.style.fontFamily = fontStack;
+  function scrollToId(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
-      // Font size
-      const base = c.font_size;
-      document.querySelectorAll('.feature-card p, .testimonial-card p').forEach(el => {
-        el.style.fontSize = `${base * 0.875}px`;
-      });
-      document.getElementById('hero-subtitle').style.fontSize = `${base * 1.25}px`;
-    }
+  // reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
 
-    // Element SDK initialization
+  function observeReveals() {
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
+
+  // ---- Element SDK ----
+  const defaultConfig = {
+    brand_name: 'Ranger Mate',
+    hero_tagline: 'Your all-in-one AI-powered study companion for smarter learning.',
+    hero_description: 'Ranger Mate helps you organize studies, manage time, improve focus, and boost productivity with intelligent tools built for modern learners.',
+    hero_cta: 'Get Started Free',
+    why_title: 'Why Ranger Mate',
+    features_title: 'Everything you need',
+    how_title: 'From chaos to clarity',
+    benefits_title: 'Real outcomes',
+    testimonials_title: 'Loved by learners',
+    final_cta_heading: 'Start your smarter study journey today.',
+    final_cta_button: 'Get Started Now'
+  };
+
+  function applyConfig(c) {
+    document.getElementById('nav-brand').textContent = c.brand_name || defaultConfig.brand_name;
+    document.getElementById('hero-tag').textContent = c.hero_tagline || defaultConfig.hero_tagline;
+    document.getElementById('hero-desc').textContent = c.hero_description || defaultConfig.hero_description;
+    document.querySelector('#hero-cta-btn span').textContent = c.hero_cta || defaultConfig.hero_cta;
+    document.querySelector('#final-cta-btn span').textContent = c.final_cta_button || defaultConfig.final_cta_button;
+  }
+
+  function init() {
+    renderFeatures();
+    renderBenefits();
+    renderTestimonials();
+    lucide.createIcons();
+    observeReveals();
+
     if (window.elementSdk) {
       window.elementSdk.init({
         defaultConfig,
-        onConfigChange: async (config) => {
-          applyConfig(config);
-        },
-        mapToCapabilities: (config) => ({
-          recolorables: [
-            {
-              get: () => config.background_color || defaultConfig.background_color,
-              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
-            },
-            {
-              get: () => config.surface_color || defaultConfig.surface_color,
-              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
-            },
-            {
-              get: () => config.text_color || defaultConfig.text_color,
-              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
-            },
-            {
-              get: () => config.primary_action_color || defaultConfig.primary_action_color,
-              set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
-            },
-            {
-              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
-              set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
-            }
-          ],
-          borderables: [],
-          fontEditable: {
-            get: () => config.font_family || defaultConfig.font_family,
-            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
-          },
-          fontSizeable: {
-            get: () => config.font_size || defaultConfig.font_size,
-            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
-          }
-        }),
+        onConfigChange: async (config) => { applyConfig(config); },
+        mapToCapabilities: () => ({ recolorables: [], borderables: [], fontEditable: undefined, fontSizeable: undefined }),
         mapToEditPanelValues: (config) => new Map([
-          ['hero_title', config.hero_title || defaultConfig.hero_title],
-          ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
-          ['cta_button_text', config.cta_button_text || defaultConfig.cta_button_text],
-          ['features_heading', config.features_heading || defaultConfig.features_heading],
-          ['footer_text', config.footer_text || defaultConfig.footer_text]
+          ['brand_name', config.brand_name || defaultConfig.brand_name],
+          ['hero_tagline', config.hero_tagline || defaultConfig.hero_tagline],
+          ['hero_description', config.hero_description || defaultConfig.hero_description],
+          ['hero_cta', config.hero_cta || defaultConfig.hero_cta],
+          ['why_title', config.why_title || defaultConfig.why_title],
+          ['features_title', config.features_title || defaultConfig.features_title],
+          ['how_title', config.how_title || defaultConfig.how_title],
+          ['benefits_title', config.benefits_title || defaultConfig.benefits_title],
+          ['testimonials_title', config.testimonials_title || defaultConfig.testimonials_title],
+          ['final_cta_heading', config.final_cta_heading || defaultConfig.final_cta_heading],
+          ['final_cta_button', config.final_cta_button || defaultConfig.final_cta_button]
         ])
       });
     }
+  }
 
-    // Apply defaults on load
-    applyConfig(defaultConfig);
-
-    // Initialize Lucide icons
-    lucide.createIcons();
-  </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e0b4e8c50c717ae',t:'MTc3NDI0NjU4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+  init();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f5574d177f717b4',t:'MTc3NzcwODQ0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
