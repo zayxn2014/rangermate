@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quiz</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  input:focus { outline: none; border-color: #6c5ce7 !important; }
+  .hidden { display: none !important; }
+</style>
+</head>
+
+<body style="background:#0f1117;">
+<div class="max-w-md mx-auto px-5 py-8">
+
+  <!-- Header -->
+  <div class="mb-6 fade-in">
+    <h1 class="text-xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">Quiz</h1>
+    <p class="text-xs" style="color:#8b83a8;">Test your knowledge!</p>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="fade-in stagger-1">
+    <p class="text-sm mb-4" style="color:#8b83a8;">Choose a category to begin:</p>
+    <div class="space-y-3">
+      <button onclick="startGame('General Knowledge')" class="w-full rounded-xl p-4 text-left transition-all hover:opacity-90 fade-in stagger-1" style="background:#1a1b26;border:1px solid #2a2b3d;">
+        <div class="flex items-center gap-3">
+          <div class="rounded-lg p-2" style="background:#6c5ce722;">
+            <i data-lucide="globe" style="width:18px;height:18px;color:#6c5ce7;"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold" style="color:#f0eef6;">General Knowledge</p>
+            <p class="text-xs" style="color:#8b83a8;">World facts & everyday trivia</p>
+          </div>
+        </div>
+      </button>
+
+      <button onclick="startGame('Technology')" class="w-full rounded-xl p-4 text-left transition-all hover:opacity-90 fade-in stagger-2" style="background:#1a1b26;border:1px solid #2a2b3d;">
+        <div class="flex items-center gap-3">
+          <div class="rounded-lg p-2" style="background:#00cec922;">
+            <i data-lucide="cpu" style="width:18px;height:18px;color:#00cec9;"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold" style="color:#f0eef6;">Technology</p>
+            <p class="text-xs" style="color:#8b83a8;">Computers, internet & tech</p>
+          </div>
+        </div>
+      </button>
+
+      <button onclick="startGame('Riddles & Logic')" class="w-full rounded-xl p-4 text-left transition-all hover:opacity-90 fade-in stagger-3" style="background:#1a1b26;border:1px solid #2a2b3d;">
+        <div class="flex items-center gap-3">
+          <div class="rounded-lg p-2" style="background:#fdcb6e22;">
+            <i data-lucide="lightbulb" style="width:18px;height:18px;color:#fdcb6e;"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold" style="color:#f0eef6;">Riddles & Logic</p>
+            <p class="text-xs" style="color:#8b83a8;">Tricky puzzles & brain teasers</p>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Question Box -->
+  <div id="question-box" class="hidden fade-in">
+    <!-- Progress -->
+    <div class="mb-4">
+      <div class="flex justify-between items-center mb-2">
+        <span id="category-label" class="text-xs font-semibold px-2 py-1 rounded-full" style="background:#6c5ce722;color:#6c5ce7;"></span>
+        <span id="question-count" class="text-xs" style="color:#8b83a8;"></span>
+      </div>
+      <div class="rounded-full h-1.5" style="background:#2a2b3d;">
+        <div id="progress-bar" class="h-1.5 rounded-full transition-all duration-500" style="width:0%;background:#6c5ce7;"></div>
+      </div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="rounded-xl p-5 mb-4" style="background:#1a1b26;border:1px solid #2a2b3d;">
+      <div class="flex items-start gap-3 mb-4">
+        <div class="rounded-lg p-2 mt-0.5" style="background:#6c5ce722; flex-shrink:0;">
+          <i data-lucide="help-circle" style="width:16px;height:16px;color:#6c5ce7;"></i>
+        </div>
+        <p id="question" class="text-sm leading-relaxed" style="color:#f0eef6;"></p>
+      </div>
+      <input type="text" id="answer" placeholder="Type your answer here…"
+        class="w-full rounded-lg px-3 py-2.5 text-sm"
+        style="background:#0f1117;color:#f0eef6;border:1px solid #2a2b3d;"
+        onkeydown="if(event.key==='Enter') submitAnswer()">
+    </div>
+
+    <button onclick="submitAnswer()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80" style="background:#6c5ce7;color:#fff;">
+      Submit Answer
+    </button>
+  </div>
+
+  <!-- Result Box -->
+  <div id="result-box" class="hidden fade-in">
+    <div id="result-card" class="rounded-xl p-5 mb-4 text-center" style="background:#1a1b26;border:1px solid #2a2b3d;">
+      <div id="result-icon" class="text-3xl mb-3"></div>
+      <p id="result" class="text-sm font-semibold mb-1" style="color:#f0eef6;"></p>
+      <p id="correct-answer-text" class="text-xs" style="color:#8b83a8;"></p>
+    </div>
+    <button onclick="nextQuestion()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80" style="background:#6c5ce7;color:#fff;">
+      Next Question →
+    </button>
+  </div>
+
+  <!-- Play Again -->
+  <div id="play-again" class="hidden fade-in text-center">
+    <div class="rounded-xl p-6 mb-4" style="background:#1a1b26;border:1px solid #2a2b3d;">
+      <div class="text-4xl mb-3">🎉</div>
+      <p class="text-base font-bold mb-1" style="font-family:'Fraunces',serif;color:#f0eef6;">Quiz Complete!</p>
+      <p class="text-sm mb-3" style="color:#8b83a8;">You finished all 5 questions.</p>
+      <div class="rounded-lg p-3" style="background:#6c5ce722;">
+        <p class="text-xs" style="color:#6c5ce7;">Score: <span id="final-score" class="font-bold"></span></p>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="restartGame()" class="flex-1 rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80" style="background:#6c5ce7;color:#fff;">
+        Play Again
+      </button>
+      <button onclick="endGame()" class="flex-1 rounded-lg py-2.5 text-sm font-semibold" style="background:#1a1b26;border:1px solid #2a2b3d;color:#8b83a8;">
+        Exit
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = {
+  "General Knowledge": [
+    {"hint":"What is the capital of France?","word":"Paris"},{"hint":"Who wrote Romeo and Juliet?","word":"Shakespeare"},{"hint":"What is the currency of Japan?","word":"Yen"},{"hint":"What is the tallest mountain?","word":"Everest"},{"hint":"What is H2O?","word":"Water"},{"hint":"Which continent is Egypt in?","word":"Africa"},{"hint":"What is the longest river?","word":"Nile"},{"hint":"What is the largest ocean?","word":"Pacific"},{"hint":"What is the currency of India?","word":"Rupee"},{"hint":"Who painted Mona Lisa?","word":"Da Vinci"},{"hint":"What gas do we breathe in?","word":"Oxygen"},{"hint":"Which country is called the Land of Rising Sun?","word":"Japan"},{"hint":"What is the largest desert?","word":"Sahara"},{"hint":"What is the fastest animal on land?","word":"Cheetah"},{"hint":"Who discovered gravity?","word":"Newton"},{"hint":"Which planet is closest to the Sun?","word":"Mercury"},{"hint":"Who invented the telephone?","word":"Bell"},{"hint":"What is the largest island?","word":"Greenland"},{"hint":"Which is the smallest continent?","word":"Australia"},{"hint":"How many continents are there?","word":"Seven"},{"hint":"What is the largest mammal?","word":"Blue Whale"},{"hint":"What is the largest continent?","word":"Asia"},{"hint":"What is the currency of USA?","word":"Dollar"},{"hint":"Which metal is liquid at room temp?","word":"Mercury"},{"hint":"What is Earth's satellite?","word":"Moon"},{"hint":"Who is known as Father of Computers?","word":"Charles Babbage"},{"hint":"What is the boiling point of water?","word":"100°C"},{"hint":"What is the red planet?","word":"Mars"},{"hint":"Which is the longest bone in human body?","word":"Femur"},{"hint":"Who wrote Harry Potter?","word":"J.K. Rowling"},{"hint":"Which planet has rings?","word":"Saturn"},{"hint":"Who discovered America?","word":"Columbus"},{"hint":"What is the smallest prime number?","word":"2"},{"hint":"What is the hardest natural substance?","word":"Diamond"},{"hint":"What do bees produce?","word":"Honey"},{"hint":"Which animal is called king of jungle?","word":"Lion"},{"hint":"What is the tallest animal?","word":"Giraffe"},{"hint":"What is the national flower of India?","word":"Lotus"},{"hint":"Which bird cannot fly?","word":"Penguin"},{"hint":"What is the human body's largest organ?","word":"Skin"}
+  ],
+  "Technology": [
+    {"hint":"What does CPU stand for?","word":"Central Processing Unit"},{"hint":"What does RAM stand for?","word":"Random Access Memory"},{"hint":"What is the brain of the computer?","word":"CPU"},{"hint":"What does HTML stand for?","word":"HyperText Markup Language"},{"hint":"What does URL stand for?","word":"Uniform Resource Locator"},{"hint":"What is the full form of Wi-Fi?","word":"Wireless Fidelity"},{"hint":"Which company makes iPhones?","word":"Apple"},{"hint":"Who founded Microsoft?","word":"Bill Gates"},{"hint":"Who invented World Wide Web?","word":"Tim Berners-Lee"},{"hint":"What is Google's email service?","word":"Gmail"},{"hint":"What does USB stand for?","word":"Universal Serial Bus"},{"hint":"What is the shortcut for copy?","word":"Ctrl+C"},{"hint":"What is a computer virus?","word":"Malicious program"},{"hint":"What is cloud storage?","word":"Online storage"},{"hint":"What is Google's browser?","word":"Chrome"},{"hint":"What does PDF stand for?","word":"Portable Document Format"},{"hint":"What is AI?","word":"Artificial Intelligence"},{"hint":"What is IoT?","word":"Internet of Things"},{"hint":"What is LAN?","word":"Local Area Network"},{"hint":"What is VPN?","word":"Virtual Private Network"},{"hint":"What is GPS?","word":"Global Positioning System"},{"hint":"What is CSS?","word":"Cascading Style Sheets"},{"hint":"What is SQL?","word":"Structured Query Language"},{"hint":"What is a bug?","word":"Program error"},{"hint":"What is encryption?","word":"Data protection"},{"hint":"What is bandwidth?","word":"Data transfer rate"},{"hint":"What is pixel?","word":"Picture element"},{"hint":"What is ROM?","word":"Read Only Memory"},{"hint":"What is GUI?","word":"Graphical User Interface"},{"hint":"What is an algorithm?","word":"Step by step process"}
+  ],
+  "Riddles & Logic": [
+    {"hint":"I speak without a mouth and hear without ears. What am I?","word":"Echo"},{"hint":"I follow you but vanish in the dark. What am I?","word":"Shadow"},{"hint":"What has keys but no locks?","word":"Keyboard"},{"hint":"The more you take, the more you leave behind. What is it?","word":"Footsteps"},{"hint":"What has to be broken before you can use it?","word":"Egg"},{"hint":"What goes up but never comes down?","word":"Age"},{"hint":"What can travel around the world while staying in a corner?","word":"Stamp"},{"hint":"What has hands but cannot clap?","word":"Clock"},{"hint":"What has a head and a tail but no body?","word":"Coin"},{"hint":"What has many teeth but can't bite?","word":"Comb"},{"hint":"What runs without legs?","word":"Water"},{"hint":"What has an eye but can't see?","word":"Needle"},{"hint":"What gets wetter the more it dries?","word":"Towel"},{"hint":"What can you catch but not throw?","word":"Cold"},{"hint":"What has a neck but no head?","word":"Bottle"},{"hint":"What is always in front of you but can't be seen?","word":"Future"},{"hint":"What has cities, but no houses; forests, but no trees; and rivers, but no water?","word":"Map"},{"hint":"What gets bigger the more you take away?","word":"Hole"},{"hint":"What can fill a room but takes up no space?","word":"Light"},{"hint":"What has legs but doesn't walk?","word":"Table"},{"hint":"What has words but never speaks?","word":"Book"},{"hint":"What has a bed but doesn't sleep?","word":"River"},{"hint":"What has ears but cannot hear?","word":"Corn"},{"hint":"What has a spine but no bones?","word":"Book"},{"hint":"What is so fragile even saying its name breaks it?","word":"Silence"},{"hint":"What gets sharper the more you use it?","word":"Brain"},{"hint":"What has 88 keys but cannot open a door?","word":"Piano"},{"hint":"What kind of table doesn't have legs?","word":"Periodic table"},{"hint":"What flies without wings?","word":"Time"},{"hint":"What gets smaller as you use it?","word":"Pencil"}
+  ]
+};
+
+const CATEGORY_COLORS = {
+  "General Knowledge": { color: '#6c5ce7', bg: '#6c5ce722' },
+  "Technology":        { color: '#00cec9', bg: '#00cec922' },
+  "Riddles & Logic":   { color: '#fdcb6e', bg: '#fdcb6e22' }
+};
+
+let currentCategory = '';
+let questionPool = [];
+let currentQuestionIndex = 0;
+let currentQuestion = null;
+let score = 0;
+
+function startGame(category) {
+  currentCategory = category;
+  questionPool = [...questions[category]];
+  shuffle(questionPool);
+  currentQuestionIndex = 0;
+  score = 0;
+  show('question-box');
+  hide('start-screen');
+  updateCategoryLabel();
+  showQuestion();
+}
+
+function updateCategoryLabel() {
+  const lbl = document.getElementById('category-label');
+  const c = CATEGORY_COLORS[currentCategory];
+  lbl.textContent = currentCategory;
+  lbl.style.background = c.bg;
+  lbl.style.color = c.color;
+  document.getElementById('progress-bar').style.background = c.color;
+}
+
+function showQuestion() {
+  if (currentQuestionIndex >= 5) {
+    hide('question-box');
+    document.getElementById('final-score').textContent = `${score} / 5`;
+    show('play-again');
+    return;
+  }
+  currentQuestion = questionPool[currentQuestionIndex];
+  document.getElementById('question-count').textContent = `Question ${currentQuestionIndex + 1} of 5`;
+  document.getElementById('question').textContent = currentQuestion.hint;
+  document.getElementById('answer').value = '';
+  document.getElementById('progress-bar').style.width = (currentQuestionIndex / 5 * 100) + '%';
+  setTimeout(() => document.getElementById('answer').focus(), 100);
+  lucide.createIcons();
+}
+
+function submitAnswer() {
+  const userAnswer = document.getElementById('answer').value.trim().toLowerCase();
+  const correctAnswer = currentQuestion.word.toLowerCase();
+  const isCorrect = userAnswer === correctAnswer;
+  if (isCorrect) score++;
+
+  document.getElementById('result-icon').textContent = isCorrect ? '✅' : '❌';
+  document.getElementById('result').textContent = isCorrect ? 'Correct!' : 'Not quite!';
+  document.getElementById('correct-answer-text').textContent = isCorrect
+    ? 'Great job, keep it up!'
+    : `The answer was: ${currentQuestion.word}`;
+
+  const card = document.getElementById('result-card');
+  card.style.borderColor = isCorrect ? '#55efc4' : '#e74c3c';
+
+  hide('question-box');
+  show('result-box');
+  currentQuestionIndex++;
+}
+
+function nextQuestion() {
+  hide('result-box');
+  show('question-box');
+  document.getElementById('result-card').style.borderColor = '#2a2b3d';
+  showQuestion();
+}
+
+function restartGame() {
+  hide('play-again');
+  show('start-screen');
+  lucide.createIcons();
+}
+
+function endGame() {
+  hide('play-again');
+  document.querySelector('.max-w-md').innerHTML = `
+    <div class="text-center py-16">
+      <p class="text-2xl mb-2">👋</p>
+      <p class="text-base font-bold" style="font-family:'Fraunces',serif;color:#f0eef6;">Thanks for playing!</p>
+      <p class="text-sm mt-1" style="color:#8b83a8;">Come back anytime to test your knowledge.</p>
+    </div>`;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+lucide.createIcons();
+</script>
+</body>
+</html>

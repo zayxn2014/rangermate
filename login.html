@@ -1,144 +1,335 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RangerMate Login</title>
 
 <style>
-  body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: linear-gradient(135deg, #0f172a, #1e293b);
-  }
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
 
-  .card {
-    width: 320px;
-    padding: 25px;
-    border-radius: 15px;
-    background: rgba(255,255,255,0.08);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    color: white;
-    animation: fadeIn 0.6s ease;
-  }
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed,#2563eb);
+    display:flex;
+    overflow:hidden;
+}
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+.left-panel{
+    flex:1;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:100px;
+}
 
-  h2 {
-    text-align: center;
-    margin-bottom: 20px;
-  }
+.left-panel h1{
+    font-size:80px;
+    font-weight:800;
+    margin-bottom:20px;
+}
 
-  input {
-    width: 100%;
-    padding: 10px;
-    margin: 8px 0;
-    border: none;
-    border-radius: 8px;
-    outline: none;
-  }
+.left-panel p{
+    font-size:22px;
+    line-height:1.8;
+    max-width:600px;
+    opacity:0.95;
+}
 
-  button {
-    width: 100%;
-    padding: 10px;
-    margin-top: 10px;
-    border: none;
-    border-radius: 8px;
-    background: #3b82f6;
-    color: white;
-    cursor: pointer;
-    font-weight: bold;
-    transition: 0.3s;
-  }
+.login-container{
+    width:650px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px);
+    border-left:1px solid rgba(255,255,255,0.15);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:70px;
+}
 
-  button:hover {
-    background: #2563eb;
-  }
+.login-container h2{
+    color:white;
+    font-size:36px;
+    margin-bottom:10px;
+}
 
-  .msg {
-    margin-top: 10px;
-    text-align: center;
-    font-size: 14px;
-  }
+.subtitle{
+    color:rgba(255,255,255,0.8);
+    margin-bottom:35px;
+}
+
+.input-group{
+    margin-bottom:20px;
+}
+
+.input-group input{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    outline:none;
+}
+
+.password-box{
+    position:relative;
+}
+
+.password-box input{
+    padding-right:95px;
+}
+
+.toggle-btn{
+    position:absolute;
+    right:8px;
+    top:50%;
+    transform:translateY(-50%);
+    background:#4f46e5;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.toggle-btn:hover{
+    background:#4338ca;
+}
+
+.login-btn{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    background:white;
+    color:#4f46e5;
+    font-weight:700;
+    font-size:17px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.login-btn:hover{
+    transform:translateY(-2px);
+}
+
+.login-btn:disabled{
+    opacity:0.7;
+    cursor:not-allowed;
+}
+
+#loading{
+    color:white;
+    text-align:center;
+    margin-top:15px;
+}
+
+#error{
+    color:#ffd0d0;
+    text-align:center;
+    margin-top:15px;
+}
+
+@media(max-width:1000px){
+
+    body{
+        flex-direction:column;
+    }
+
+    .left-panel{
+        text-align:center;
+        padding:50px 30px;
+    }
+
+    .left-panel h1{
+        font-size:55px;
+    }
+
+    .left-panel p{
+        max-width:100%;
+    }
+
+    .login-container{
+        width:100%;
+        border-left:none;
+        border-top:1px solid rgba(255,255,255,0.15);
+        padding:40px;
+    }
+}
 </style>
 </head>
-
 <body>
 
-<div class="card">
-  <h2>Login</h2>
+<div class="left-panel">
+    <h1>RangerMate</h1>
+    <p>
+        Welcome back to RangerMate. Access your workspace,
+        manage your projects, stay organized, and continue
+        where you left off.
+    </p>
+</div>
 
-  <form id="loginForm">
-    <input type="email" id="email" placeholder="Email" required />
-    <input type="password" id="password" placeholder="Password" required />
-    <button type="submit" id="btn">Login</button>
-  </form>
+<div class="login-container">
 
-  <div class="msg" id="msg"></div>
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to your account</p>
+
+    <div class="input-group">
+        <input
+            type="email"
+            id="email"
+            placeholder="Email Address"
+            autocomplete="email">
+    </div>
+
+    <div class="input-group">
+        <div class="password-box">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password"
+                autocomplete="current-password">
+
+            <button
+                type="button"
+                id="toggleBtn"
+                class="toggle-btn"
+                onclick="togglePassword()">
+                Show
+            </button>
+
+        </div>
+    </div>
+
+    <button
+        id="loginBtn"
+        class="login-btn"
+        onclick="login()">
+        Login
+    </button>
+
+    <p id="loading"></p>
+    <p id="error"></p>
+
 </div>
 
 <script>
-const form = document.getElementById("loginForm");
-const msg = document.getElementById("msg");
-const btn = document.getElementById("btn");
 
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
+const API_URL =
+"https://api.valarhr.com/user/login";
 
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+function togglePassword(){
 
-  btn.innerText = "Logging in...";
-  btn.disabled = true;
-  msg.innerText = "";
+    const password =
+    document.getElementById("password");
 
-  try {
-    const res = await fetch("https://dev-api.rangerfusion.com/user/login/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ email, password })
-    });
+    const button =
+    document.getElementById("toggleBtn");
 
-    const data = await res.json();
+    if(password.type === "password"){
 
-    if (!res.ok) {
-      msg.style.color = "red";
-      msg.innerText = data.message || "Login failed";
-      btn.innerText = "Login";
-      btn.disabled = false;
-      return;
+        password.type = "text";
+        button.textContent = "Hide";
+
+    }else{
+
+        password.type = "password";
+        button.textContent = "Show";
     }
+}
 
-    // store token if exists
-    const token = data.access || data.token;
-    if (token) {
-      localStorage.setItem("token", token);
+document.addEventListener("keydown", function(e){
+
+    if(e.key === "Enter"){
+        login();
     }
-
-    msg.style.color = "lightgreen";
-    msg.innerText = "Login successful!";
-
-    btn.innerText = "Success";
-
-    console.log("Login response:", data);
-
-  } catch (err) {
-    msg.style.color = "red";
-    msg.innerText = "Server error";
-    btn.innerText = "Login";
-    btn.disabled = false;
-  }
 });
+
+async function login(){
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    const error =
+    document.getElementById("error");
+
+    const loading =
+    document.getElementById("loading");
+
+    const loginBtn =
+    document.getElementById("loginBtn");
+
+    error.textContent = "";
+
+    if(!email || !password){
+
+        error.textContent =
+        "Please fill in all fields.";
+
+        return;
+    }
+
+    loading.textContent = "Logging in...";
+    loginBtn.disabled = true;
+
+    try{
+
+        const response = await fetch(API_URL,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                email:email,
+                password:password
+            })
+        });
+
+        const data = await response.json();
+
+        loading.textContent = "";
+        loginBtn.disabled = false;
+
+        if(response.ok){
+
+            if(data.token){
+                localStorage.setItem(
+                    "token",
+                    data.token
+                );
+            }
+
+            window.location.href = "index.html";
+
+        }else{
+
+            error.textContent =
+            data.message ||
+            "Invalid email or password.";
+        }
+
+    }catch(err){
+
+        loading.textContent = "";
+        loginBtn.disabled = false;
+
+        error.textContent =
+        "Unable to connect to server.";
+    }
+}
 </script>
 
 </body>

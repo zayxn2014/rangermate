@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
+
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  .stagger-3 { animation-delay: 0.15s; }
+
+  .task { animation: slideUp 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+  @keyframes slideUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+  input:focus, select:focus { outline: none; border-color: #6c5ce7 !important; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+  select option { background: #1a1b26; color: #f0eef6; }
+
+  .filter-btn { transition: all 0.2s; }
+  .filter-btn.active { background: #6c5ce7 !important; color: #fff !important; border-color: #6c5ce7 !important; }
+
+  .priority-high   { background: #e7505022; color: #e75050; }
+  .priority-medium { background: #fdcb6e22; color: #fdcb6e; }
+  .priority-low    { background: #55efc422; color: #55efc4; }
+
+  .category-pill { background: #6c5ce722; color: #6c5ce7; }
+</style>
+</head>
+
+<body style="background:#0f1117;">
+<div class="max-w-xl mx-auto px-5 py-8">
+
+  <!-- Header -->
+  <div class="mb-6 fade-in">
+    <h1 class="text-xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">To-Do List</h1>
+    <p class="text-xs" style="color:#8b83a8;">Stay consistent. Win daily.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-3 gap-3 mb-5 fade-in stagger-1">
+    <div class="rounded-xl p-3 text-center" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Total</p>
+      <p id="stat-total" class="text-lg font-bold" style="color:#f0eef6;">0</p>
+    </div>
+    <div class="rounded-xl p-3 text-center" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Active</p>
+      <p id="stat-active" class="text-lg font-bold" style="color:#f0eef6;">0</p>
+    </div>
+    <div class="rounded-xl p-3 text-center" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Done</p>
+      <p id="stat-done" class="text-lg font-bold" style="color:#f0eef6;">0</p>
+    </div>
+  </div>
+
+  <!-- Add Task Form -->
+  <div class="rounded-xl p-4 mb-5 fade-in stagger-2" style="background:#1a1b26; border:1px solid #2a2b3d;">
+    <h2 class="text-xs font-semibold mb-3" style="color:#8b83a8; letter-spacing:0.05em; text-transform:uppercase;">Add Task</h2>
+    <form id="form">
+      <div class="mb-3">
+        <input id="taskInput" required placeholder="What are you doing today?"
+          class="w-full rounded-lg px-3 py-2.5 text-sm"
+          style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+      </div>
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <select id="category" class="rounded-lg px-3 py-2 text-sm" style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+          <option>General</option>
+          <option>Homework</option>
+          <option>Exam</option>
+        </select>
+        <select id="priority" class="rounded-lg px-3 py-2 text-sm" style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <input type="date" id="date" class="rounded-lg px-3 py-2 text-sm" style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+      </div>
+      <button type="submit" class="w-full rounded-lg py-2.5 text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-80" style="background:#6c5ce7; color:#fff;">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Task
+      </button>
+    </form>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex gap-2 mb-4 fade-in stagger-3">
+    <button onclick="setFilter('all', this)" class="filter-btn active rounded-full px-4 py-1.5 text-xs font-semibold" style="border:1px solid #2a2b3d; color:#f0eef6; background:transparent;">All</button>
+    <button onclick="setFilter('active', this)" class="filter-btn rounded-full px-4 py-1.5 text-xs font-semibold" style="border:1px solid #2a2b3d; color:#8b83a8; background:transparent;">Active</button>
+    <button onclick="setFilter('done', this)" class="filter-btn rounded-full px-4 py-1.5 text-xs font-semibold" style="border:1px solid #2a2b3d; color:#8b83a8; background:transparent;">Done</button>
+  </div>
+
+  <!-- Task List -->
+  <div id="list" class="space-y-2 fade-in stagger-3"></div>
+  <p id="empty" class="text-center py-8 text-sm" style="color:#4a4660; display:none;">No tasks yet. Add your first task above!</p>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+let filter = 'all';
+
+function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+document.getElementById('form').onsubmit = (e) => {
+  e.preventDefault();
+  tasks.unshift({
+    id: Date.now(),
+    text: document.getElementById('taskInput').value.trim(),
+    done: false,
+    category: document.getElementById('category').value,
+    priority: document.getElementById('priority').value,
+    date: document.getElementById('date').value
+  });
+  save();
+  render();
+  e.target.reset();
+};
+
+function remove(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  save(); render();
+}
+
+function toggle(id) {
+  const t = tasks.find(t => t.id === id);
+  t.done = !t.done;
+  save(); render();
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.color = '#8b83a8';
+  });
+  btn.classList.add('active');
+  btn.style.color = '#fff';
+  render();
+}
+
+function render() {
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  list.innerHTML = '';
+
+  const total  = tasks.length;
+  const done   = tasks.filter(t => t.done).length;
+  const active = total - done;
+
+  document.getElementById('stat-total').textContent  = total;
+  document.getElementById('stat-active').textContent = active;
+  document.getElementById('stat-done').textContent   = done;
+
+  let filtered = tasks;
+  if (filter === 'active') filtered = tasks.filter(t => !t.done);
+  if (filter === 'done')   filtered = tasks.filter(t => t.done);
+
+  empty.style.display = filtered.length ? 'none' : 'block';
+
+  filtered.forEach(t => {
+    const prioClass = `priority-${t.priority}`;
+
+    const div = document.createElement('div');
+    div.className = 'task rounded-xl p-3 flex items-start gap-3';
+    div.style.cssText = 'background:#1a1b26; border:1px solid #2a2b3d;';
+
+    div.innerHTML = `
+      <button onclick="toggle(${t.id})" class="mt-0.5 flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:${t.done ? '#55efc4' : '#4a4660'};">
+        <i data-lucide="${t.done ? 'check-circle-2' : 'circle'}" style="width:18px;height:18px;"></i>
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium mb-1 ${t.done ? 'line-through' : ''}" style="color:${t.done ? '#4a4660' : '#f0eef6'};">${t.text}</p>
+        <div class="flex flex-wrap gap-1.5 items-center">
+          <span class="text-xs px-2 py-0.5 rounded-full category-pill">${t.category}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full ${prioClass}">${t.priority}</span>
+          ${t.date ? `<span class="text-xs" style="color:#8b83a8;">${new Date(t.date).toLocaleDateString()}</span>` : ''}
+        </div>
+      </div>
+      <button onclick="remove(${t.id})" class="flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:#e74c3c;">
+        <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+      </button>
+    `;
+    list.appendChild(div);
+  });
+
+  lucide.createIcons();
+}
+
+render();
+lucide.createIcons();
+</script>
+</body>
+</html>

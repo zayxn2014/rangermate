@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Assistant</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ai-assistant.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="sidebar-top">
+    <h1 class="sidebar-title">AI Assistant</h1>
+    <button onclick="newChat()" class="new-chat-btn">
+      <i data-lucide="plus" style="width:14px;height:14px;"></i> New Chat
+    </button>
+  </div>
+  <div id="chat-history">
+    <p class="history-label">Recent</p>
+  </div>
+</aside>
+
+<!-- Main -->
+<main id="main">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="bot-info">
+      <div class="bot-icon">
+        <i data-lucide="bot" style="width:16px;height:16px;color:#6c5ce7;"></i>
+      </div>
+      <div>
+        <p class="bot-name">Study AI</p>
+        <p class="bot-status">● Online</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat messages -->
+  <div id="chat">
+    <div class="msg msg-bot">
+      👋 Hello! I'm your Study AI assistant powered by OpenAI. Ask me anything — explanations, summaries, practice questions, or study tips!
+    </div>
+  </div>
+
+  <!-- Input area -->
+  <div id="input-area">
+    <textarea id="messageInput" placeholder="Ask me anything…" rows="1"></textarea>
+    <button id="send-btn" onclick="sendMessage()">
+      <i data-lucide="send" style="width:16px;height:16px;"></i>
+    </button>
+  </div>
+
+</main>
+
+<script src="ai-assistant.js"></script>
+</body>
+</html>

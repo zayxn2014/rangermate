@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Resources</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  input:focus, select:focus { outline: none; border-color: #6c5ce7 !important; }
+  select option { background: #1a1b26; color: #f0eef6; }
+</style>
+</head>
+<body style="background:#0f1117;">
+
+<div class="max-w-2xl mx-auto px-5 py-8">
+
+  <!-- Header -->
+  <div class="mb-6 fade-in">
+    <h1 class="text-xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">Study Resources</h1>
+    <p class="text-xs" style="color:#8b83a8;">Save and organise your PDFs, videos & links.</p>
+  </div>
+
+  <!-- Add Resource Form -->
+  <div class="rounded-xl p-4 mb-5 fade-in stagger-1" style="background:#1a1b26; border:1px solid #2a2b3d;">
+    <h2 class="text-xs font-semibold mb-3" style="color:#8b83a8; letter-spacing:0.05em; text-transform:uppercase;">Add Resource</h2>
+    <div class="grid grid-cols-1 gap-2 mb-3">
+      <input type="text" id="title" placeholder="Resource title"
+        class="w-full rounded-lg px-3 py-2 text-sm"
+        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+      <input type="text" id="link" placeholder="Link (PDF, video, website…)"
+        class="w-full rounded-lg px-3 py-2 text-sm"
+        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+      <select id="type" class="w-full rounded-lg px-3 py-2 text-sm"
+        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+        <option value="PDF">📄 PDF</option>
+        <option value="Video">🎬 Video</option>
+        <option value="Website">🌐 Website</option>
+      </select>
+    </div>
+    <button onclick="addResource()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80 flex items-center justify-center gap-2" style="background:#6c5ce7; color:#fff;">
+      <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Resource
+    </button>
+  </div>
+
+  <!-- Stats row -->
+  <div class="grid grid-cols-3 gap-3 mb-5 fade-in stagger-2">
+    <div class="rounded-xl p-3 text-center" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Total</p>
+      <p id="stat-total" class="text-lg font-bold" style="color:#f0eef6;">0</p>
+    </div>
+    <div class="rounded-xl p-3 text-center" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <p class="text-xs mb-1" style="color:#8b83a8;">PDFs</p>
+      <p id="stat-pdf" class="text-lg font-bold" style="color:#f0eef6;">0</p>
+    </div>
+    <div class="rounded-xl p-3 text-center" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Videos</p>
+      <p id="stat-video" class="text-lg font-bold" style="color:#f0eef6;">0</p>
+    </div>
+  </div>
+
+  <!-- Resource List -->
+  <div class="fade-in stagger-2">
+    <h2 class="text-xs font-semibold mb-3" style="color:#8b83a8; letter-spacing:0.05em; text-transform:uppercase;">Saved Resources</h2>
+    <div id="resourceList" class="space-y-2"></div>
+    <p id="empty-state" class="text-center py-8 text-sm" style="color:#4a4660;">No resources yet. Add your first one above!</p>
+  </div>
+
+</div>
+
+<script>
+let resources = JSON.parse(localStorage.getItem('resources')) || [];
+
+const TYPE_CONFIG = {
+  'PDF':     { icon: 'file-text', color: '#e17055', bg: '#e1705522' },
+  'Video':   { icon: 'play-circle', color: '#6c5ce7', bg: '#6c5ce722' },
+  'Website': { icon: 'globe', color: '#00cec9', bg: '#00cec922' },
+};
+
+function saveResources() {
+  localStorage.setItem('resources', JSON.stringify(resources));
+}
+
+function renderResources() {
+  const list = document.getElementById('resourceList');
+  const empty = document.getElementById('empty-state');
+
+  // Stats
+  document.getElementById('stat-total').textContent = resources.length;
+  document.getElementById('stat-pdf').textContent = resources.filter(r => r.type === 'PDF').length;
+  document.getElementById('stat-video').textContent = resources.filter(r => r.type === 'Video').length;
+
+  if (!resources.length) {
+    list.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  list.innerHTML = resources.map((res, i) => {
+    const cfg = TYPE_CONFIG[res.type] || TYPE_CONFIG['Website'];
+    return `
+    <div class="rounded-xl p-3 flex items-center gap-3 fade-in" style="background:#1a1b26; border:1px solid #2a2b3d;">
+      <div class="rounded-lg p-2 flex-shrink-0" style="background:${cfg.bg};">
+        <i data-lucide="${cfg.icon}" style="width:16px;height:16px;color:${cfg.color};display:block;"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold truncate" style="color:#f0eef6;">${res.title}</p>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span class="text-xs px-2 py-0.5 rounded-full" style="background:${cfg.bg};color:${cfg.color};">${res.type}</span>
+          <a href="${res.link}" target="_blank" class="text-xs truncate hover:underline" style="color:#8b83a8;">
+            ${res.link}
+          </a>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <a href="${res.link}" target="_blank" class="rounded-lg p-2 transition-opacity hover:opacity-80" style="background:#6c5ce722; color:#6c5ce7; display:flex; align-items:center;">
+          <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+        </a>
+        <button onclick="deleteResource(${i})" class="rounded-lg p-2 transition-opacity hover:opacity-80" style="background:#e74c3c22; color:#e74c3c; border:none; cursor:pointer; display:flex; align-items:center;">
+          <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  lucide.createIcons();
+}
+
+function addResource() {
+  const title = document.getElementById('title').value.trim();
+  const link = document.getElementById('link').value.trim();
+  const type = document.getElementById('type').value;
+
+  if (!title || !link) return;
+
+  resources.push({ title, link, type });
+  saveResources();
+  renderResources();
+
+  document.getElementById('title').value = '';
+  document.getElementById('link').value = '';
+}
+
+function deleteResource(index) {
+  resources.splice(index, 1);
+  saveResources();
+  renderResources();
+}
+
+renderResources();
+lucide.createIcons();
+</script>
+</body>
+</html>

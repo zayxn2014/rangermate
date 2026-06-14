@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard App</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  input:focus { outline: none; border-color: #6c5ce7 !important; }
+
+  /* Flip card */
+  .flip-container { perspective: 1000px; height: 200px; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .flip-inner.flipped { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 16px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px;
+    border: 1px solid #2a2b3d;
+  }
+  .flip-front { background: #1a1b26; }
+  .flip-back  { background: #1a1b26; transform: rotateY(180deg); border-color: #6c5ce7; }
+</style>
+</head>
+
+<body style="background:#0f1117;">
+<div class="max-w-sm mx-auto px-5 py-8">
+
+  <!-- Header -->
+  <div class="mb-6 fade-in">
+    <h1 class="text-xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">Flashcards</h1>
+    <p class="text-xs" style="color:#8b83a8;">Flip to reveal the answer.</p>
+  </div>
+
+  <!-- Add Card Form -->
+  <div class="rounded-xl p-4 mb-5 fade-in stagger-1" style="background:#1a1b26; border:1px solid #2a2b3d;">
+    <h2 class="text-xs font-semibold mb-3" style="color:#8b83a8; letter-spacing:0.05em; text-transform:uppercase;">New Flashcard</h2>
+    <div class="space-y-2 mb-3">
+      <input type="text" id="question" placeholder="Question"
+        class="w-full rounded-lg px-3 py-2 text-sm"
+        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+      <input type="text" id="answer" placeholder="Answer"
+        class="w-full rounded-lg px-3 py-2 text-sm"
+        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+    </div>
+    <button onclick="addCard()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80 flex items-center justify-center gap-2" style="background:#6c5ce7; color:#fff;">
+      <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Flashcard
+    </button>
+  </div>
+
+  <!-- Counter -->
+  <div class="flex justify-between items-center mb-3 fade-in stagger-2">
+    <span id="card-counter" class="text-xs" style="color:#8b83a8;">No cards yet</span>
+    <span id="side-label" class="text-xs px-2 py-0.5 rounded-full hidden" style="background:#6c5ce722; color:#6c5ce7;">Question</span>
+  </div>
+
+  <!-- Flip Card -->
+  <div class="flip-container mb-4 fade-in stagger-2" onclick="flipCard()" style="cursor:pointer;">
+    <div class="flip-inner" id="flip-inner">
+      <div class="flip-front">
+        <p class="text-xs mb-3" style="color:#4a4660; letter-spacing:0.05em; text-transform:uppercase;">Question</p>
+        <p id="front-text" class="text-sm text-center font-medium" style="color:#8b83a8;">Add a flashcard to get started</p>
+        <p class="text-xs mt-4" style="color:#2a2b3d;">Tap to flip</p>
+      </div>
+      <div class="flip-back">
+        <p class="text-xs mb-3" style="color:#6c5ce7; letter-spacing:0.05em; text-transform:uppercase;">Answer</p>
+        <p id="back-text" class="text-sm text-center font-semibold" style="color:#f0eef6;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="mb-4 fade-in stagger-2">
+    <div class="rounded-full h-1" style="background:#2a2b3d;">
+      <div id="progress-bar" class="h-1 rounded-full transition-all duration-500" style="width:0%; background:#6c5ce7;"></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="flex gap-3 fade-in stagger-2">
+    <button onclick="prevCard()" class="flex-1 rounded-lg py-2.5 text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-80" style="background:#1a1b26; border:1px solid #2a2b3d; color:#8b83a8;">
+      <i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Prev
+    </button>
+    <button onclick="flipCard()" class="flex-1 rounded-lg py-2.5 text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-80" style="background:#6c5ce7; color:#fff;">
+      <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i> Flip
+    </button>
+    <button onclick="nextCard()" class="flex-1 rounded-lg py-2.5 text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-80" style="background:#1a1b26; border:1px solid #2a2b3d; color:#8b83a8;">
+      Next <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+    </button>
+  </div>
+
+  <!-- Delete current -->
+  <div class="mt-3 text-center fade-in stagger-2">
+    <button onclick="deleteCard()" class="text-xs transition-opacity hover:opacity-80" style="color:#4a4660;">
+      <i data-lucide="trash-2" style="width:11px;height:11px;display:inline;vertical-align:middle;"></i> Delete this card
+    </button>
+  </div>
+
+</div>
+
+<script>
+let cards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+let currentIndex = 0;
+let showingAnswer = false;
+
+function save() { localStorage.setItem('flashcards', JSON.stringify(cards)); }
+
+function addCard() {
+  const q = document.getElementById('question').value.trim();
+  const a = document.getElementById('answer').value.trim();
+  if (!q || !a) return;
+  cards.push({ question: q, answer: a });
+  document.getElementById('question').value = '';
+  document.getElementById('answer').value = '';
+  currentIndex = cards.length - 1;
+  showingAnswer = false;
+  save();
+  updateCard();
+}
+
+function updateCard() {
+  const flipInner = document.getElementById('flip-inner');
+  const frontText = document.getElementById('front-text');
+  const backText = document.getElementById('back-text');
+  const counter = document.getElementById('card-counter');
+  const sideLabel = document.getElementById('side-label');
+  const progress = document.getElementById('progress-bar');
+
+  // Reset flip
+  flipInner.classList.remove('flipped');
+  showingAnswer = false;
+
+  if (cards.length === 0) {
+    frontText.textContent = 'Add a flashcard to get started';
+    frontText.style.color = '#8b83a8';
+    backText.textContent = '';
+    counter.textContent = 'No cards yet';
+    sideLabel.classList.add('hidden');
+    progress.style.width = '0%';
+    return;
+  }
+
+  frontText.textContent = cards[currentIndex].question;
+  frontText.style.color = '#f0eef6';
+  backText.textContent = cards[currentIndex].answer;
+  counter.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+  sideLabel.classList.remove('hidden');
+  sideLabel.textContent = 'Question';
+  sideLabel.style.background = '#6c5ce722';
+  sideLabel.style.color = '#6c5ce7';
+  progress.style.width = ((currentIndex + 1) / cards.length * 100) + '%';
+}
+
+function flipCard() {
+  if (cards.length === 0) return;
+  const flipInner = document.getElementById('flip-inner');
+  const sideLabel = document.getElementById('side-label');
+  showingAnswer = !showingAnswer;
+  flipInner.classList.toggle('flipped', showingAnswer);
+  sideLabel.textContent = showingAnswer ? 'Answer' : 'Question';
+  sideLabel.style.background = showingAnswer ? '#55efc422' : '#6c5ce722';
+  sideLabel.style.color = showingAnswer ? '#55efc4' : '#6c5ce7';
+}
+
+function nextCard() {
+  if (cards.length === 0) return;
+  currentIndex = (currentIndex + 1) % cards.length;
+  updateCard();
+}
+
+function prevCard() {
+  if (cards.length === 0) return;
+  currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+  updateCard();
+}
+
+function deleteCard() {
+  if (cards.length === 0) return;
+  cards.splice(currentIndex, 1);
+  if (currentIndex >= cards.length) currentIndex = Math.max(0, cards.length - 1);
+  save();
+  updateCard();
+}
+
+updateCard();
+lucide.createIcons();
+</script>
+</body>
+</html>
