@@ -1,57 +1,469 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Welcome to RangerMate</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — RangerMate</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
 
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: white;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      color: #111;
-    }
+  .fade-in  { animation: fadeIn 0.45s ease both; }
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.10s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  .stagger-4 { animation-delay: 0.20s; }
+  .stagger-5 { animation-delay: 0.25s; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 
-    .container {
-      width: 100%;
-      padding: 20px;
-    }
+  /* Cards */
+  .card { background:#1a1b26; border:1px solid #2a2b3d; border-radius:16px; padding:20px; }
+  .card-sm { background:#1a1b26; border:1px solid #2a2b3d; border-radius:12px; padding:14px; }
 
-    .logo {
-      width: min(500px, 90vw); /* VERY BIG but responsive */
-      height: auto;
-      margin-bottom: 25px;
-    }
+  /* Stat pill */
+  .stat-pill { background:#6c5ce722; color:#6c5ce7; border-radius:8px; padding:3px 10px; font-size:11px; font-weight:700; }
 
-    h1 {
-      font-size: 40px;
-      margin: 10px 0;
-      color: #4f46e5;
-    }
+  /* Progress bar */
+  .bar-track { background:#2a2b3d; border-radius:99px; height:6px; overflow:hidden; }
+  .bar-fill  { height:6px; border-radius:99px; transition: width 0.7s cubic-bezier(.22,1,.36,1); }
 
-    p {
-      font-size: 18px;
-      color: #555;
-      margin-top: 5px;
-    }
-  </style>
+  /* Flip card for greeting */
+  .greeting-bg {
+    background: linear-gradient(135deg, #6c5ce7 0%, #00cec9 100%);
+    border-radius:16px; padding:24px; position:relative; overflow:hidden;
+  }
+  .greeting-bg::after {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:160px; height:160px; border-radius:50%;
+    background:rgba(255,255,255,0.08); pointer-events:none;
+  }
+
+  /* Task badge */
+  .badge-high   { background:#e7505022; color:#e75050; }
+  .badge-medium { background:#fdcb6e22; color:#fdcb6e; }
+  .badge-low    { background:#55efc422; color:#55efc4; }
+
+  /* Scrollable mini-list */
+  .mini-list { max-height:180px; overflow-y:auto; }
+  .mini-list::-webkit-scrollbar { width:3px; }
+  .mini-list::-webkit-scrollbar-thumb { background:#2a2b3d; border-radius:4px; }
+
+  /* Donut ring */
+  .donut-wrap { position:relative; width:96px; height:96px; flex-shrink:0; }
+  .donut-wrap svg { transform: rotate(-90deg); }
+  .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  /* Flip card for notes preview */
+  .note-tag { background:#6c5ce722; color:#6c5ce7; font-size:10px; padding:2px 8px; border-radius:99px; font-weight:600; }
+
+  /* Section label */
+  .section-label { font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#4a4660; margin-bottom:12px; }
+
+  /* Hover states */
+  .hover-card { transition: border-color 0.2s, transform 0.2s; cursor:default; }
+  .hover-card:hover { border-color:#6c5ce744; transform:translateY(-2px); }
+</style>
 </head>
-
 <body>
-  <div class="container">
 
-    <!-- HUGE LOGO -->
-    <img src="logo.png" alt="RangerMate Logo" class="logo"/>
+<div class="max-w-5xl mx-auto px-5 py-8">
 
-    <h1>Welcome to RangerMate</h1>
-    <p>Your all-in-one study productivity companion</p>
-
+  <!-- Header row -->
+  <div class="flex items-start justify-between mb-7 fade-in">
+    <div>
+      <h1 class="text-2xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">Dashboard</h1>
+      <p class="text-xs" style="color:#8b83a8;" id="date-label">Loading…</p>
+    </div>
+    <div class="stat-pill flex items-center gap-1.5 mt-1">
+      <span id="header-streak-dot" style="width:6px;height:6px;background:#55efc4;border-radius:50%;display:inline-block;box-shadow:0 0 6px #55efc4;"></span>
+      <span id="header-streak">RangerMate</span>
+    </div>
   </div>
+
+  <!-- Greeting banner -->
+  <div class="greeting-bg mb-6 fade-in stagger-1">
+    <p class="text-xs font-semibold mb-1" style="color:rgba(255,255,255,0.7);">GOOD TO SEE YOU</p>
+    <p class="text-xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#fff;" id="greeting-text">Welcome back! 👋</p>
+    <p class="text-sm" style="color:rgba(255,255,255,0.75);" id="greeting-sub">Here's what's happening across your study tools today.</p>
+  </div>
+
+  <!-- ── TOP STATS ROW ── -->
+  <div class="grid grid-cols-2 gap-3 mb-4 fade-in stagger-2" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="card-sm hover-card text-center">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Study Sessions</p>
+      <p class="text-2xl font-bold" style="color:#f0eef6;" id="stat-sessions">0</p>
+    </div>
+    <div class="card-sm hover-card text-center">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Hours Logged</p>
+      <p class="text-2xl font-bold" style="color:#f0eef6;" id="stat-hours">0</p>
+    </div>
+    <div class="card-sm hover-card text-center">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Active Tasks</p>
+      <p class="text-2xl font-bold" style="color:#f0eef6;" id="stat-tasks">0</p>
+    </div>
+    <div class="card-sm hover-card text-center">
+      <p class="text-xs mb-1" style="color:#8b83a8;">Flashcards</p>
+      <p class="text-2xl font-bold" style="color:#f0eef6;" id="stat-cards">0</p>
+    </div>
+  </div>
+
+  <!-- ── MAIN 3-COL GRID ── -->
+  <div class="grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1fr;">
+
+    <!-- TO-DO overview -->
+    <div class="card hover-card" style="grid-column: span 1;">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div style="background:#6c5ce722; border-radius:8px; padding:6px;">
+            <i data-lucide="check-square" style="width:14px;height:14px;color:#6c5ce7;"></i>
+          </div>
+          <span class="text-sm font-semibold" style="color:#f0eef6;">To-Do</span>
+        </div>
+        <span class="stat-pill" id="todo-done-label">0 done</span>
+      </div>
+      <!-- Donut -->
+      <div class="flex items-center gap-4 mb-4">
+        <div class="donut-wrap">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="38" fill="none" stroke="#2a2b3d" stroke-width="10"/>
+            <circle id="donut-circle" cx="48" cy="48" r="38" fill="none" stroke="#6c5ce7" stroke-width="10"
+              stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" style="transition:stroke-dashoffset 0.8s cubic-bezier(.22,1,.36,1);"/>
+          </svg>
+          <div class="donut-center">
+            <span class="text-lg font-bold" id="donut-pct" style="color:#f0eef6;">0%</span>
+            <span style="font-size:9px;color:#4a4660;">done</span>
+          </div>
+        </div>
+        <div class="flex-1 space-y-2">
+          <div class="flex justify-between text-xs"><span style="color:#8b83a8;">Total</span><span id="td-total" style="color:#f0eef6;">0</span></div>
+          <div class="flex justify-between text-xs"><span style="color:#8b83a8;">Active</span><span id="td-active" style="color:#fdcb6e;">0</span></div>
+          <div class="flex justify-between text-xs"><span style="color:#8b83a8;">Done</span><span id="td-done" style="color:#55efc4;">0</span></div>
+        </div>
+      </div>
+      <!-- Priority breakdown -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs mb-1"><span style="color:#4a4660;">HIGH</span><span id="td-high" style="color:#e75050;">0</span></div>
+        <div class="bar-track"><div class="bar-fill" id="td-high-bar" style="background:#e75050;width:0%;"></div></div>
+        <div class="flex justify-between text-xs mb-1 mt-2"><span style="color:#4a4660;">MEDIUM</span><span id="td-medium" style="color:#fdcb6e;">0</span></div>
+        <div class="bar-track"><div class="bar-fill" id="td-med-bar" style="background:#fdcb6e;width:0%;"></div></div>
+      </div>
+    </div>
+
+    <!-- Progress Tracker / Subject breakdown -->
+    <div class="card hover-card" style="grid-column: span 1;">
+      <div class="flex items-center gap-2 mb-3">
+        <div style="background:#00cec922; border-radius:8px; padding:6px;">
+          <i data-lucide="bar-chart-2" style="width:14px;height:14px;color:#00cec9;"></i>
+        </div>
+        <span class="text-sm font-semibold" style="color:#f0eef6;">Study Progress</span>
+      </div>
+      <div id="subject-bars" class="space-y-3">
+        <p class="text-xs text-center py-4" style="color:#4a4660;">No study sessions logged yet.</p>
+      </div>
+    </div>
+
+    <!-- Upcoming Exams & Homework -->
+    <div class="card hover-card" style="grid-column: span 1;">
+      <div class="flex items-center gap-2 mb-3">
+        <div style="background:#fdcb6e22; border-radius:8px; padding:6px;">
+          <i data-lucide="calendar-clock" style="width:14px;height:14px;color:#fdcb6e;"></i>
+        </div>
+        <span class="text-sm font-semibold" style="color:#f0eef6;">Upcoming</span>
+      </div>
+      <div class="section-label">EXAMS</div>
+      <div id="upcoming-exams" class="mini-list mb-3">
+        <p class="text-xs" style="color:#4a4660;">No exams scheduled.</p>
+      </div>
+      <div class="section-label">HOMEWORK</div>
+      <div id="upcoming-hw" class="mini-list">
+        <p class="text-xs" style="color:#4a4660;">No homework due.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECOND ROW ── -->
+  <div class="grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1fr 1fr;">
+
+    <!-- Recent Notes -->
+    <div class="card hover-card">
+      <div class="flex items-center gap-2 mb-3">
+        <div style="background:#a29bfe22; border-radius:8px; padding:6px;">
+          <i data-lucide="file-text" style="width:14px;height:14px;color:#a29bfe;"></i>
+        </div>
+        <span class="text-sm font-semibold" style="color:#f0eef6;">Recent Notes</span>
+      </div>
+      <div id="notes-list" class="space-y-2 mini-list">
+        <p class="text-xs" style="color:#4a4660;">No notes yet.</p>
+      </div>
+    </div>
+
+    <!-- Flashcards + Quiz hint -->
+    <div class="card hover-card">
+      <div class="flex items-center gap-2 mb-3">
+        <div style="background:#e1705522; border-radius:8px; padding:6px;">
+          <i data-lucide="layers" style="width:14px;height:14px;color:#e17055;"></i>
+        </div>
+        <span class="text-sm font-semibold" style="color:#f0eef6;">Flashcards</span>
+      </div>
+      <div id="flashcard-preview" class="space-y-2">
+        <p class="text-xs" style="color:#4a4660;">No flashcards added yet.</p>
+      </div>
+
+      <!-- Resources count -->
+      <div style="height:1px;background:#2a2b3d;margin:16px 0;"></div>
+      <div class="flex items-center gap-2 mb-3">
+        <div style="background:#00cec922; border-radius:8px; padding:6px;">
+          <i data-lucide="book-open" style="width:14px;height:14px;color:#00cec9;"></i>
+        </div>
+        <span class="text-sm font-semibold" style="color:#f0eef6;">Resources</span>
+      </div>
+      <div id="resources-preview" class="space-y-2">
+        <p class="text-xs" style="color:#4a4660;">No resources saved yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TODAY'S STUDY SESSIONS ── -->
+  <div class="card hover-card fade-in stagger-5">
+    <div class="flex items-center gap-2 mb-3">
+      <div style="background:#55efc422; border-radius:8px; padding:6px;">
+        <i data-lucide="clock" style="width:14px;height:14px;color:#55efc4;"></i>
+      </div>
+      <span class="text-sm font-semibold" style="color:#f0eef6;">Recent Study Sessions</span>
+    </div>
+    <div id="sessions-list">
+      <p class="text-xs text-center py-4" style="color:#4a4660;">No sessions logged yet. Head to Progress Tracker to log one!</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ─── helpers ─── */
+const COLORS = ['#6c5ce7','#00cec9','#e17055','#fdcb6e','#55efc4','#a29bfe','#fab1a0','#81ecec'];
+const getColor = (i) => COLORS[i % COLORS.length];
+const $  = id => document.getElementById(id);
+const fmt = d => new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+/* ─── date / greeting ─── */
+function setupGreeting(){
+  const now = new Date();
+  const h = now.getHours();
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('greeting-text').textContent = `${greeting}! 👋`;
+  $('date-label').textContent = now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+/* ─── TO-DO ─── */
+function loadTasks(){
+  const tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+  const total  = tasks.length;
+  const done   = tasks.filter(t=>t.done).length;
+  const active = total - done;
+  const high   = tasks.filter(t=>t.priority==='high').length;
+  const med    = tasks.filter(t=>t.priority==='medium').length;
+  const pct    = total ? Math.round(done/total*100) : 0;
+
+  $('stat-tasks').textContent = active;
+  $('todo-done-label').textContent = `${done} done`;
+  $('td-total').textContent  = total;
+  $('td-active').textContent = active;
+  $('td-done').textContent   = done;
+  $('td-high').textContent   = high;
+  $('td-medium').textContent = med;
+  $('donut-pct').textContent = pct + '%';
+
+  // donut
+  const circ = 238.76;
+  const offset = circ - (pct/100)*circ;
+  setTimeout(()=>{ $('donut-circle').style.strokeDashoffset = offset; }, 100);
+
+  // priority bars
+  const maxPri = Math.max(high, med, 1);
+  setTimeout(()=>{
+    $('td-high-bar').style.width = (high/maxPri*100)+'%';
+    $('td-med-bar').style.width  = (med/maxPri*100)+'%';
+  }, 100);
+}
+
+/* ─── PROGRESS TRACKER ─── */
+function loadStudy(){
+  const data = JSON.parse(localStorage.getItem('studyData')||'[]');
+  const totalMin = data.reduce((s,d)=>s+d.minutes,0);
+  $('stat-sessions').textContent = data.length;
+  $('stat-hours').textContent = (totalMin/60).toFixed(1);
+
+  // subject bars
+  if(data.length){
+    const bySubject = {};
+    data.forEach(d=>{ bySubject[d.subject] = (bySubject[d.subject]||0) + d.minutes; });
+    const entries = Object.entries(bySubject);
+    const maxM = Math.max(...entries.map(e=>e[1]));
+    const subjects = entries.map(e=>e[0]);
+    $('subject-bars').innerHTML = entries.map(([s,m],i)=>{
+      const pct = Math.round(m/maxM*100);
+      const col = getColor(i);
+      return `<div>
+        <div class="flex justify-between text-xs mb-1"><span style="color:#f0eef6;">${s}</span><span style="color:#8b83a8;">${(m/60).toFixed(1)}h</span></div>
+        <div class="bar-track"><div class="bar-fill" style="background:${col};width:0%;" data-w="${pct}"></div></div>
+      </div>`;
+    }).join('');
+    setTimeout(()=>{
+      document.querySelectorAll('#subject-bars .bar-fill').forEach(el=>{
+        el.style.width = el.dataset.w + '%';
+      });
+    }, 120);
+
+    // recent sessions
+    const recent = [...data].reverse().slice(0,5);
+    const subjArr = [...new Set(data.map(d=>d.subject))];
+    $('sessions-list').innerHTML = recent.map(s=>{
+      const col = getColor(subjArr.indexOf(s.subject));
+      return `<div class="flex items-center gap-3 py-2" style="border-bottom:1px solid #2a2b3d;">
+        <div class="w-1 rounded-full self-stretch" style="background:${col};min-height:28px;"></div>
+        <div class="flex-1">
+          <div class="flex justify-between">
+            <span class="text-sm font-semibold" style="color:#f0eef6;">${s.subject}</span>
+            <span class="text-xs" style="color:#8b83a8;">${fmt(s.date)}</span>
+          </div>
+          ${s.topic?`<p class="text-xs" style="color:#8b83a8;">${s.topic}</p>`:''}
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full" style="background:${col}22;color:${col};">${s.minutes} min</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ─── PLANNER (upcoming exams & HW) ─── */
+function loadPlanner(){
+  const data = JSON.parse(localStorage.getItem('planner')||'[]');
+  const now = new Date(); now.setHours(0,0,0,0);
+
+  const exams = data.filter(x=>x.type==='exam')
+    .map(x=>({...x, d: new Date(x.due_date)}))
+    .filter(x=>x.d>=now)
+    .sort((a,b)=>a.d-b.d).slice(0,4);
+
+  const hw = data.filter(x=>x.type==='homework')
+    .map(x=>({...x, d: new Date(x.due_date)}))
+    .filter(x=>x.d>=now)
+    .sort((a,b)=>a.d-b.d).slice(0,4);
+
+  if(exams.length){
+    $('upcoming-exams').innerHTML = exams.map((e,i)=>{
+      const col = getColor(i);
+      const days = Math.round((e.d-now)/(1000*60*60*24));
+      const label = days===0?'Today':days===1?'Tomorrow':`in ${days}d`;
+      return `<div class="flex items-center gap-2 py-1.5">
+        <div class="w-1 self-stretch rounded-full" style="background:${col};min-height:24px;"></div>
+        <div class="flex-1">
+          <p class="text-xs font-semibold" style="color:#f0eef6;">${e.title}</p>
+          <p class="text-xs" style="color:#8b83a8;">${e.subject}</p>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full" style="background:${col}22;color:${col};">${label}</span>
+      </div>`;
+    }).join('');
+  }
+
+  if(hw.length){
+    $('upcoming-hw').innerHTML = hw.map((h,i)=>{
+      const col = getColor(i+2);
+      const days = Math.round((h.d-now)/(1000*60*60*24));
+      const label = days===0?'Today':days===1?'Tomorrow':`in ${days}d`;
+      return `<div class="flex items-center gap-2 py-1.5">
+        <div class="w-1 self-stretch rounded-full" style="background:${col};min-height:24px;"></div>
+        <div class="flex-1">
+          <p class="text-xs font-semibold" style="color:#f0eef6;">${h.title}</p>
+          <p class="text-xs" style="color:#8b83a8;">${h.subject}</p>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full" style="background:${col}22;color:${col};">${label}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ─── NOTES ─── */
+function loadNotes(){
+  const notes = JSON.parse(localStorage.getItem('topic-notes')||'[]');
+  $('notes-list').innerHTML = notes.length
+    ? notes.slice(0,5).map(n=>{
+        const preview = n.content.replace(/<[^>]+>/g,'').slice(0,60)||'Empty note';
+        return `<div class="rounded-lg p-2.5" style="background:#0f1117;border:1px solid #2a2b3d;">
+          <div class="flex items-center justify-between mb-0.5">
+            <span class="text-xs font-semibold" style="color:#f0eef6;">${n.topic||'Untitled'}</span>
+            <span class="text-xs" style="color:#4a4660;">${n.date}</span>
+          </div>
+          <p class="text-xs" style="color:#4a4660;">${preview}</p>
+        </div>`;
+      }).join('')
+    : `<p class="text-xs" style="color:#4a4660;">No notes yet.</p>`;
+}
+
+/* ─── FLASHCARDS ─── */
+function loadFlashcards(){
+  const cards = JSON.parse(localStorage.getItem('flashcards')||'[]');
+  $('stat-cards').textContent = cards.length;
+  $('flashcard-preview').innerHTML = cards.length
+    ? cards.slice(0,3).map((c,i)=>{
+        const col = getColor(i);
+        return `<div class="flex items-center gap-2 rounded-lg p-2" style="background:#0f1117;border:1px solid #2a2b3d;">
+          <div class="rounded-md p-1.5" style="background:${col}22;flex-shrink:0;">
+            <i data-lucide="credit-card" style="width:12px;height:12px;color:${col};"></i>
+          </div>
+          <p class="text-xs truncate flex-1" style="color:#f0eef6;">${c.question}</p>
+        </div>`;
+      }).join('')
+    + (cards.length>3 ? `<p class="text-xs text-center pt-1" style="color:#4a4660;">+${cards.length-3} more cards</p>` : '')
+    : `<p class="text-xs" style="color:#4a4660;">No flashcards added yet.</p>`;
+}
+
+/* ─── RESOURCES ─── */
+function loadResources(){
+  const resources = JSON.parse(localStorage.getItem('resources')||'[]');
+  const TYPE_COLOR = { PDF:'#e17055', Video:'#6c5ce7', Website:'#00cec9' };
+  const TYPE_ICON  = { PDF:'file-text', Video:'play-circle', Website:'globe' };
+  $('resources-preview').innerHTML = resources.length
+    ? resources.slice(0,3).map(r=>{
+        const col = TYPE_COLOR[r.type]||'#8b83a8';
+        const icon = TYPE_ICON[r.type]||'link';
+        return `<div class="flex items-center gap-2 rounded-lg p-2" style="background:#0f1117;border:1px solid #2a2b3d;">
+          <div class="rounded-md p-1.5" style="background:${col}22;flex-shrink:0;">
+            <i data-lucide="${icon}" style="width:12px;height:12px;color:${col};"></i>
+          </div>
+          <p class="text-xs truncate flex-1" style="color:#f0eef6;">${r.title}</p>
+          <span class="text-xs" style="color:#4a4660;">${r.type}</span>
+        </div>`;
+      }).join('')
+    + (resources.length>3 ? `<p class="text-xs text-center pt-1" style="color:#4a4660;">+${resources.length-3} more</p>` : '')
+    : `<p class="text-xs" style="color:#4a4660;">No resources saved yet.</p>`;
+}
+
+/* ─── HEADER STREAK / SUMMARY ─── */
+function loadHeaderSummary(){
+  const study = JSON.parse(localStorage.getItem('studyData')||'[]');
+  const tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+  const active = tasks.filter(t=>!t.done).length;
+  const h = (study.reduce((s,d)=>s+d.minutes,0)/60).toFixed(1);
+  $('header-streak').textContent = `${h}h studied · ${active} tasks left`;
+}
+
+/* ─── INIT ─── */
+function init(){
+  setupGreeting();
+  loadTasks();
+  loadStudy();
+  loadPlanner();
+  loadNotes();
+  loadFlashcards();
+  loadResources();
+  loadHeaderSummary();
+  lucide.createIcons();
+}
+
+init();
+</script>
 </body>
 </html>
