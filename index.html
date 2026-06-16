@@ -4,186 +4,1000 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RangerMate</title>
-<link rel="icon" type="image/png" href="/Users/Zayan/RangerMate/favicon.png">
-<!-- Icons -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  display: flex;
-  height: 100vh;
-  overflow: hidden;
+/* ─── RESET & BASE ─────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',system-ui,sans-serif;background:#050816;color:#E2E8F0;overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+
+/* ─── TOKENS ───────────────────────────────── */
+:root{
+  --bg0:#050816;
+  --bg1:#080D1E;
+  --bg2:#0D1430;
+  --bg3:#111A3A;
+  --card:#0C1229;
+  --card2:#101830;
+  --border:rgba(99,102,241,0.15);
+  --border2:rgba(99,102,241,0.3);
+  --violet:#6366F1;
+  --violet-light:#818CF8;
+  --blue:#3B82F6;
+  --blue-light:#60A5FA;
+  --lavender:#A5B4FC;
+  --teal:#06B6D4;
+  --text:#F1F5F9;
+  --text2:#CBD5E1;
+  --muted:#64748B;
+  --faint:#1E2A4A;
+  --glow-v:rgba(99,102,241,0.4);
+  --glow-b:rgba(59,130,246,0.3);
 }
 
-/* Sidebar */
-.sidebar {
-  width: 70px;
-  background: #0f1729;
-  color: white;
-  transition: width 0.4s ease;
-  overflow: hidden;
+/* ─── GRID BACKGROUND ──────────────────────── */
+.grid-bg{
+  background-image:
+    linear-gradient(rgba(99,102,241,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,102,241,0.04) 1px,transparent 1px);
+  background-size:60px 60px;
 }
 
-/* Expand on hover */
-.sidebar:hover {
-  width: 250px;
+/* ─── NOISE OVERLAY ────────────────────────── */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.018;pointer-events:none;z-index:9999;
 }
 
-.logo {
-  text-align: center;
-  padding: 20px 0;
-  font-size: 20px;
-  font-weight: bold;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.3s;
+/* ─── NAV ──────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 max(24px,calc((100vw - 1200px)/2));
+  background:rgba(5,8,22,0.75);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(99,102,241,0.1);
+  transition:all .3s;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-0.02em;color:var(--text)}
+.nav-logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--violet),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(99,102,241,0.5);
+}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-links a{font-size:14px;font-weight:500;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.btn-nav-ghost{
+  padding:8px 18px;border-radius:8px;font-size:14px;font-weight:600;
+  color:var(--text2);border:1px solid var(--faint);background:transparent;
+  transition:all .2s;
+}
+.btn-nav-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-nav-primary{
+  padding:8px 20px;border-radius:8px;font-size:14px;font-weight:700;
+  color:#fff;
+  background:linear-gradient(135deg,var(--violet),var(--blue));
+  box-shadow:0 4px 16px rgba(99,102,241,0.35);
+  transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.btn-nav-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(99,102,241,0.5)}
+
+/* ─── HERO ─────────────────────────────────── */
+.hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:120px 24px 80px;text-align:center;overflow:hidden;
+}
+.hero.grid-bg{}
+
+/* Radial glows */
+.glow-blob{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none}
+.glow-1{width:700px;height:500px;background:radial-gradient(ellipse,rgba(99,102,241,0.25) 0%,transparent 70%);top:-100px;left:-150px}
+.glow-2{width:600px;height:500px;background:radial-gradient(ellipse,rgba(59,130,246,0.2) 0%,transparent 70%);top:50px;right:-150px}
+.glow-3{width:500px;height:400px;background:radial-gradient(ellipse,rgba(6,182,212,0.12) 0%,transparent 70%);bottom:0;left:30%}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;border-radius:999px;
+  background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);
+  font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--lavender);margin-bottom:28px;position:relative;
+}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:pulse-dot 2s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+
+.hero-h1{
+  font-size:clamp(40px,6.5vw,84px);font-weight:900;
+  letter-spacing:-0.04em;line-height:1.04;
+  color:var(--text);margin-bottom:24px;position:relative;
+}
+.hero-h1 .grad{
+  background:linear-gradient(135deg,var(--lavender) 0%,var(--violet-light) 35%,var(--blue-light) 70%,var(--teal) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 
-.sidebar:hover .logo {
-  opacity: 1;
+.hero-sub{
+  font-size:clamp(16px,2vw,20px);font-weight:400;color:var(--muted);
+  max-width:640px;margin:0 auto 16px;line-height:1.7;position:relative;
+}
+.hero-desc{
+  font-size:clamp(13px,1.5vw,15px);color:var(--muted);opacity:.75;
+  max-width:600px;margin:0 auto 48px;line-height:1.8;position:relative;
 }
 
-.menu {
-  list-style: none;
-  padding: 0;
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;margin-bottom:72px}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 28px;border-radius:12px;
+  font-size:15px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--violet),var(--blue));
+  box-shadow:0 8px 32px rgba(99,102,241,0.45);
+  transition:all .25s;border:none;
 }
-
-.menu li {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 15px;
-  cursor: pointer;
-  transition: all 0.3s ease;
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(99,102,241,0.6)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 28px;border-radius:12px;
+  font-size:15px;font-weight:600;color:var(--text2);
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  transition:all .25s;
 }
+.btn-secondary:hover{border-color:var(--border2);color:var(--text);background:rgba(255,255,255,0.07)}
 
-.menu li:hover {
-  background: #1e293b;
-  transform: translateX(5px);
+/* ─── DASHBOARD MOCKUP ─────────────────────── */
+.hero-dashboard{
+  position:relative;width:min(1000px,92vw);
+  margin:0 auto;
 }
-
-.menu li i {
-  font-size: 18px;
-  width: 20px;
-  text-align: center;
-  transition: transform 0.3s ease;
+.dashboard-glow{
+  position:absolute;inset:-60px;
+  background:radial-gradient(ellipse at 50% 90%,rgba(99,102,241,0.25) 0%,transparent 65%);
+  pointer-events:none;
 }
-
-.menu li:hover i {
-  transform: scale(1.2) rotate(5deg);
+.dashboard-frame{
+  background:#08102A;
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 50px 120px rgba(0,0,0,0.7),0 0 0 1px rgba(99,102,241,0.1),inset 0 1px 0 rgba(255,255,255,0.04);
 }
-
-/* Hide text initially */
-.text {
-  opacity: 0;
-  white-space: nowrap;
-  transition: opacity 0.3s ease;
+.dashboard-titlebar{
+  background:#0B1228;border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;gap:14px;
 }
-
-/* Show text on hover */
-.sidebar:hover .text {
-  opacity: 1;
+.tb-dots{display:flex;gap:7px}
+.tb-dot{width:12px;height:12px;border-radius:50%}
+.tb-dot-r{background:#FF5F57}.tb-dot-a{background:#FFBD2E}.tb-dot-g{background:#28CA41}
+.tb-url{
+  flex:1;background:rgba(255,255,255,0.04);border-radius:6px;
+  padding:5px 14px;font-size:12px;color:var(--muted);text-align:center;
 }
-
-.main {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
+.dashboard-body{display:grid;grid-template-columns:200px 1fr;height:420px}
+.d-sidebar{background:#070E22;border-right:1px solid var(--border);padding:16px 0;overflow:hidden}
+.d-nav-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:16px 16px 6px}
+.d-nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 16px;
+  font-size:12px;color:var(--muted);transition:.15s;cursor:default;
 }
-
-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  opacity: 0;
-  transform: scale(0.98);
-  transition: all 0.4s ease;
+.d-nav-item svg{flex-shrink:0;opacity:.6}
+.d-nav-item.active{color:var(--violet-light);background:rgba(99,102,241,0.1);border-left:2px solid var(--violet)}
+.d-nav-item.active{padding-left:14px}
+.d-nav-item.active svg{opacity:1}
+.d-main{padding:24px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.d-header-row{display:flex;align-items:center;justify-content:space-between}
+.d-title{font-size:16px;font-weight:700;color:var(--text)}
+.d-badge-online{
+  display:flex;align-items:center;gap:5px;font-size:11px;color:#22C55E;
+  background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);
+  padding:3px 10px;border-radius:999px;
 }
-
-iframe.active {
-  opacity: 1;
-  transform: scale(1);
+.d-badge-dot{width:5px;height:5px;border-radius:50%;background:#22C55E;box-shadow:0 0 5px #22C55E}
+.d-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.d-stat{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:12px;
 }
-
-#chat-toggle {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;   /* 👈 changed */
+.d-stat-val{font-size:22px;font-weight:800;color:var(--violet-light);letter-spacing:-0.02em;line-height:1}
+.d-stat-lbl{font-size:10px;color:var(--muted);margin-top:3px;font-weight:500}
+.d-chart{
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);
+  border-radius:10px;padding:14px;flex:1;
 }
+.d-chart-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px}
+.d-bars{display:flex;align-items:flex-end;gap:8px;height:80px}
+.d-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.d-bar{
+  width:100%;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,var(--violet),var(--blue));
+  position:relative;overflow:hidden;
+}
+.d-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.15) 0%,transparent 50%)}
+.d-bar-lbl{font-size:9px;color:var(--muted)}
+.d-subjects{display:flex;flex-direction:column;gap:6px}
+.d-subject-row{display:flex;align-items:center;gap:8px}
+.d-subject-name{font-size:10px;color:var(--muted);width:54px;text-align:right;flex-shrink:0}
+.d-subject-track{flex:1;height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden}
+.d-subject-fill{height:100%;border-radius:99px;animation:bar-in .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes bar-in{from{width:0!important}}
+.d-subject-pct{font-size:9px;color:var(--muted);width:24px}
 
-#chat-box {
-  position: fixed;
-  bottom: 90px;
-  right: 20px;   /* 👈 changed */
+/* ─── SECTION COMMONS ──────────────────────── */
+.section{padding:100px max(24px,calc((100vw - 1200px)/2))}
+.section-inner{max-width:1200px;margin:0 auto}
+
+.s-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--violet-light);margin-bottom:14px;
+}
+.s-eyebrow-bar{width:24px;height:2px;background:linear-gradient(90deg,var(--violet),var(--blue));border-radius:2px}
+.s-title{font-size:clamp(28px,3.5vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:14px;color:var(--text)}
+.s-title .grad{background:linear-gradient(135deg,var(--lavender),var(--blue-light));-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-lead{font-size:clamp(14px,1.6vw,17px);color:var(--muted);max-width:600px;line-height:1.75}
+.text-center{text-align:center}
+.mx-auto{margin-left:auto;margin-right:auto}
+
+/* ─── WHY SECTION ──────────────────────────── */
+.why-section{background:var(--bg1)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:56px}
+.why-visual{
+  background:linear-gradient(180deg,rgba(99,102,241,0.08),rgba(59,130,246,0.04));
+  border:1px solid var(--border);border-radius:20px;
+  padding:36px;position:relative;overflow:hidden;
+}
+.why-visual::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,102,241,0.2) 0%,transparent 70%);
+}
+.why-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.why-stat{
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);
+  border-radius:12px;padding:20px;
+}
+.why-stat-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(59,130,246,0.15));
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+}
+.why-stat-val{font-size:28px;font-weight:800;color:var(--text);letter-spacing:-.03em;line-height:1}
+.why-stat-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.why-content-list{display:flex;flex-direction:column;gap:18px;margin-top:32px}
+.why-item{display:flex;gap:14px;align-items:flex-start}
+.why-item-icon{
+  width:38px;height:38px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+  background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);
+}
+.why-item-text h4{font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.why-item-text p{font-size:13.5px;color:var(--muted);line-height:1.65}
+
+/* ─── FEATURES ─────────────────────────────── */
+.features-section{background:var(--bg0);position:relative}
+.features-section::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+}
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  background:var(--border);margin-top:56px;
+}
+.feat-card{
+  background:var(--bg0);padding:32px 28px;
+  position:relative;transition:background .2s;cursor:default;
+}
+.feat-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(500px circle at var(--mx,50%) var(--my,50%),rgba(99,102,241,0.08),transparent 40%);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover{background:var(--bg1)}
+.feat-card:hover::after{opacity:1}
+.feat-icon{
+  width:48px;height:48px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+  background:linear-gradient(135deg,rgba(99,102,241,0.18),rgba(59,130,246,0.12));
+  border:1px solid rgba(99,102,241,0.25);color:var(--lavender);
+}
+.feat-title{font-size:15.5px;font-weight:700;color:var(--text);margin-bottom:7px}
+.feat-desc{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* ─── HOW IT WORKS ─────────────────────────── */
+.how-section{background:var(--bg1);position:relative}
+.steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;position:relative}
+.steps-row::before{
+  content:'';position:absolute;
+  top:36px;left:calc(12.5%);right:calc(12.5%);height:2px;
+  background:linear-gradient(90deg,var(--violet),var(--blue),var(--teal));
+  z-index:0;
+}
+.step-card{text-align:center;padding:0 20px;position:relative;z-index:1}
+.step-num-wrap{
+  width:72px;height:72px;border-radius:18px;margin:0 auto 22px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg1);
+  border:2px solid transparent;
+  background-clip:padding-box;
+  position:relative;
+}
+.step-num-wrap::before{
+  content:'';position:absolute;inset:-2px;border-radius:20px;
+  background:linear-gradient(135deg,var(--violet),var(--blue));z-index:-1;
+}
+.step-icon-inner{
+  width:68px;height:68px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(59,130,246,0.1));
+  display:flex;align-items:center;justify-content:center;color:var(--lavender);
+}
+.step-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.65}
+
+/* ─── PRICING ──────────────────────────────── */
+.pricing-section{background:var(--bg0);position:relative}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:820px;margin:56px auto 0}
+.price-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:22px;padding:40px;position:relative;overflow:hidden;
+}
+.price-card.pro{
+  background:linear-gradient(160deg,#0F1535,#0C1228);
+  border-color:rgba(99,102,241,0.4);
+  box-shadow:0 0 0 1px rgba(99,102,241,0.2),0 30px 80px rgba(99,102,241,0.15),0 0 80px -20px rgba(99,102,241,0.3);
+}
+.price-card.pro::before{
+  content:'';position:absolute;top:-100px;right:-100px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,102,241,0.2) 0%,transparent 70%);
+}
+.popular-badge{
+  position:absolute;top:20px;right:20px;
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;
+  background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;
+  box-shadow:0 4px 12px rgba(99,102,241,0.5);
+}
+.price-plan-icon{
+  width:48px;height:48px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+  background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:var(--lavender);
+}
+.price-plan-name{font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.price-amount{display:flex;align-items:flex-start;gap:3px;margin-bottom:6px;line-height:1}
+.price-currency{font-size:22px;font-weight:700;color:var(--text);margin-top:8px}
+.price-val{font-size:52px;font-weight:900;color:var(--text);letter-spacing:-.04em}
+.price-period{font-size:13px;color:var(--muted);margin-top:14px;align-self:flex-end}
+.price-tagline{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6}
+.price-divider{height:1px;background:var(--border);margin:24px 0}
+.price-features{display:flex;flex-direction:column;gap:12px;margin-bottom:32px}
+.price-feat{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2)}
+.price-feat svg{flex-shrink:0;color:#22C55E}
+.btn-price{
+  width:100%;padding:13px;border-radius:11px;font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;
+}
+.btn-price-ghost{
+  background:transparent;border:1px solid var(--border2);color:var(--text);
+}
+.btn-price-ghost:hover{background:rgba(99,102,241,0.1)}
+.btn-price-primary{
+  background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;
+  box-shadow:0 8px 24px rgba(99,102,241,0.4);border:none;
+}
+.btn-price-primary:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(99,102,241,0.55)}
+
+/* ─── CTA ──────────────────────────────────── */
+.cta-section{background:var(--bg1);position:relative;overflow:hidden}
+.cta-box{
+  background:linear-gradient(150deg,#0F1535 0%,#0A0D24 50%,#091228 100%);
+  border:1px solid rgba(99,102,241,0.3);
+  border-radius:28px;padding:80px 60px;text-align:center;position:relative;overflow:hidden;
+  box-shadow:0 0 100px -20px rgba(99,102,241,0.25);
+}
+.cta-box::before{
+  content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);
+  width:700px;height:400px;
+  background:radial-gradient(ellipse,rgba(99,102,241,0.2) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-box::after{
+  content:'';position:absolute;bottom:-80px;left:50%;transform:translateX(-50%);
+  width:500px;height:300px;
+  background:radial-gradient(ellipse,rgba(6,182,212,0.1) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-title{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.08;margin-bottom:18px;color:var(--text)}
+.cta-title .grad{background:linear-gradient(135deg,var(--lavender),var(--blue-light));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta-sub{font-size:16px;color:var(--muted);max-width:500px;margin:0 auto 40px;line-height:1.7}
+.btn-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:17px 38px;border-radius:14px;font-size:16px;font-weight:800;
+  color:#fff;background:linear-gradient(135deg,var(--violet),var(--blue));
+  box-shadow:0 12px 40px rgba(99,102,241,0.5);border:none;
+  transition:all .25s;letter-spacing:-.01em;
+}
+.btn-cta:hover{transform:translateY(-3px);box-shadow:0 20px 60px rgba(99,102,241,0.65)}
+
+/* ─── CONTACT ──────────────────────────────── */
+.contact-section{background:var(--bg0);position:relative}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+.contact-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:32px;
+  transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:14px;
+}
+.contact-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.contact-card-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(59,130,246,0.1));
+  border:1px solid rgba(99,102,241,0.2);
+  display:flex;align-items:center;justify-content:center;color:var(--lavender);
+}
+.contact-card-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.contact-card-value{font-size:14.5px;font-weight:600;color:var(--text)}
+.contact-card-value a{color:var(--text);transition:color .2s}
+.contact-card-value a:hover{color:var(--lavender)}
+
+/* ─── FOOTER ───────────────────────────────── */
+footer{
+  background:var(--bg0);border-top:1px solid var(--border);
+  padding:48px max(24px,calc((100vw - 1200px)/2)) 32px;
+}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid var(--border)}
+.footer-brand{display:flex;flex-direction:column;gap:6px}
+.footer-brand-row{display:flex;align-items:center;gap:10px}
+.footer-brand-name{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.footer-company{font-size:12px;color:var(--muted)}
+.footer-links{display:flex;align-items:center;gap:28px}
+.footer-links a{font-size:13px;color:var(--muted);transition:color .2s}
+.footer-links a:hover{color:var(--text)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between}
+.footer-copy{font-size:12.5px;color:var(--muted)}
+.footer-legal{display:flex;gap:20px}
+.footer-legal a{font-size:12.5px;color:var(--muted);transition:color .2s}
+.footer-legal a:hover{color:var(--text)}
+
+/* ─── SCROLL REVEAL ────────────────────────── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.18s}.reveal-d3{transition-delay:.26s}.reveal-d4{transition-delay:.34s}
+
+/* ─── RESPONSIVE ───────────────────────────── */
+@media(max-width:1024px){
+  .why-grid{grid-template-columns:1fr}
+  .why-visual{display:none}
+  .features-grid{grid-template-columns:repeat(2,1fr)}
+  .steps-row{grid-template-columns:repeat(2,1fr);gap:40px}
+  .steps-row::before{display:none}
+  .dashboard-body{grid-template-columns:1fr}
+  .d-sidebar{display:none}
+  .pricing-grid{grid-template-columns:1fr;max-width:480px}
+  .contact-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .section{padding:72px 20px}
+  .features-grid{grid-template-columns:1fr}
+  .steps-row{grid-template-columns:1fr;gap:32px}
+  .cta-box{padding:48px 24px}
+  .footer-top{flex-direction:column;align-items:flex-start;gap:20px}
+  .footer-bottom{flex-direction:column;align-items:flex-start;gap:12px}
 }
 </style>
 </head>
 <body>
 
-<div class="sidebar">
-  <div class="logo">App</div>
-  <ul class="menu">
-    <li onclick="loadPage('FEATURES/study_planner.html')">
-      <i class="fas fa-calendar-check"></i>
-      <span class="text">Study Planner</span>
-    </li>
-    <li onclick="loadPage('FEATURES/promodo.html')">
-      <i class="fas fa-hourglass-half"></i>
-      <span class="text">Focus Timer</span>
-    </li>
-    <li onclick="loadPage('FEATURES/progress_tracker.html')">
-      <i class="fas fa-chart-line"></i>
-      <span class="text">Progress Tracker</span>
-    </li>
-    <li onclick="loadPage('FEATURES/notes.html')">
-      <i class="fas fa-note-sticky"></i>
-      <span class="text">Notes</span>
-    </li>
-    <li onclick="loadPage('FEATURES/quiz.html')">
-      <i class="fas fa-circle-question"></i>
-      <span class="text">Quiz</span>
-    </li>
-    <li onclick="loadPage('FEATURES/flashcards.html')">
-      <i class="fas fa-layer-group"></i>
-      <span class="text">Flashcards</span>
-    </li>
-
-    <li onclick="loadPage('FEATURES/AI/ai-assistant.html')">
-      <i class="fas fa-robot"></i>
-      <span class="text">AI Study Assistant</span>
-    </li>
-    <li onclick="loadPage('FEATURES/resources.html')">
-      <i class="fas fa-book-open"></i>
-      <span class="text">Study Resources</span>
-    </li>
-      <li onclick="loadPage('FEATURES/to-do.html')">
-      <i class="fas fa-list-check"></i>
-      <span class="text">To-Do</span>
-    </li>
+<!-- ─── NAV ─────────────────────────────────── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    RangerMate
+  </a>
+  <ul class="nav-links">
+    <li><a href="#why">Why RangerMate</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
   </ul>
-</div>
+  <div class="nav-actions">
+    <a href="/login.html"><button class="btn-nav-ghost">Login</button></a>
+    <a href="#pricing" class="btn-nav-primary">
+      Get Started
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</nav>
 
-<div class="main">
-  <iframe id="frame" src="home.html"></iframe>
-</div>
+<!-- ─── HERO ─────────────────────────────────── -->
+<section class="hero grid-bg">
+  <div class="glow-blob glow-1"></div>
+  <div class="glow-blob glow-2"></div>
+  <div class="glow-blob glow-3"></div>
+
+  <div class="hero-eyebrow">
+    <span class="eyebrow-dot"></span>
+    RangerMate — By Ranger Technologies
+  </div>
+
+  <h1 class="hero-h1">
+    Study Smarter,<br>
+  
+    <span class="grad">Not Harder.</span>
+  </h1>
+
+  <p class="hero-sub">
+    The all-in-one study productivity platform designed to help students organize, focus, and succeed.
+  </p>
+  
+
+  <div class="hero-actions">
+    <a href="#pricing" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Get Started
+    </a>
+    <a href="#features" class="btn-secondary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      Learn More
+    </a>
+  </div>
+
+
+<!-- ─── WHY ──────────────────────────────────── -->
+<section class="section why-section" id="why">
+  <div class="section-inner">
+    <div class="why-grid">
+      <div>
+        <div class="reveal">
+          <div class="s-eyebrow"><div class="s-eyebrow-bar"></div>Why RangerMate</div>
+          <h2 class="s-title">Built For Students<br>Who <span class="grad">Want Results</span></h2>
+          <p class="s-lead">Many students struggle not because of a lack of effort, but because they lack the right system. RangerMate replaces scattered apps and disorganized workflows with one centralized platform designed to keep students focused, productive, and motivated.</p>
+        </div>
+        <div class="why-content-list">
+          <div class="why-item reveal reveal-d1">
+            <div class="why-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="why-item-text">
+              <h4>One Platform, Everything Inside</h4>
+              <p>Stop switching between 5 different apps. Your planner, notes, flashcards, and AI tutor live together in one coherent workspace.</p>
+            </div>
+          </div>
+          <div class="why-item reveal reveal-d2">
+            <div class="why-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div class="why-item-text">
+              <h4>Designed Around Focus</h4>
+              <p>Every tool is built to reduce friction and keep you in deep-work mode. Less setup, more studying.</p>
+            </div>
+          </div>
+          <div class="why-item reveal reveal-d3">
+            <div class="why-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="why-item-text">
+              <h4>Visible Progress Keeps You Motivated</h4>
+              <p>Track hours, subjects, and goals. When you can see how far you've come, you'll push further.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="why-visual reveal">
+        <div class="why-stat-grid">
+          <div class="why-stat">
+            <div class="why-stat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="why-stat-val">10K+</div>
+            <div class="why-stat-lbl">Active students</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="why-stat-val">3.2×</div>
+            <div class="why-stat-lbl">Productivity boost</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="why-stat-val">50M+</div>
+            <div class="why-stat-lbl">Focus minutes logged</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div class="why-stat-val">4.9★</div>
+            <div class="why-stat-lbl">Average rating</div>
+          </div>
+        </div>
+        <div style="margin-top:20px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:20px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px">Goal Completion Rate</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px"><span>Weekly goals</span><span style="color:var(--lavender);font-weight:700">87%</span></div>
+              <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden"><div style="width:87%;height:100%;background:linear-gradient(90deg,#6366F1,#3B82F6);border-radius:99px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px"><span>Exam targets</span><span style="color:var(--lavender);font-weight:700">92%</span></div>
+              <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden"><div style="width:92%;height:100%;background:linear-gradient(90deg,#6366F1,#06B6D4);border-radius:99px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px"><span>Focus sessions</span><span style="color:var(--lavender);font-weight:700">78%</span></div>
+              <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden"><div style="width:78%;height:100%;background:linear-gradient(90deg,#818CF8,#60A5FA);border-radius:99px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ──────────────────────────────── -->
+<section class="section features-section" id="features">
+  <div class="section-inner">
+    <div class="reveal text-center">
+      <div class="s-eyebrow" style="justify-content:center"><div class="s-eyebrow-bar"></div>Features<div class="s-eyebrow-bar"></div></div>
+      <h2 class="s-title">Everything You Need<br><span class="grad">In One Place</span></h2>
+      <p class="s-lead mx-auto">Ten powerful tools working together seamlessly. Built for the way modern students actually learn.</p>
+    </div>
+    <div class="features-grid reveal reveal-d1">
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="feat-title">Study Planner</div>
+        <div class="feat-desc">Organize weekly timetables, track homework deadlines, and countdown to exams — all in one clean calendar view.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="feat-title">Focus Timer</div>
+        <div class="feat-desc">Pomodoro-based focus sessions with adaptive breaks, ambient background music, and automatic session logging.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="feat-title">Progress Tracker</div>
+        <div class="feat-desc">Visualize study habits with subject breakdowns and weekly analytics. Watch your effort compound over time.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="feat-title">Notes</div>
+        <div class="feat-desc">A rich-text note editor with formatting, per-topic organization, and instant sidebar navigation. No ideas get lost.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="feat-title">Quiz System</div>
+        <div class="feat-desc">Self-assessment quizzes across General Knowledge, Technology, and Logic. Turn passive reviewing into active recall.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <div class="feat-title">Flashcards</div>
+        <div class="feat-desc">Create flip-card decks for any subject with smooth 3D animations, progress bars, and easy navigation.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div class="feat-title">AI Assistant</div>
+        <div class="feat-desc">A built-in AI tutor that explains concepts, generates summaries, answers questions, and creates practice problems on demand.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div class="feat-title">Study Resources</div>
+        <div class="feat-desc">Save and organize PDFs, videos, and links in a central hub. Every resource tagged, searchable, and one click away.</div>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div class="feat-title">To-Do List</div>
+        <div class="feat-desc">A smart task manager with priority levels, categories, due dates, and filters. Clear your plate every single day.</div>
+      </div>
+
+      <div class="feat-card" style="grid-column:1/-1;border-top:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:20px">
+          <div class="feat-icon" style="flex-shrink:0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <div>
+            <div class="feat-title" style="margin-bottom:4px">Goal Setting</div>
+            <div class="feat-desc">Set academic targets, track milestones with a live progress bar, and celebrate every win. Motivation made measurable.</div>
+          </div>
+          <div style="margin-left:auto;flex-shrink:0;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:rgba(99,102,241,0.07);border:1px solid var(--border);padding:6px 14px;border-radius:8px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+            Works across all tools
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ──────────────────────────── -->
+<section class="section how-section" id="how">
+  <div class="section-inner">
+    <div class="reveal text-center">
+      <div class="s-eyebrow" style="justify-content:center"><div class="s-eyebrow-bar"></div>How It Works<div class="s-eyebrow-bar"></div></div>
+      <h2 class="s-title">From Scattered<br>to <span class="grad">Structured</span></h2>
+      <p class="s-lead mx-auto">Four simple steps from sign-in to achieving your academic goals.</p>
+    </div>
+    <div class="steps-row">
+      <div class="step-card reveal reveal-d1">
+        <div class="step-num-wrap">
+          <div class="step-icon-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+        </div>
+        <div class="step-title">Plan Your Schedule</div>
+        <div class="step-desc">Add your subjects, homework, and exams into the planner. Start every week with a clear roadmap.</div>
+      </div>
+      <div class="step-card reveal reveal-d2">
+        <div class="step-num-wrap">
+          <div class="step-icon-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+        </div>
+        <div class="step-title">Stay Focused</div>
+        <div class="step-desc">Use the Focus Timer to block distractions and work in deep, productive Pomodoro sessions.</div>
+      </div>
+      <div class="step-card reveal reveal-d3">
+        <div class="step-num-wrap">
+          <div class="step-icon-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+        </div>
+        <div class="step-title">Track Your Progress</div>
+        <div class="step-desc">Review your study analytics each week. See which subjects need more attention and where you're thriving.</div>
+      </div>
+      <div class="step-card reveal reveal-d4">
+        <div class="step-num-wrap">
+          <div class="step-icon-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+        </div>
+        <div class="step-title">Reach Your Goals</div>
+        <div class="step-desc">Hit your academic milestones and watch your performance improve — one consistent session at a time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ──────────────────────────────── -->
+
+<section class="section pricing-section" id="pricing" style="background:var(--bg0)">
+  <div class="section-inner">
+    <div class="reveal text-center">
+      <div class="s-eyebrow" style="justify-content:center">
+        <div class="s-eyebrow-bar"></div>
+        Pricing
+        <div class="s-eyebrow-bar"></div>
+      </div>
+      <h2 class="s-title">Choose Your <span class="grad">Plan</span></h2>
+
+    </div>
+
+    <div class="pricing-grid">
+
+      <!-- FREE PLAN -->
+      <div class="price-card reveal reveal-d1">
+        <div class="price-plan-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+
+        <div class="price-plan-name">Personal Plan</div>
+
+
+
+        <div class="price-amount">
+          <span class="price-currency">AED</span>
+          <span class="price-val" style="color:var(--lavender)">4</span>
+          <span class="price-period">/month</span>
+        </div>
+
+        <div class="price-divider"></div>
+
+        <div class="price-features">
+
+          <div class="price-feat">✓ Study Planner</div>
+          <div class="price-feat">✓ Focus Timer</div>
+          <div class="price-feat">✓ Progress Tracker</div>
+          <div class="price-feat">✓ Notes</div>
+          <div class="price-feat">✓ Quiz</div>
+          <div class="price-feat">✓ Flashcards</div>
+          <div class="price-feat">✓ AI Assistant</div>
+          <div class="price-feat">✓ Study Resources</div>
+          <div class="price-feat">✓ To-Do List</div>
+
+        </div>
+
+        <button class="btn-price btn-price-ghost">
+          Get Started
+        </button>
+      </div>
+
+      <!-- PLUS PLAN -->
+      <div class="price-card pro reveal reveal-d2">
+
+    
+
+        <div class="price-plan-icon" style="background:linear-gradient(135deg,rgba(99,102,241,0.25),rgba(59,130,246,0.2));border-color:rgba(99,102,241,0.4)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/>
+            <path d="M5 20h14"/>
+          </svg>
+        </div>
+
+        <div class="price-plan-name" style="color:var(--lavender)">
+          School Plan
+        </div>
+
+        <div class="price-amount">
+          <span class="price-currency">AED</span>
+          <span class="price-val" style="color:var(--lavender)">2</span>
+          <span class="price-period">/per student per month</span>
+        </div>
+
+
+
+        <div class="price-divider"></div>
+
+        <div class="price-features">
+
+          <div class="price-feat">✓ Study Planner</div>
+          <div class="price-feat">✓ Focus Timer</div>
+          <div class="price-feat">✓ Progress Tracker</div>
+          <div class="price-feat">✓ Notes</div>
+          <div class="price-feat">✓ Quiz</div>
+          <div class="price-feat">✓ Flashcards</div>
+          <div class="price-feat">✓ AI Assistant</div>
+          <div class="price-feat">✓ Study Resources</div>
+          <div class="price-feat">✓ To-Do List</div>
+
+          <div class="price-feat" style="color:var(--lavender);font-weight:700">
+            ✓ Configuration
+          </div>
+
+        </div>
+
+        <button class="btn-price btn-price-primary">
+          Get Started
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── CONTACT ───────────────────────────────── -->
+<section class="section contact-section" id="contact">
+  <div class="section-inner">
+    <div class="reveal text-center">
+      <div class="s-eyebrow" style="justify-content:center"><div class="s-eyebrow-bar"></div>Contact<div class="s-eyebrow-bar"></div></div>
+      <h2 class="s-title">Get In <span class="grad">Touch</span></h2>
+      <p class="s-lead mx-auto">Have questions or need support? Reach out to Ranger Technologies — we're here to help.</p>
+    </div>
+    <div class="contact-grid">
+
+      <div class="contact-card reveal reveal-d1">
+        <div class="contact-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="contact-card-label">Email</div>
+        <div class="contact-card-value"><a href="mailto:zayan@rangertechnologies.in ">zayan@rangertechnologies.in</a></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+      </div>
+
+      <div class="contact-card reveal reveal-d2">
+        <div class="contact-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>
+        <div class="contact-card-label">Phone</div>
+        <div class="contact-card-value"><a href="callto:+971 506715670">+971 50 671 5670 <br> +91 9087980325</a></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+      </div>
+
+      <div class="contact-card reveal reveal-d3">
+        <div class="contact-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div class="contact-card-label">Website</div>
+        <div class="contact-card-value"><a href="https://www.google.com/maps/place/Ranger+Technologies+Private+Limited/@8.8314402,77.7536879,17z/data=!4m6!3m5!1s0x3b04050024a1353f:0xc840e8a334c001b3!8m2!3d8.8313125!4d77.7538125!16s%2Fg%2F11xkc174hm?entry=ttu&g_ep=EgoyMDI2MDYxMC4wIKXMDSoASAFQAw%3D%3D" target="_blank">IT-8, ELCOT SEZ, Gangaikondan, Tirunelveli 627357, Tamil Nadu, India</a></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+         
+          <span class="footer-brand-name">RangerMate</span>
+        </div>
+        <span class="footer-company">by Ranger Technologies</span>
+      </div>
+      
+    </div>
+    
+    </div>
+  </div>
+</footer>
 
 <script>
-const frame = document.getElementById('frame');
+// ── Scroll reveal
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-function loadPage(page) {
-  frame.classList.remove('active');
+// ── Feature card mouse glow
+document.querySelectorAll('.feat-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+});
 
-  setTimeout(() => {
-    frame.src = page;
-  }, 200);
-}
+// ── Nav scroll style
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.style.background = window.scrollY > 40
+    ? 'rgba(5,8,22,0.92)'
+    : 'rgba(5,8,22,0.75)';
+});
 
-frame.onload = () => {
-  frame.classList.add('active');
-};
+// ── Smooth nav link scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target){ e.preventDefault(); target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  });
+});
 </script>
-
 </body>
 </html>
