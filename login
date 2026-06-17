@@ -172,9 +172,7 @@ body{
 <div class="left-panel">
     <h1>RangerMate</h1>
     <p>
-        Welcome back to RangerMate. Access your workspace,
-        manage your projects, stay organized, and continue
-        where you left off.
+        Welcome back to RangerMate. 
     </p>
 </div>
 
