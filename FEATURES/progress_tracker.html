@@ -236,7 +236,43 @@ document.getElementById('session-form').addEventListener('submit', (e) => {
 
   e.target.reset();
   saveData();
+  checkMilestones();
 });
+
+// ── Streak / milestone notifications ──
+const HOUR_MILESTONES = [5, 10, 25, 50, 100, 200, 500];
+const SESSION_MILESTONES = [5, 10, 25, 50, 100];
+
+function checkMilestones(){
+  if (!window.parent) return;
+
+  const reached = JSON.parse(localStorage.getItem('milestones_reached') || '{"hours":[],"sessions":[]}');
+
+  const totalHours = allData.reduce((s, d) => s + d.minutes, 0) / 60;
+  const totalSessions = allData.length;
+
+  HOUR_MILESTONES.forEach(h => {
+    if (totalHours >= h && !reached.hours.includes(h)) {
+      window.parent.postMessage({
+        type: 'notify',
+        message: `🔥 Milestone: you've logged ${h}+ hours of studying!`
+      }, '*');
+      reached.hours.push(h);
+    }
+  });
+
+  SESSION_MILESTONES.forEach(s => {
+    if (totalSessions >= s && !reached.sessions.includes(s)) {
+      window.parent.postMessage({
+        type: 'notify',
+        message: `🎯 Milestone: ${s} study sessions logged!`
+      }, '*');
+      reached.sessions.push(s);
+    }
+  });
+
+  localStorage.setItem('milestones_reached', JSON.stringify(reached));
+}
 
 // Delete flow
 function askDelete(index) {
@@ -252,7 +288,7 @@ document.getElementById('delete-cancel').onclick = () => {
 document.getElementById('delete-confirm').onclick = () => {
   if (pendingDelete !== null) {
     allData.splice(pendingDelete, 1);
-    saveData(); x 
+    saveData();
   }
   pendingDelete = null;
   document.getElementById('delete-overlay').style.display = 'none';

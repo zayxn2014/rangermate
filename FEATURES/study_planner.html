@@ -217,7 +217,7 @@ function addHomework(){
   if(!title || !subject || !date){ alert('Fill all fields!'); return; }
   if(editId){ let item = data.find(x=>x.id===editId); item.title=title; item.subject=subject; item.due_date=date; }
   else { data.push({type:'homework',title,subject,due_date:date,id:Date.now()}); }
-  save(); closeModal(); render();
+  save(); closeModal(); render(); checkDueSoon();
 }
 
 function addExam(){
@@ -227,7 +227,7 @@ function addExam(){
   if(!title || !subject || !date){ alert('Fill all fields!'); return; }
   if(editId){ let item = data.find(x=>x.id===editId); item.title=title; item.subject=subject; item.due_date=date; }
   else { data.push({type:'exam',title,subject,due_date:date,id:Date.now()}); }
-  save(); closeModal(); render();
+  save(); closeModal(); render(); checkDueSoon();
 }
 
 function editItem(id){
@@ -327,6 +327,34 @@ function renderExam(){
 }
 
 render();
+
+// ── Notify about homework/exams due soon ──
+function checkDueSoon(){
+  if (!window.parent) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const sentKey = 'planner_notified_' + today.toISOString().slice(0,10);
+  const alreadySent = JSON.parse(sessionStorage.getItem(sentKey) || '[]');
+  const newlySent = [...alreadySent];
+
+  data.filter(x => x.type === 'homework' || x.type === 'exam').forEach(item => {
+    if (!item.due_date) return;
+    const due = new Date(item.due_date); due.setHours(0,0,0,0);
+    const daysLeft = Math.round((due - today) / (1000*60*60*24));
+
+    if (daysLeft >= 0 && daysLeft <= 2 && !alreadySent.includes(item.id)) {
+      const label = item.type === 'exam' ? '📝 Exam' : '📚 Homework';
+      const when = daysLeft === 0 ? 'today' : daysLeft === 1 ? 'tomorrow' : `in ${daysLeft} days`;
+      window.parent.postMessage({
+        type: 'notify',
+        message: `${label} due ${when}: "${item.title}" (${item.subject})`
+      }, '*');
+      newlySent.push(item.id);
+    }
+  });
+
+  sessionStorage.setItem(sentKey, JSON.stringify(newlySent));
+}
+checkDueSoon();
 </script>
 </body>
 </html>

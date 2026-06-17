@@ -131,6 +131,10 @@ function toggle(id) {
   const t = tasks.find(t => t.id === id);
   t.done = !t.done;
   save(); render();
+
+  if (t.done && window.parent) {
+    window.parent.postMessage({ type: 'notify', message: `✅ Task completed: "${t.text}"` }, '*');
+  }
 }
 
 function setFilter(f, btn) {
