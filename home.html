@@ -64,6 +64,16 @@ body {
   transform: translateX(5px);
 }
 
+/* Highlighted active item (Dashboard) */
+.menu li.active {
+  background: #1e293b;
+  border-left: 3px solid #3b82f6;
+}
+
+.menu li.active i {
+  color: #60a5fa;
+}
+
 .menu li i {
   font-size: 18px;
   width: 20px;
@@ -91,6 +101,95 @@ body {
   flex: 1;
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top bar with notification bell */
+.topbar {
+  height: 50px;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.bell {
+  position: relative;
+  font-size: 18px;
+  cursor: pointer;
+  color: #cbd5e1;
+  transition: color 0.2s ease;
+}
+
+.bell:hover {
+  color: white;
+}
+
+#badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: #ef4444;
+  color: white;
+  padding: 1px 6px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 16px;
+  text-align: center;
+}
+
+#badge.hidden {
+  display: none;
+}
+
+.dropdown {
+  position: absolute;
+  top: 50px;
+  right: 20px;
+  width: 300px;
+  background: #1e293b;
+  color: white;
+  display: none;
+  border-radius: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  border: 1px solid #334155;
+}
+
+.dropdown-header {
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid #334155;
+}
+
+.notification {
+  padding: 10px 14px;
+  border-bottom: 1px solid #334155;
+  font-size: 13px;
+}
+
+.notification small {
+  color: #94a3b8;
+}
+
+.no-notifications {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.frame-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
 }
 
 iframe {
@@ -105,6 +204,24 @@ iframe {
 iframe.active {
   opacity: 1;
   transform: scale(1);
+}
+
+#toast-container {
+  position: fixed;
+  top: 60px;
+  right: 20px;
+  z-index: 200;
+}
+
+.toast {
+  background: #1e293b;
+  padding: 10px 14px;
+  margin-top: 10px;
+  border-left: 5px solid #3b82f6;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
 }
 
 #chat-toggle {
@@ -122,57 +239,91 @@ iframe.active {
 </head>
 <body>
 
-<div class="sidebar">
-  <a href="/dashboard.html"><div class="logo">APP</div></a>
-  <ul class="menu">
-    <li onclick="loadPage('FEATURES/study_planner.html')">
-      <i class="fas fa-calendar-check"></i>
-      <span class="text">Study Planner</span>
-    </li>
-    <li onclick="loadPage('FEATURES/promodo.html')">
-      <i class="fas fa-hourglass-half"></i>
-      <span class="text">Focus Timer</span>
-    </li>
-    <li onclick="loadPage('FEATURES/progress_tracker.html')">
-      <i class="fas fa-chart-line"></i>
-      <span class="text">Progress Tracker</span>
-    </li>
-    <li onclick="loadPage('FEATURES/notes.html')">
-      <i class="fas fa-note-sticky"></i>
-      <span class="text">Notes</span>
-    </li>
-    <li onclick="loadPage('FEATURES/quiz.html')">
-      <i class="fas fa-circle-question"></i>
-      <span class="text">Quiz</span>
-    </li>
-    <li onclick="loadPage('FEATURES/flashcards.html')">
-      <i class="fas fa-layer-group"></i>
-      <span class="text">Flashcards</span>
-    </li>
-
-    <li onclick="loadPage('FEATURES/AI/ai-assistant.html')">
-      <i class="fas fa-robot"></i>
-      <span class="text">AI Study Assistant</span>
-    </li>
-    <li onclick="loadPage('FEATURES/resources.html')">
-      <i class="fas fa-book-open"></i>
-      <span class="text">Study Resources</span>
-    </li>
-      <li onclick="loadPage('FEATURES/to-do.html')">
-      <i class="fas fa-list-check"></i>
-      <span class="text">To-Do</span>
-    </li>
-  </ul>
-</div>
-
+  <li class="active" onclick="loadPage('dashboard.html', this)">
+    <i class="fas fa-gauge-high"></i>
+    <span class="text">Dashboard</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/study_planner.html', this)">
+    <i class="fas fa-calendar-days"></i>
+    <span class="text">Study Planner</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/promodo.html', this)">
+    <i class="fas fa-clock"></i>
+    <span class="text">Focus Timer</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/progress_tracker.html', this)">
+    <i class="fas fa-chart-simple"></i>
+    <span class="text">Progress Tracker</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/notes.html', this)">
+    <i class="fas fa-file-lines"></i>
+    <span class="text">Notes</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/quiz.html', this)">
+    <i class="fas fa-graduation-cap"></i>
+    <span class="text">Quiz</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/flashcards.html', this)">
+    <i class="fas fa-clone"></i>
+    <span class="text">Flashcards</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/AI/ai-assistant.html', this)">
+    <i class="fas fa-brain"></i>
+    <span class="text">AI Study Assistant</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/resources.html', this)">
+    <i class="fas fa-books"></i>
+    <span class="text">Study Resources</span>
+  </li>
+  
+  <li onclick="loadPage('FEATURES/to-do.html', this)">
+    <i class="fas fa-square-check"></i>
+    <span class="text">To-Do</span>
+  </li>
 <div class="main">
-  <iframe id="frame" src="dashboard.html"></iframe>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="bell" onclick="toggleDropdown()">
+      <i class="fas fa-bell"></i>
+      <span id="badge" class="hidden">0</span>
+    </div>
+  </div>
+
+  <!-- Notification dropdown -->
+  <div id="dropdown" class="dropdown">
+    <div class="dropdown-header">Notifications</div>
+    <div id="notificationList"></div>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe id="frame" src="dashboard.html"></iframe>
+  </div>
+
 </div>
+
+<!-- Toast -->
+<div id="toast-container"></div>
 
 <script>
 const frame = document.getElementById('frame');
+let activeItem = document.querySelector('.menu li.active');
 
-function loadPage(page) {
+function loadPage(page, el) {
+  if (activeItem) activeItem.classList.remove('active');
+  if (el) {
+    el.classList.add('active');
+    activeItem = el;
+  }
+
   frame.classList.remove('active');
 
   setTimeout(() => {
@@ -183,6 +334,74 @@ function loadPage(page) {
 frame.onload = () => {
   frame.classList.add('active');
 };
+
+/* Notification system */
+window.notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+
+function toggleDropdown() {
+  const d = document.getElementById("dropdown");
+  d.style.display = d.style.display === "block" ? "none" : "block";
+}
+
+function addNotification(message) {
+  const time = new Date().toLocaleString();
+  window.notifications.unshift({ message, time });
+  localStorage.setItem("notifications", JSON.stringify(window.notifications));
+  updateUI();
+  showToast(message);
+}
+
+function updateUI() {
+  const list = document.getElementById("notificationList");
+  const badge = document.getElementById("badge");
+
+  list.innerHTML = "";
+
+  if (window.notifications.length === 0) {
+    list.innerHTML = `<div class="no-notifications">No notifications yet.</div>`;
+  } else {
+    window.notifications.forEach(n => {
+      list.innerHTML += `
+        <div class="notification">
+          ${n.message}<br>
+          <small>${n.time}</small>
+        </div>
+      `;
+    });
+  }
+
+  if (window.notifications.length > 0) {
+    badge.innerText = window.notifications.length;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function showToast(message) {
+  const container = document.getElementById("toast-container");
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerText = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('dropdown');
+  const bell = document.querySelector('.bell');
+  if (!dropdown.contains(e.target) && !bell.contains(e.target)) {
+    dropdown.style.display = 'none';
+  }
+});
+
+window.onload = updateUI;
+
+window.addEventListener("message", (event) => {
+  if (event.data.type === "notify") {
+    addNotification(event.data.message);
+  }
+});
 </script>
 
 </body>
