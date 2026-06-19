@@ -99,6 +99,8 @@ body {
   background: #1a1b26;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .bot-info {
@@ -119,6 +121,31 @@ body {
 
 .bot-name { font-size: 13px; font-weight: 600; color: #f0eef6; }
 .bot-status { font-size: 11px; color: #55efc4; }
+
+/* Usage indicator */
+.usage-indicator {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b83a8;
+  background: #0f1117;
+  border: 1px solid #2a2b3d;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.usage-indicator.usage-low {
+  color: #fdcb6e;
+  border-color: #fdcb6e44;
+  background: #fdcb6e11;
+}
+
+.usage-indicator.usage-empty {
+  color: #e74c3c;
+  border-color: #e74c3c44;
+  background: #e74c3c11;
+}
 
 /* Chat area */
 #chat {
@@ -217,6 +244,11 @@ body {
 
 #messageInput:focus { border-color: #6c5ce7; }
 #messageInput::placeholder { color: #4a4660; }
+
+#messageInput:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 #send-btn {
   background: #6c5ce7;

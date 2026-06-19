@@ -40,6 +40,41 @@ Features in RangerMate:
 Be friendly, professional, accurate, and encouraging.
 you should answer the question with clear point and sentences.
 `;
+
+// ── USAGE LIMIT CONFIG ───────────────────────────────────
+const DAILY_MESSAGE_LIMIT = 20;      // max user messages per day
+const USAGE_STORAGE_KEY = 'ai-usage-tracker';
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function getUsage() {
+  let usage = JSON.parse(localStorage.getItem(USAGE_STORAGE_KEY) || 'null');
+  const key = todayKey();
+  if (!usage || usage.date !== key) {
+    usage = { date: key, count: 0 };
+    localStorage.setItem(USAGE_STORAGE_KEY, JSON.stringify(usage));
+  }
+  return usage;
+}
+
+function incrementUsage() {
+  const usage = getUsage();
+  usage.count += 1;
+  localStorage.setItem(USAGE_STORAGE_KEY, JSON.stringify(usage));
+  return usage;
+}
+
+function remainingMessages() {
+  return Math.max(0, DAILY_MESSAGE_LIMIT - getUsage().count);
+}
+
+function limitReached() {
+  return remainingMessages() <= 0;
+}
+
 // ── STATE ────────────────────────────────────────────────
 let chatSessions = JSON.parse(localStorage.getItem('ai-chat-sessions') || 'null') || [{ id: 0, title: 'New Chat', messages: [] }];
 let activeSession = parseInt(localStorage.getItem('ai-active-session') || '0');
@@ -52,6 +87,7 @@ if (!chatSessions.find(s => s.id === activeSession)) {
 const chat    = document.getElementById('chat');
 const input   = document.getElementById('messageInput');
 const sendBtn = document.getElementById('send-btn');
+const usageLabel = document.getElementById('usage-label');
 
 // ── PERSIST ──────────────────────────────────────────────
 function saveToStorage() {
@@ -100,16 +136,45 @@ function removeTyping() {
   if (t) t.remove();
 }
 
+// ── USAGE UI ─────────────────────────────────────────────
+function updateUsageUI() {
+  const remaining = remainingMessages();
+
+  if (usageLabel) {
+    usageLabel.textContent = `${remaining} / ${DAILY_MESSAGE_LIMIT} messages left today`;
+    usageLabel.classList.toggle('usage-low', remaining <= 5 && remaining > 0);
+    usageLabel.classList.toggle('usage-empty', remaining <= 0);
+  }
+
+  if (limitReached()) {
+    input.disabled = true;
+    sendBtn.disabled = true;
+    input.placeholder = "Daily limit reached — try again tomorrow";
+  } else {
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.placeholder = "Ask me anything…";
+  }
+}
+
 // ── SEND MESSAGE ─────────────────────────────────────────
 async function sendMessage() {
   const text = input.value.trim();
   if (!text) return;
+
+  if (limitReached()) {
+    addMessage("You've reached today's limit of " + DAILY_MESSAGE_LIMIT + " messages. Please come back tomorrow!", 'bot');
+    updateUsageUI();
+    return;
+  }
 
   input.value = '';
   input.style.height = 'auto';
   sendBtn.disabled = true;
 
   addMessage(text, 'user');
+  incrementUsage();
+  updateUsageUI();
 
   const session = chatSessions.find(s => s.id === activeSession);
   session.messages.push({ role: 'user', content: text });
@@ -155,12 +220,16 @@ async function sendMessage() {
     addMessage('⚠️ Error: ' + err.message, 'bot');
   }
 
-  sendBtn.disabled = false;
-  input.focus();
+  updateUsageUI();
+  if (!limitReached()) input.focus();
 }
 
 // ── CHAT MANAGEMENT ──────────────────────────────────────
 function newChat() {
+  if (limitReached()) {
+    updateUsageUI();
+    return;
+  }
   const id = Date.now();
   chatSessions.unshift({ id, title: 'New Chat', messages: [] });
   activeSession = id;
@@ -196,7 +265,7 @@ function deleteChat(id, e) {
 
 function renderChatArea() {
   const session = chatSessions.find(s => s.id === activeSession);
-  chat.innerHTML = `<div class="msg msg-bot">👋 Hello! How can RangerMate AI assist you today?</div>`;
+  chat.innerHTML = `<div class="msg msg-bot">👋 Hello! I'm your Study AI assistant powered by OpenAI. Ask me anything — explanations, summaries, practice questions, or study tips!</div>`;
 
   if (session) {
     session.messages.forEach(m => {
@@ -241,4 +310,5 @@ function renderSidebar() {
 // ── INIT ─────────────────────────────────────────────────
 renderChatArea();
 renderSidebar();
+updateUsageUI();
 lucide.createIcons();
