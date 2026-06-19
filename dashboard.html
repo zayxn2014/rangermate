@@ -448,7 +448,7 @@ function loadHeaderSummary(){
   const tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
   const active = tasks.filter(t=>!t.done).length;
   const h = (study.reduce((s,d)=>s+d.minutes,0)/60).toFixed(1);
-  $('header-streak').textContent = `${h}h studied · ${active} tasks left`;
+  $('header-streak').textContent = `Study Smarter, Not Harder.`;
 }
 
 /* ─── INIT ─── */
