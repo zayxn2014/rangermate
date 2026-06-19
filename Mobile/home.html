@@ -159,7 +159,7 @@
 
 <!-- Page frame -->
 <div id="frame-wrap">
-  <iframe id="frame" src="dashboard.html"></iframe>
+  <iframe id="frame" src="../dashboard.html"></iframe>
 </div>
 
 <!-- More sheet -->
@@ -176,25 +176,25 @@
 
 <script>
 const TABS = [
-  { page: 'dashboard.html', label: 'Home', icon: 'home', color: '#6c5ce7' },
-  { page: 'study_planner.html', label: 'Planner', icon: 'calendar-check', color: '#6c5ce7' },
-  { page: 'promodo.html', label: 'Focus', icon: 'timer', color: '#00cec9' },
-  { page: 'to-do.html', label: 'To-Do', icon: 'list-checks', color: '#fdcb6e' },
+  { page: '../dashboard.html', label: 'Home', icon: 'home', color: '#6c5ce7' },
+  { page: '../FEATURES/study_planner.html', label: 'Planner', icon: 'calendar-check', color: '#6c5ce7' },
+  { page: '../FEATURES/promodo.html', label: 'Focus', icon: 'timer', color: '#00cec9' },
+  { page: '../FEATURES/to-do.html', label: 'To-Do', icon: 'list-checks', color: '#fdcb6e' },
 ];
 
 const MORE = [
-  { page: 'progress_tracker.html', label: 'Progress', icon: 'trending-up', color: '#00cec9' },
-  { page: 'notes.html', label: 'Notes', icon: 'file-text', color: '#a29bfe' },
-  { page: 'quiz.html', label: 'Quiz', icon: 'help-circle', color: '#6c5ce7' },
-  { page: 'flashcards.html', label: 'Flashcards', icon: 'layers', color: '#81ecec' },
-  { page: 'ai-assistant.html', label: 'AI Assistant', icon: 'bot', color: '#55efc4' },
-  { page: 'resources.html', label: 'Resources', icon: 'book-open', color: '#e17055' },
+  { page: '../FEATURES/progress_tracker.html', label: 'Progress', icon: 'trending-up', color: '#00cec9' },
+  { page: '../FEATURES/notes.html', label: 'Notes', icon: 'file-text', color: '#a29bfe' },
+  { page: '../FEATURES/quiz.html', label: 'Quiz', icon: 'help-circle', color: '#6c5ce7' },
+  { page: '../FEATURES/flashcards.html', label: 'Flashcards', icon: 'layers', color: '#81ecec' },
+  { page: '../FEATURES/AI/ai-assistant.html', label: 'AI Assistant', icon: 'bot', color: '#55efc4' },
+  { page: '../FEATURES/resources.html', label: 'Resources', icon: 'book-open', color: '#e17055' },
 ];
 
 const frame = document.getElementById('frame');
 const tabbar = document.getElementById('tabbar');
 const moreGrid = document.getElementById('more-grid');
-let currentPage = 'dashboard.html';
+let currentPage = '../dashboard.html';
 
 function renderTabs() {
   tabbar.innerHTML = '';
