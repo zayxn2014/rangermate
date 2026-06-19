@@ -1,7 +1,7 @@
 sk-REDACTED_OPENAI_API_KEY
 
 
-chatgpt account password :
+OPENAI password :
 
 username : zayan@rangertechnologies.in 
 password : REDACTED_PASSWORD
