@@ -6,6 +6,7 @@
 <title>To-Do</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
@@ -102,40 +103,71 @@
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+// ── Supabase setup ──────────────────────────────────────
+const SUPABASE_URL = 'https://hcgnljiiagnbiafuldvd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_EpH0IL5zZ3-DJuzm5qTVuA_9zvZPYQQ';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// TEMPORARY: once ValarHR login gives us a real per-student ID, replace
+// this with that ID instead. For now everyone testing the app shares
+// this one ID, which is exactly what lets you test multi-device sync —
+// open this page on two devices and watch them update each other live.
+const USER_ID = 'test-user-1';
+
+let tasks = [];
 let filter = 'all';
 
-function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+async function loadTasks() {
+  const { data, error } = await supabase
+    .from('tasks')
+    .select('*')
+    .eq('user_id', USER_ID)
+    .order('created_at', { ascending: false });
+  if (error) { console.error('Load failed:', error); return []; }
+  return data;
+}
 
-document.getElementById('form').onsubmit = (e) => {
+document.getElementById('form').onsubmit = async (e) => {
   e.preventDefault();
-  tasks.unshift({
-    id: Date.now(),
+  const newTask = {
+    user_id: USER_ID,
     text: document.getElementById('taskInput').value.trim(),
     done: false,
     category: document.getElementById('category').value,
     priority: document.getElementById('priority').value,
-    date: document.getElementById('date').value
-  });
-  save();
+    date: document.getElementById('date').value || null
+  };
+  const { data, error } = await supabase.from('tasks').insert(newTask).select();
+  if (error) { console.error('Add failed:', error); return; }
+  tasks.unshift(data[0]);
   render();
   e.target.reset();
 };
 
-function remove(id) {
+async function remove(id) {
+  const { error } = await supabase.from('tasks').delete().eq('id', id);
+  if (error) { console.error('Delete failed:', error); return; }
   tasks = tasks.filter(t => t.id !== id);
-  save(); render();
+  render();
 }
 
-function toggle(id) {
+async function toggle(id) {
   const t = tasks.find(t => t.id === id);
+  const { error } = await supabase.from('tasks').update({ done: !t.done }).eq('id', id);
+  if (error) { console.error('Update failed:', error); return; }
   t.done = !t.done;
-  save(); render();
-
-  if (t.done && window.parent) {
-    window.parent.postMessage({ type: 'notify', message: `✅ Task completed: "${t.text}"` }, '*');
-  }
+  render();
 }
+
+// Live sync: when this same user changes data on another device/tab,
+// reload automatically so both screens stay in sync.
+supabase
+  .channel('tasks-changes')
+  .on('postgres_changes',
+    { event: '*', schema: 'public', table: 'tasks', filter: `user_id=eq.${USER_ID}` },
+    async () => { tasks = await loadTasks(); render(); }
+  )
+  .subscribe();
 
 function setFilter(f, btn) {
   filter = f;
@@ -175,7 +207,7 @@ function render() {
     div.style.cssText = 'background:#1a1b26; border:1px solid #2a2b3d;';
 
     div.innerHTML = `
-      <button onclick="toggle(${t.id})" class="mt-0.5 flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:${t.done ? '#55efc4' : '#4a4660'};">
+      <button onclick="toggle('${t.id}')" class="mt-0.5 flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:${t.done ? '#55efc4' : '#4a4660'};">
         <i data-lucide="${t.done ? 'check-circle-2' : 'circle'}" style="width:18px;height:18px;"></i>
       </button>
       <div class="flex-1 min-w-0">
@@ -186,7 +218,7 @@ function render() {
           ${t.date ? `<span class="text-xs" style="color:#8b83a8;">${new Date(t.date).toLocaleDateString()}</span>` : ''}
         </div>
       </div>
-      <button onclick="remove(${t.id})" class="flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:#e74c3c;">
+      <button onclick="remove('${t.id}')" class="flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:#e74c3c;">
         <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
       </button>
     `;
@@ -196,8 +228,12 @@ function render() {
   lucide.createIcons();
 }
 
-render();
-lucide.createIcons();
+async function init() {
+  tasks = await loadTasks();
+  render();
+}
+
+init();
 </script>
 </body>
 </html>
