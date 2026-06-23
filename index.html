@@ -81,7 +81,7 @@ button{cursor:pointer;font-family:inherit;border:none;outline:none}
   letter-spacing:-0.03em;color:var(--text);margin-bottom:10px;
 }
 .view-panel p{color:var(--muted);font-size:15px;margin-bottom:22px}
-.view-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.view-options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .view-option{
   display:flex;flex-direction:column;align-items:flex-start;gap:10px;
   min-height:142px;padding:18px;border-radius:14px;
@@ -574,7 +574,7 @@ footer{
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
     <div class="view-kicker">Choose your view</div>
-    <h1 id="viewTitle">Desktop / Mobile</h1>
+    <h1 id="viewTitle">Desktop / Tab / Mobile</h1>
     <p>Start RangerMate in the layout that matches your device.</p>
     <div class="view-options">
       <a class="view-option" id="desktopChoice" href="login.html" aria-label="Open desktop view">
@@ -584,12 +584,19 @@ footer{
         <span class="view-name">Desktop</span>
         <span class="view-note">Open the full sidebar workspace.</span>
       </a>
+      <a class="view-option" id="tabChoice" href="Tab/login.html" aria-label="Open tab view">
+        <span class="view-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M11 17h2"/></svg>
+        </span>
+        <span class="view-name">Tab</span>
+        <span class="view-note">Open the tablet-friendly workspace.</span>
+      </a>
       <a class="view-option" id="mobileChoice" href="Mobile/login.html" aria-label="Open mobile view">
         <span class="view-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
         </span>
         <span class="view-name">Mobile</span>
-        <span class="view-note">Open the touch-friendly bottom tab view.</span>
+        <span class="view-note">Open the phone-friendly compact view.</span>
       </a>
     </div>
     <div class="view-auto" id="viewHint"></div>
@@ -1066,14 +1073,19 @@ footer{
 
 <script>
 // ── Recommend view by screen size
-const isMobileScreen = window.matchMedia('(max-width: 768px)').matches;
-const recommendedChoice = document.getElementById(isMobileScreen ? 'mobileChoice' : 'desktopChoice');
+const isMobileScreen = window.matchMedia('(max-width: 600px)').matches;
+const isTabScreen = window.matchMedia('(min-width: 601px) and (max-width: 1024px)').matches;
+const recommendedChoice = document.getElementById(isMobileScreen ? 'mobileChoice' : isTabScreen ? 'tabChoice' : 'desktopChoice');
 const viewHint = document.getElementById('viewHint');
 const viewGate = document.getElementById('viewGate');
 const loginViewBtn = document.getElementById('loginViewBtn');
 const viewClose = document.getElementById('viewClose');
 recommendedChoice.classList.add('recommended');
-viewHint.textContent = isMobileScreen ? 'Mobile view is recommended for this screen.' : 'Desktop view is recommended for this screen.';
+viewHint.textContent = isMobileScreen
+  ? 'Mobile view is recommended for this screen.'
+  : isTabScreen
+    ? 'Tab view is recommended for this screen.'
+    : 'Desktop view is recommended for this screen.';
 
 function openViewGate() {
   viewGate.classList.remove('hidden');
