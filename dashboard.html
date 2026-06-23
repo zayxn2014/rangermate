@@ -66,14 +66,98 @@
   /* Hover states */
   .hover-card { transition: border-color 0.2s, transform 0.2s; cursor:default; }
   .hover-card:hover { border-color:#6c5ce744; transform:translateY(-2px); }
+
+  @media (max-width: 600px) {
+    body { overflow-x: hidden; }
+    .dashboard-shell {
+      width: 100%;
+      max-width: 100%;
+      padding: 22px 14px 18px !important;
+    }
+    .dashboard-header {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 12px;
+      margin-bottom: 22px !important;
+    }
+    .dashboard-header h1 {
+      font-size: 34px !important;
+      line-height: 1.05;
+    }
+    .dashboard-header .stat-pill {
+      max-width: 100%;
+      margin-top: 0 !important;
+      white-space: normal;
+      line-height: 1.35;
+    }
+    .greeting-bg {
+      padding: 20px 18px;
+      border-radius: 18px;
+      margin-bottom: 20px !important;
+    }
+    .greeting-bg::after {
+      width: 130px;
+      height: 130px;
+      top: -32px;
+      right: -52px;
+    }
+    .greeting-bg p:first-child {
+      font-size: 11px !important;
+      max-width: 82%;
+    }
+    #greeting-text {
+      font-size: 28px !important;
+      line-height: 1.08;
+    }
+    #greeting-sub {
+      font-size: 16px !important;
+      line-height: 1.45;
+      max-width: 92%;
+    }
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+      margin-bottom: 14px !important;
+    }
+    .stats-grid .card-sm {
+      min-height: 94px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 10px;
+    }
+    .stats-grid .card-sm p:first-child {
+      line-height: 1.25;
+    }
+    .dashboard-main-grid,
+    .dashboard-secondary-grid {
+      grid-template-columns: 1fr !important;
+      gap: 14px !important;
+    }
+    .card {
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .donut-wrap {
+      width: 86px;
+      height: 86px;
+    }
+    .donut-wrap svg {
+      width: 86px;
+      height: 86px;
+    }
+    .mini-list {
+      max-height: none;
+    }
+  }
 </style>
 </head>
 <body>
 
-<div class="max-w-5xl mx-auto px-5 py-8">
+<div class="dashboard-shell max-w-5xl mx-auto px-5 py-8">
 
   <!-- Header row -->
-  <div class="flex items-start justify-between mb-7 fade-in">
+  <div class="dashboard-header flex items-start justify-between mb-7 fade-in">
     <div>
       <h1 class="text-2xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">Dashboard</h1>
       <p class="text-xs" style="color:#8b83a8;" id="date-label">Loading…</p>
@@ -92,7 +176,7 @@
   </div>
 
   <!-- ── TOP STATS ROW ── -->
-  <div class="grid grid-cols-2 gap-3 mb-4 fade-in stagger-2" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="stats-grid grid grid-cols-2 gap-3 mb-4 fade-in stagger-2" style="grid-template-columns: repeat(4, 1fr);">
     <div class="card-sm hover-card text-center">
       <p class="text-xs mb-1" style="color:#8b83a8;">Study Sessions</p>
       <p class="text-2xl font-bold" style="color:#f0eef6;" id="stat-sessions">0</p>
@@ -112,7 +196,7 @@
   </div>
 
   <!-- ── MAIN 3-COL GRID ── -->
-  <div class="grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1fr;">
+  <div class="dashboard-main-grid grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1fr;">
 
     <!-- TO-DO overview -->
     <div class="card hover-card" style="grid-column: span 1;">
@@ -186,7 +270,7 @@
   </div>
 
   <!-- ── SECOND ROW ── -->
-  <div class="grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1fr 1fr;">
+  <div class="dashboard-secondary-grid grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1fr 1fr;">
 
     <!-- Recent Notes -->
     <div class="card hover-card">
