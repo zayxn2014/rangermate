@@ -1,223 +1,605 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!doctype html>
+<html lang="en"><head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260709-05-e5cead5"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="RangerMate is a focused study productivity platform for planning, notes, flashcards, quizzes, progress tracking, and AI-assisted studying.">
-  <title>RangerMate | Study Smarter</title>
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="landing.css">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="RangerMate home">
-      <img src="logo.png" alt="RangerMate logo">
-    </a>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="#features">Features</a>
-      <a href="#workflow">Workflow</a>
-      <a href="#why">Why RangerMate</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="text-link" href="login.html">Log in</a>
-      <a class="button button-small" href="home.html">Open app</a>
+  <title>RangerMate</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#050816;color:#E2E8F0;overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+:root{
+--bg0:#050816;--bg1:#080D1E;--border:rgba(99,102,241,0.15);--border2:rgba(99,102,241,0.3);
+--violet:#6366F1;--blue:#3B82F6;--lavender:#A5B4FC;--teal:#06B6D4;
+--text:#F1F5F9;--text2:#CBD5E1;--muted:#64748B;--faint:#1E2A4A;
+}
+.grid-bg{
+background-image:linear-gradient(rgba(99,102,241,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.04) 1px,transparent 1px);
+background-size:60px 60px;
+}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1200px)/2));background:rgba(5,8,22,0.75);backdrop-filter:blur(24px);border-bottom:1px solid rgba(99,102,241,0.1);transition:background .3s}
+.glow-blob{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none}
+.hero-h1 .grad{background:linear-gradient(135deg,#A5B4FC 0%,#818CF8 35%,#60A5FA 70%,#06B6D4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-title .grad{background:linear-gradient(135deg,#A5B4FC,#60A5FA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--border);margin-top:56px}
+.feat-card{background:var(--bg0);padding:32px 28px;position:relative;transition:background .2s}
+.feat-card::after{content:'';position:absolute;inset:0;background:radial-gradient(500px circle at var(--mx,50%) var(--my,50%),rgba(99,102,241,0.08),transparent 40%);opacity:0;transition:opacity .3s}
+.feat-card:hover{background:#080D1E}
+.feat-card:hover::after{opacity:1}
+.steps-row::before{content:'';position:absolute;top:36px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(90deg,var(--violet),var(--blue),var(--teal))}
+.step-num-wrap::before{content:'';position:absolute;inset:-2px;border-radius:20px;background:linear-gradient(135deg,var(--violet),var(--blue));z-index:-1}
+.price-card.pro::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,0.2) 0%,transparent 70%)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.18s}.reveal-d3{transition-delay:.26s}.reveal-d4{transition-delay:.34s}
+@media(max-width:1024px){.features-grid{grid-template-columns:repeat(2,1fr)}.steps-row::before{display:none}.pricing-grid{grid-template-columns:1fr!important;max-width:480px}.why-grid{grid-template-columns:1fr!important}.why-visual{display:none!important}.contact-grid{grid-template-columns:1fr!important}}
+@media(max-width:768px){.nav-links{display:none!important}.features-grid{grid-template-columns:1fr}.steps-row{grid-template-columns:1fr!important;gap:32px!important}}
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/0179d719c431a79e.data_sdk.js" type="text/javascript" integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="></script>
+  <script src="/_sdk/9432170dbd2ae0df.resizing_sdk.js" type="text/javascript" integrity="sha512-FeT+58sb1f9ejWPWFjCbJvTT+SDwGV+ngrHUnlO7TWEOoqwOLj6p256kO3vOL7DIWl1cIgrobiof8v2bOigwPg=="></script>
+ </head>
+ <body data-template-id="__page-root" class="grid-bg" style="background: rgb(26, 15, 58);">
+  <nav id="navbar">
+   <a href="#" class="flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-white"> <img data-template-id="nav-logo" class="canva-image h-10 w-auto" loading="lazy" src="canva://MAHO5PamU7k/1" alt="RangerMate logo"> </a>
+   <ul class="nav-links flex items-center gap-8 list-none">
+    <li><a href="#why" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Why RangerMate</a></li>
+    <li><a href="#features" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Features</a></li>
+    <li><a href="#how" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">How It Works</a></li>
+    <li><a href="#pricing" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Pricing</a></li>
+    <li><a href="#contact" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Contact</a></li>
+   </ul>
+   <div class="flex items-center gap-3">
+    <a href="#login" data-template-id="nav-login" class="canva-button text-sm font-semibold text-slate-300 hover:text-white transition-colors" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 16px;">Login</a> <a href="#pricing" data-template-id="nav-cta" class="canva-button px-5 py-2 rounded-lg text-sm font-bold text-white bg-gradient-to-br from-indigo-500 to-blue-500 shadow-[0_4px_16px_rgba(99,102,241,0.35)] hover:-translate-y-0.5 transition-transform flex items-center gap-1.5" style="background: linear-gradient(135deg, rgb(99, 102, 241), rgb(59, 130, 246)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Get Started</a>
+   </div>
+  </nav><!-- HERO -->
+  <section class="relative min-h-screen flex flex-col items-center justify-center px-6 pt-[120px] pb-20 text-center overflow-hidden">
+   <div class="glow-blob w-[700px] h-[500px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.25)_0%,transparent_70%)] absolute -top-[100px] -left-[150px]"></div>
+   <div class="glow-blob w-[600px] h-[500px] bg-[radial-gradient(ellipse,rgba(59,130,246,0.2)_0%,transparent_70%)] absolute top-[50px] -right-[150px]"></div>
+   <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-xs font-bold uppercase tracking-widest text-indigo-300 mb-7 relative">
+    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#06B6D4] animate-pulse"></span> <span data-template-id="hero-eyebrow" class="canva-text" style="color: rgb(165, 180, 252); font-weight: 700; font-style: normal; font-size: 16px;">RangerMate — By Ranger Technologies</span>
+   </div>
+   <h1 class="hero-h1 text-[clamp(40px,6.5vw,84px)] font-black tracking-[-0.04em] leading-[1.04] text-slate-50 mb-6 relative"><span data-template-id="hero-title-line1" class="canva-text block" style="color: rgb(241, 245, 249); font-weight: 900; font-style: normal; font-size: 16px;">Study Smarter,</span> <span data-template-id="hero-title-line2" class="canva-text grad block" style="font-weight: 900; font-style: normal; font-size: 16px;">Not Harder.</span></h1>
+   <p data-template-id="hero-subtitle" class="canva-text text-[clamp(16px,2vw,20px)] text-slate-400 max-w-[640px] mx-auto mb-12 leading-relaxed relative" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">The all-in-one study productivity platform designed to help students organize, focus, and succeed.</p>
+   <div class="flex gap-3.5 justify-center flex-wrap relative mb-16">
+    <a href="#pricing" data-template-id="hero-cta-primary" class="canva-button inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-bold text-white bg-gradient-to-br from-indigo-500 to-blue-500 shadow-[0_8px_32px_rgba(99,102,241,0.45)] hover:-translate-y-0.5 transition-transform" style="background: linear-gradient(135deg, rgb(99, 102, 241), rgb(59, 130, 246)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Get Started</a> <a href="#features" data-template-id="hero-cta-secondary" class="canva-button inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-semibold text-slate-300 bg-white/[0.04] border border-white/10 hover:border-indigo-500/30 hover:text-white transition-all" style="color: rgb(203, 213, 225); font-weight: 600; font-style: normal; font-size: 16px;">Learn More</a>
+   </div><!-- Dashboard mockup -->
+   <div class="relative w-[min(1000px,92vw)] mx-auto">
+    <div class="absolute -inset-[60px] bg-[radial-gradient(ellipse_at_50%_90%,rgba(99,102,241,0.25)_0%,transparent_65%)] pointer-events-none"></div>
+    <div class="bg-[#08102A] border border-indigo-500/20 rounded-[18px] overflow-hidden shadow-[0_50px_120px_rgba(0,0,0,0.7)]">
+     <div class="bg-[#0B1228] border-b border-indigo-500/15 px-5 py-3.5 flex items-center gap-3.5">
+      <div class="flex gap-[7px]"><span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span><span class="w-3 h-3 rounded-full bg-[#28CA41]"></span>
+      </div>
+      <div class="flex-1 bg-white/[0.04] rounded-md px-3.5 py-1 text-xs text-slate-500 text-center">
+       rangermate.app/dashboard
+      </div>
+     </div>
+     <div class="p-6 grid grid-cols-3 gap-3">
+      <div class="bg-white/[0.03] border border-indigo-500/15 rounded-[10px] p-3">
+       <div class="text-[22px] font-extrabold text-indigo-300 leading-none">
+        12.5h
+       </div>
+       <div class="text-[10px] text-slate-500 mt-1">
+        Focus this week
+       </div>
+      </div>
+      <div class="bg-white/[0.03] border border-indigo-500/15 rounded-[10px] p-3">
+       <div class="text-[22px] font-extrabold text-indigo-300 leading-none">
+        94%
+       </div>
+       <div class="text-[10px] text-slate-500 mt-1">
+        Tasks completed
+       </div>
+      </div>
+      <div class="bg-white/[0.03] border border-indigo-500/15 rounded-[10px] p-3">
+       <div class="text-[22px] font-extrabold text-indigo-300 leading-none">
+        7
+       </div>
+       <div class="text-[10px] text-slate-500 mt-1">
+        Day streak
+       </div>
+      </div>
+     </div>
     </div>
-  </header>
-
-  <main id="top">
-    <section class="hero section-band">
-      <div class="hero-copy">
-        <p class="eyebrow">Built for students who want a system</p>
-        <h1>RangerMate</h1>
-        <p class="hero-lede">Plan your day, lock into focus sessions, organize notes, quiz yourself, and track progress from one clean study workspace.</p>
-        <div class="hero-actions">
-          <a class="button" href="home.html">Start studying</a>
-          <a class="button button-ghost" href="#features">Explore features</a>
-        </div>
+   </div>
+  </section><!-- WHY -->
+  <section class="py-24 px-6 bg-[#080D1E]" id="why">
+   <div class="max-w-[1200px] mx-auto">
+    <div class="why-grid grid grid-cols-2 gap-16 items-center">
+     <div>
+      <div class="reveal">
+       <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-300 mb-3.5">
+        <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>Why RangerMate
+       </div>
+       <h2 class="s-title text-[clamp(28px,3.5vw,44px)] font-extrabold tracking-tight leading-[1.1] mb-3.5 text-slate-50">Built For Students<br>
+         Who <span class="grad">Want Results</span></h2>
+       <p data-template-id="why-lead" class="canva-text text-[clamp(14px,1.6vw,17px)] text-slate-400 max-w-[600px] leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Many students struggle not because of a lack of effort, but because they lack the right system. RangerMate replaces scattered apps with one centralized platform designed to keep students focused, productive, and motivated.</p>
       </div>
-
-      <div class="product-preview" aria-label="RangerMate study dashboard preview">
-        <div class="preview-topbar">
-          <span></span>
-          <span></span>
-          <span></span>
-          <strong>Today</strong>
+      <div class="flex flex-col gap-5 mt-8">
+       <div class="flex gap-3.5 items-start reveal reveal-d1">
+        <div class="w-[38px] h-[38px] rounded-[9px] flex-shrink-0 flex items-center justify-center mt-0.5 bg-indigo-500/10 border border-indigo-500/20">
+         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>
+         </svg>
         </div>
-        <div class="preview-body">
-          <aside class="preview-sidebar">
-            <div class="preview-logo">RM</div>
-            <div class="preview-nav active"></div>
-            <div class="preview-nav"></div>
-            <div class="preview-nav"></div>
-            <div class="preview-nav short"></div>
-          </aside>
-          <div class="preview-main">
-            <div class="preview-heading">
-              <div>
-                <span class="mini-label">Study plan</span>
-                <h2>Physics revision</h2>
-              </div>
-              <span class="status-pill">Focused</span>
-            </div>
-            <div class="preview-grid">
-              <div class="metric">
-                <strong>3.5h</strong>
-                <span>Deep work</span>
-              </div>
-              <div class="metric">
-                <strong>84%</strong>
-                <span>Weekly goal</span>
-              </div>
-              <div class="metric">
-                <strong>12</strong>
-                <span>Tasks done</span>
-              </div>
-            </div>
-            <div class="timeline">
-              <div class="timeline-row">
-                <span>09:00</span>
-                <div class="timeline-block green">Momentum and forces</div>
-              </div>
-              <div class="timeline-row">
-                <span>11:00</span>
-                <div class="timeline-block amber">Flashcard review</div>
-              </div>
-              <div class="timeline-row">
-                <span>14:30</span>
-                <div class="timeline-block blue">Practice quiz</div>
-              </div>
-            </div>
-          </div>
+        <div>
+         <h4 data-template-id="why-item1-title" class="canva-text text-[15px] font-bold text-slate-50 mb-1" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 16px;">One Platform, Everything Inside</h4>
+         <p data-template-id="why-item1-desc" class="canva-text text-[13.5px] text-slate-400 leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Stop switching between 5 different apps. Your planner, notes, flashcards, and AI tutor live together in one coherent workspace.</p>
         </div>
+       </div>
+       <div class="flex gap-3.5 items-start reveal reveal-d2">
+        <div class="w-[38px] h-[38px] rounded-[9px] flex-shrink-0 flex items-center justify-center mt-0.5 bg-indigo-500/10 border border-indigo-500/20">
+         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+         </svg>
+        </div>
+        <div>
+         <h4 data-template-id="why-item2-title" class="canva-text text-[15px] font-bold text-slate-50 mb-1" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 16px;">Designed Around Focus</h4>
+         <p data-template-id="why-item2-desc" class="canva-text text-[13.5px] text-slate-400 leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Every tool is built to reduce friction and keep you in deep-work mode. Less setup, more studying.</p>
+        </div>
+       </div>
+       <div class="flex gap-3.5 items-start reveal reveal-d3">
+        <div class="w-[38px] h-[38px] rounded-[9px] flex-shrink-0 flex items-center justify-center mt-0.5 bg-indigo-500/10 border border-indigo-500/20">
+         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>
+         </svg>
+        </div>
+        <div>
+         <h4 data-template-id="why-item3-title" class="canva-text text-[15px] font-bold text-slate-50 mb-1" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 16px;">Visible Progress Keeps You Motivated</h4>
+         <p data-template-id="why-item3-desc" class="canva-text text-[13.5px] text-slate-400 leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Track hours, subjects, and goals. When you can see how far you've come, you'll push further.</p>
+        </div>
+       </div>
       </div>
-    </section>
-
-    <section id="features" class="section">
-      <div class="section-heading">
-        <p class="eyebrow">Everything in one workspace</p>
-        <h2>Your study tools, connected.</h2>
-        <p>RangerMate replaces scattered tabs and half-finished systems with practical tools that work together.</p>
-      </div>
-      <div class="feature-grid">
-        <a class="feature-card" href="FEATURES/study_planner.html">
-          <span class="feature-icon">📅</span>
-          <h3>Study Planner</h3>
-          <p>Map subjects, deadlines, and study blocks before the week gets noisy.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/promodo.html">
-          <span class="feature-icon">⏱</span>
-          <h3>Focus Timer</h3>
-          <p>Run structured focus sessions with breaks that keep your energy steady.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/progress_tracker.html">
-          <span class="feature-icon">📈</span>
-          <h3>Progress Tracker</h3>
-          <p>See study time, task completion, and subject progress at a glance.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/notes.html">
-          <span class="feature-icon">✍</span>
-          <h3>Notes</h3>
-          <p>Capture ideas, class summaries, and revision points without losing context.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/quiz.html">
-          <span class="feature-icon">?</span>
-          <h3>Quiz</h3>
-          <p>Check understanding quickly and turn weak spots into next actions.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/flashcards.html">
-          <span class="feature-icon">▣</span>
-          <h3>Flashcards</h3>
-          <p>Review definitions, formulas, and key facts through active recall.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/AI/ai-assistant.html">
-          <span class="feature-icon">AI</span>
-          <h3>AI Assistant</h3>
-          <p>Ask for explanations, study prompts, and help turning material into practice.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/resources.html">
-          <span class="feature-icon">⌕</span>
-          <h3>Resources</h3>
-          <p>Keep useful links and study materials close to the work they support.</p>
-        </a>
-        <a class="feature-card" href="FEATURES/to-do.html">
-          <span class="feature-icon">✓</span>
-          <h3>To-Do List</h3>
-          <p>Break big academic goals into clear, finishable steps.</p>
-        </a>
-      </div>
-    </section>
-
-    <section id="workflow" class="section split-section">
-      <div class="section-heading align-left">
-        <p class="eyebrow">A calmer study rhythm</p>
-        <h2>Plan, focus, review, repeat.</h2>
-        <p>The best study system is the one you can come back to every day. RangerMate keeps the loop simple enough to stick.</p>
-      </div>
-      <div class="workflow-list">
-        <div class="workflow-item">
-          <span>01</span>
-          <div>
-            <h3>Choose the work that matters</h3>
-            <p>Start with deadlines, subjects, and tasks so your session has a clear target.</p>
-          </div>
+     </div>
+     <div class="why-visual reveal bg-gradient-to-b from-indigo-500/[0.08] to-blue-500/[0.04] border border-indigo-500/15 rounded-[20px] p-9 relative overflow-hidden">
+      <div class="grid grid-cols-2 gap-3.5">
+       <div class="bg-white/[0.02] border border-indigo-500/15 rounded-xl p-5">
+        <div class="text-[28px] font-extrabold text-slate-50 tracking-tight leading-none">
+         10K+
         </div>
-        <div class="workflow-item">
-          <span>02</span>
-          <div>
-            <h3>Protect attention</h3>
-            <p>Use timed sessions to stay present and make breaks part of the plan.</p>
-          </div>
+        <div class="text-xs text-slate-500 mt-1">
+         Active students
         </div>
-        <div class="workflow-item">
-          <span>03</span>
-          <div>
-            <h3>Turn effort into evidence</h3>
-            <p>Review progress, quiz yourself, and adjust tomorrow based on what actually happened.</p>
-          </div>
+       </div>
+       <div class="bg-white/[0.02] border border-indigo-500/15 rounded-xl p-5">
+        <div class="text-[28px] font-extrabold text-slate-50 tracking-tight leading-none">
+         3.2×
         </div>
+        <div class="text-xs text-slate-500 mt-1">
+         Productivity boost
+        </div>
+       </div>
+       <div class="bg-white/[0.02] border border-indigo-500/15 rounded-xl p-5">
+        <div class="text-[28px] font-extrabold text-slate-50 tracking-tight leading-none">
+         50M+
+        </div>
+        <div class="text-xs text-slate-500 mt-1">
+         Focus minutes logged
+        </div>
+       </div>
+       <div class="bg-white/[0.02] border border-indigo-500/15 rounded-xl p-5">
+        <div class="text-[28px] font-extrabold text-slate-50 tracking-tight leading-none">
+         4.9★
+        </div>
+        <div class="text-xs text-slate-500 mt-1">
+         Average rating
+        </div>
+       </div>
       </div>
-    </section>
-
-    <section id="why" class="section why-section">
-      <div class="why-copy">
-        <p class="eyebrow">Why it works</p>
-        <h2>Less chaos. More visible progress.</h2>
-        <p>Students do not just need more effort. They need structure that makes the next step obvious, keeps materials together, and shows momentum before motivation fades.</p>
+      <div class="mt-5 bg-white/[0.02] border border-indigo-500/15 rounded-[14px] p-5">
+       <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-3.5">
+        Goal Completion Rate
+       </div>
+       <div class="flex flex-col gap-2.5">
+        <div>
+         <div class="flex justify-between text-xs text-slate-500 mb-1.5"><span>Weekly goals</span><span class="text-indigo-300 font-bold">87%</span>
+         </div>
+         <div class="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full" style="width:87%"></div>
+         </div>
+        </div>
+        <div>
+         <div class="flex justify-between text-xs text-slate-500 mb-1.5"><span>Exam targets</span><span class="text-indigo-300 font-bold">92%</span>
+         </div>
+         <div class="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-full" style="width:92%"></div>
+         </div>
+        </div>
+        <div>
+         <div class="flex justify-between text-xs text-slate-500 mb-1.5"><span>Focus sessions</span><span class="text-indigo-300 font-bold">78%</span>
+         </div>
+         <div class="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-indigo-400 to-blue-400 rounded-full" style="width:78%"></div>
+         </div>
+        </div>
+       </div>
       </div>
-      <div class="proof-grid">
-        <div class="proof-card">
-          <strong>1</strong>
-          <span>Unified place for planning, practice, notes, and tracking.</span>
-        </div>
-        <div class="proof-card">
-          <strong>9</strong>
-          <span>Built-in tools covering the core study workflow.</span>
-        </div>
-        <div class="proof-card">
-          <strong>Any</strong>
-          <span>Browser, laptop, tablet, or phone when you need to pick back up.</span>
-        </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- FEATURES -->
+  <section class="py-24 px-6 relative" id="features">
+   <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/15 to-transparent"></div>
+   <div class="max-w-[1200px] mx-auto">
+    <div class="reveal text-center">
+     <div class="flex items-center gap-2 justify-center text-[11px] font-bold uppercase tracking-widest text-indigo-300 mb-3.5">
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>Features 
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+     </div>
+     <h2 class="s-title text-[clamp(28px,3.5vw,44px)] font-extrabold tracking-tight leading-[1.1] mb-3.5 text-slate-50">Everything You Need<br><span class="grad">In One Place</span></h2>
+     <p data-template-id="features-lead" class="canva-text text-[clamp(14px,1.6vw,17px)] text-slate-400 max-w-[600px] mx-auto leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Ten powerful tools working together seamlessly. Built for the way modern students actually learn.</p>
+    </div>
+    <div class="features-grid reveal reveal-d1" id="featGrid">
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+       </svg>
       </div>
-    </section>
-
-    <section class="cta section-band">
-      <img src="rm_logo.png" alt="RangerMate wordmark">
-      <h2>Ready to build your study system?</h2>
-      <p>Open RangerMate and start with one plan, one focus session, and one clear next step.</p>
-      <a class="button" href="home.html">Open RangerMate</a>
-    </section>
-  </main>
-
-  <footer class="footer">
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Study Planner
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Organize weekly timetables, track homework deadlines, and countdown to exams.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Focus Timer
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Pomodoro sessions with adaptive breaks, ambient music, and session logging.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Progress Tracker
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Visualize study habits with subject breakdowns and weekly analytics.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Notes
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Rich-text editor with formatting, per-topic organization, and sidebar navigation.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Quiz System
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Self-assessment quizzes across multiple categories. Active recall made easy.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Flashcards
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Flip-card decks with smooth 3D animations, progress bars, and easy navigation.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       AI Assistant
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Built-in AI tutor that explains concepts, generates summaries, and creates practice problems.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       Study Resources
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Save and organize PDFs, videos, and links in a central hub.
+      </div>
+     </div>
+     <div class="feat-card">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/[0.18] to-blue-500/[0.12] border border-indigo-500/25 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+       </svg>
+      </div>
+      <div class="text-[15.5px] font-bold text-slate-50 mb-1.5">
+       To-Do List
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Smart task manager with priority levels, categories, and due dates.
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- HOW IT WORKS -->
+  <section class="py-24 px-6 bg-[#080D1E]" id="how">
+   <div class="max-w-[1200px] mx-auto">
+    <div class="reveal text-center">
+     <div class="flex items-center gap-2 justify-center text-[11px] font-bold uppercase tracking-widest text-indigo-300 mb-3.5">
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>How It Works 
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+     </div>
+     <h2 class="s-title text-[clamp(28px,3.5vw,44px)] font-extrabold tracking-tight leading-[1.1] mb-3.5 text-slate-50">From Scattered<br>
+       to <span class="grad">Structured</span></h2>
+     <p data-template-id="how-lead" class="canva-text text-[clamp(14px,1.6vw,17px)] text-slate-400 max-w-[600px] mx-auto leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Four simple steps from sign-in to achieving your academic goals.</p>
+    </div>
+    <div class="steps-row grid grid-cols-4 gap-0 mt-14 relative">
+     <div class="text-center px-5 relative z-10 reveal reveal-d1">
+      <div class="w-[72px] h-[72px] rounded-[18px] mx-auto mb-5 flex items-center justify-center bg-[#080D1E] relative">
+       <div class="step-num-wrap absolute inset-0 rounded-[18px]"></div>
+       <div class="w-[68px] h-[68px] rounded-2xl bg-gradient-to-br from-indigo-500/15 to-blue-500/10 flex items-center justify-center text-indigo-300 relative z-10">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+       </div>
+      </div>
+      <div class="text-[15px] font-bold text-slate-50 mb-2">
+       Plan Your Schedule
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Add subjects, homework, and exams into the planner.
+      </div>
+     </div>
+     <div class="text-center px-5 relative z-10 reveal reveal-d2">
+      <div class="w-[72px] h-[72px] rounded-[18px] mx-auto mb-5 flex items-center justify-center bg-[#080D1E] relative">
+       <div class="step-num-wrap absolute inset-0 rounded-[18px]"></div>
+       <div class="w-[68px] h-[68px] rounded-2xl bg-gradient-to-br from-indigo-500/15 to-blue-500/10 flex items-center justify-center text-indigo-300 relative z-10">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+       </div>
+      </div>
+      <div class="text-[15px] font-bold text-slate-50 mb-2">
+       Stay Focused
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Use the Focus Timer for deep Pomodoro sessions.
+      </div>
+     </div>
+     <div class="text-center px-5 relative z-10 reveal reveal-d3">
+      <div class="w-[72px] h-[72px] rounded-[18px] mx-auto mb-5 flex items-center justify-center bg-[#080D1E] relative">
+       <div class="step-num-wrap absolute inset-0 rounded-[18px]"></div>
+       <div class="w-[68px] h-[68px] rounded-2xl bg-gradient-to-br from-indigo-500/15 to-blue-500/10 flex items-center justify-center text-indigo-300 relative z-10">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+       </div>
+      </div>
+      <div class="text-[15px] font-bold text-slate-50 mb-2">
+       Track Your Progress
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Review study analytics and see where you're thriving.
+      </div>
+     </div>
+     <div class="text-center px-5 relative z-10 reveal reveal-d4">
+      <div class="w-[72px] h-[72px] rounded-[18px] mx-auto mb-5 flex items-center justify-center bg-[#080D1E] relative">
+       <div class="step-num-wrap absolute inset-0 rounded-[18px]"></div>
+       <div class="w-[68px] h-[68px] rounded-2xl bg-gradient-to-br from-indigo-500/15 to-blue-500/10 flex items-center justify-center text-indigo-300 relative z-10">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"></path>
+        </svg>
+       </div>
+      </div>
+      <div class="text-[15px] font-bold text-slate-50 mb-2">
+       Reach Your Goals
+      </div>
+      <div class="text-[13px] text-slate-400 leading-relaxed">
+       Hit milestones and watch performance improve.
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- PRICING -->
+  <section class="py-24 px-6" id="pricing">
+   <div class="max-w-[1200px] mx-auto">
+    <div class="reveal text-center">
+     <div class="flex items-center gap-2 justify-center text-[11px] font-bold uppercase tracking-widest text-indigo-300 mb-3.5">
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>Pricing 
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+     </div>
+     <h2 class="s-title text-[clamp(28px,3.5vw,44px)] font-extrabold tracking-tight leading-[1.1] mb-3.5 text-slate-50">Choose Your <span class="grad">Plan</span></h2>
+    </div>
+    <div class="pricing-grid grid grid-cols-2 gap-6 max-w-[820px] mx-auto mt-14">
+     <!-- Personal -->
+     <div class="bg-[#0C1229] border border-indigo-500/15 rounded-[22px] p-10 relative reveal reveal-d1">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+       </svg>
+      </div>
+      <div data-template-id="price-personal-name" class="canva-text text-lg font-bold uppercase tracking-widest text-slate-500 mb-2" style="color: rgb(100, 116, 139); font-weight: 700; font-style: normal; font-size: 16px;">Personal Plan</div>
+      <div class="flex items-start gap-1 mb-1.5 leading-none"><span class="text-[22px] font-bold text-slate-50 mt-2">AED</span><span data-template-id="price-personal-amount" class="canva-text text-[52px] font-black text-indigo-300 tracking-tighter" style="color: rgb(165, 180, 252); font-weight: 900; font-style: normal; font-size: 16px;">4</span><span class="text-[13px] text-slate-500 mt-3.5 self-end">/month</span>
+      </div>
+      <div class="h-px bg-indigo-500/15 my-6"></div>
+      <div class="flex flex-col gap-3 mb-8 text-sm text-slate-300">
+       <div>
+        ✓ Study Planner
+       </div>
+       <div>
+        ✓ Focus Timer
+       </div>
+       <div>
+        ✓ Progress Tracker
+       </div>
+       <div>
+        ✓ Notes
+       </div>
+       <div>
+        ✓ Quiz
+       </div>
+       <div>
+        ✓ Flashcards
+       </div>
+       <div>
+        ✓ AI Assistant
+       </div>
+       <div>
+        ✓ Study Resources
+       </div>
+       <div>
+        ✓ To-Do List
+       </div>
+      </div><button data-template-id="price-personal-btn" class="canva-button w-full py-3.5 rounded-[11px] text-[15px] font-bold border border-indigo-500/30 text-slate-50 bg-transparent hover:bg-indigo-500/10 transition-colors" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 16px;">Get Started</button>
+     </div><!-- School -->
+     <div class="price-card pro bg-gradient-to-br from-[#0F1535] to-[#0C1228] border border-indigo-500/40 rounded-[22px] p-10 relative overflow-hidden shadow-[0_0_0_1px_rgba(99,102,241,0.2),0_30px_80px_rgba(99,102,241,0.15)] reveal reveal-d2">
+      <div class="w-12 h-12 rounded-[13px] flex items-center justify-center mb-5 bg-gradient-to-br from-indigo-500/25 to-blue-500/20 border border-indigo-500/40 text-indigo-300">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"></path><path d="M5 20h14"></path>
+       </svg>
+      </div>
+      <div data-template-id="price-school-name" class="canva-text text-lg font-bold uppercase tracking-widest text-indigo-300 mb-2" style="color: rgb(165, 180, 252); font-weight: 700; font-style: normal; font-size: 16px;">School Plan</div>
+      <div class="flex items-start gap-1 mb-1.5 leading-none"><span class="text-[22px] font-bold text-slate-50 mt-2">AED</span><span data-template-id="price-school-amount" class="canva-text text-[52px] font-black text-indigo-300 tracking-tighter" style="color: rgb(165, 180, 252); font-weight: 900; font-style: normal; font-size: 16px;">2</span><span class="text-[13px] text-slate-500 mt-3.5 self-end">/per student per month</span>
+      </div>
+      <div class="h-px bg-indigo-500/15 my-6"></div>
+      <div class="flex flex-col gap-3 mb-8 text-sm text-slate-300">
+       <div>
+        ✓ Study Planner
+       </div>
+       <div>
+        ✓ Focus Timer
+       </div>
+       <div>
+        ✓ Progress Tracker
+       </div>
+       <div>
+        ✓ Notes
+       </div>
+       <div>
+        ✓ Quiz
+       </div>
+       <div>
+        ✓ Flashcards
+       </div>
+       <div>
+        ✓ AI Assistant
+       </div>
+       <div>
+        ✓ Study Resources
+       </div>
+       <div>
+        ✓ To-Do List
+       </div>
+       <div class="text-indigo-300 font-bold">
+        ✓ Configuration
+       </div>
+      </div><button data-template-id="price-school-btn" class="canva-button w-full py-3.5 rounded-[11px] text-[15px] font-bold text-white bg-gradient-to-br from-indigo-500 to-blue-500 shadow-[0_8px_24px_rgba(99,102,241,0.4)] hover:-translate-y-0.5 transition-transform" style="background: linear-gradient(135deg, rgb(99, 102, 241), rgb(59, 130, 246)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Get Started</button>
+     </div>
+    </div>
+   </div>
+  </section><!-- CTA -->
+  <section class="py-24 px-6 bg-[#080D1E]">
+   <div class="max-w-[1200px] mx-auto">
+    <div class="bg-gradient-to-br from-[#0F1535] via-[#0A0D24] to-[#091228] border border-indigo-500/30 rounded-[28px] py-20 px-16 text-center relative overflow-hidden shadow-[0_0_100px_-20px_rgba(99,102,241,0.25)]">
+     <div class="absolute top-[-120px] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.2)_0%,transparent_70%)] pointer-events-none"></div>
+     <h2 class="s-title text-[clamp(30px,4vw,52px)] font-black tracking-tight leading-[1.08] mb-4 text-slate-50 relative">Ready to <span class="grad">Study Smarter?</span></h2>
+     <p data-template-id="cta-subtitle" class="canva-text text-base text-slate-400 max-w-[500px] mx-auto mb-10 leading-relaxed relative" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Join thousands of students already using RangerMate to achieve their academic goals.</p><a href="#pricing" data-template-id="cta-button" class="canva-button inline-flex items-center gap-2.5 px-10 py-4 rounded-[14px] text-base font-extrabold text-white bg-gradient-to-br from-indigo-500 to-blue-500 shadow-[0_12px_40px_rgba(99,102,241,0.5)] hover:-translate-y-0.5 transition-transform relative" style="background: linear-gradient(135deg, rgb(99, 102, 241), rgb(59, 130, 246)); color: rgb(255, 255, 255); font-weight: 800; font-style: normal; font-size: 16px;">Start Now — It's Easy</a>
+    </div>
+   </div>
+  </section><!-- CONTACT -->
+  <section class="py-24 px-6" id="contact">
+   <div class="max-w-[1200px] mx-auto">
+    <div class="reveal text-center">
+     <div class="flex items-center gap-2 justify-center text-[11px] font-bold uppercase tracking-widest text-indigo-300 mb-3.5">
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>Contact 
+      <div class="w-6 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+     </div>
+     <h2 class="s-title text-[clamp(28px,3.5vw,44px)] font-extrabold tracking-tight leading-[1.1] mb-3.5 text-slate-50">Get In <span class="grad">Touch</span></h2>
+     <p data-template-id="contact-lead" class="canva-text text-[clamp(14px,1.6vw,17px)] text-slate-400 max-w-[600px] mx-auto leading-relaxed" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Have questions or need support? Reach out to Ranger Technologies — we're here to help.</p>
+    </div>
+    <div class="contact-grid grid grid-cols-3 gap-5 mt-14">
+     <div class="bg-[#0C1229] border border-indigo-500/15 rounded-[18px] p-8 flex flex-col gap-3.5 hover:border-indigo-500/30 hover:-translate-y-1 transition-all reveal reveal-d1">
+      <div class="w-[52px] h-[52px] rounded-[14px] bg-gradient-to-br from-indigo-500/15 to-blue-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300">
+       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>
+       </svg>
+      </div>
+      <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+       Email
+      </div>
+      <div data-template-id="contact-email" class="canva-text text-[14.5px] font-semibold text-slate-50" style="color: rgb(241, 245, 249); font-weight: 600; font-style: normal; font-size: 16px;">zayan@rangertechnologies.in</div>
+     </div>
+     <div class="bg-[#0C1229] border border-indigo-500/15 rounded-[18px] p-8 flex flex-col gap-3.5 hover:border-indigo-500/30 hover:-translate-y-1 transition-all reveal reveal-d2">
+      <div class="w-[52px] h-[52px] rounded-[14px] bg-gradient-to-br from-indigo-500/15 to-blue-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300">
+       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+       </svg>
+      </div>
+      <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+       Phone
+      </div>
+      <div data-template-id="contact-phone" class="canva-text text-[14.5px] font-semibold text-slate-50" style="color: rgb(241, 245, 249); font-weight: 600; font-style: normal; font-size: 16px;">+971 50 671 5670 / +91 9087980325</div>
+     </div>
+     <div class="bg-[#0C1229] border border-indigo-500/15 rounded-[18px] p-8 flex flex-col gap-3.5 hover:border-indigo-500/30 hover:-translate-y-1 transition-all reveal reveal-d3">
+      <div class="w-[52px] h-[52px] rounded-[14px] bg-gradient-to-br from-indigo-500/15 to-blue-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300">
+       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle>
+       </svg>
+      </div>
+      <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+       Address
+      </div>
+      <div data-template-id="contact-address" class="canva-text text-[14.5px] font-semibold text-slate-50" style="color: rgb(241, 245, 249); font-weight: 600; font-style: normal; font-size: 16px;">IT-8, ELCOT SEZ, Gangaikondan, Tirunelveli 627357, Tamil Nadu, India</div>
+     </div>
+    </div>
+   </div>
+  </section><!-- FOOTER -->
+  <footer class="border-t border-indigo-500/15 py-12 px-6">
+   <div class="max-w-[1200px] mx-auto flex items-center justify-between">
     <div>
-      <strong>RangerMate</strong>
-      <span>By Ranger Technologies</span>
+     <div class="font-extrabold text-[17px] text-slate-50 tracking-tight" data-template-id="footer-brand" style="color: rgb(241, 245, 249); font-weight: 800; font-style: normal; font-size: 16px;">RangerMate</div>
+     <div data-template-id="footer-company" class="canva-text text-xs text-slate-500 mt-1" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">by Ranger Technologies</div>
     </div>
-    <nav aria-label="Footer navigation">
-      <a href="#features">Features</a>
-      <a href="login.html">Log in</a>
-      <a href="home.html">Open app</a>
-    </nav>
+    <div data-template-id="footer-copy" class="canva-text text-xs text-slate-500" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">© 2026 Ranger Technologies. All rights reserved.</div>
+   </div>
   </footer>
-</body>
-</html>
+  <script src="/_sdk/719055fef2a85d14.editing_sdk.js" integrity="sha512-kFqrdGgIiTOsu307feB5Cy3JVP9IayftsmCIZ0csxYBGuBmJQPhyvcnmKR8F0fTW97h5s1gAvz3SumI8zJ6OxQ=="></script>
+  <script>
+// Scroll reveal
+const io = new IntersectionObserver(entries => {
+entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Feature card glow
+document.querySelectorAll('.feat-card').forEach(card => {
+card.addEventListener('mousemove', e => {
+const r = card.getBoundingClientRect();
+card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+card.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+});
+
+// Nav scroll
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+navbar.style.background = window.scrollY > 40 ? 'rgba(5,8,22,0.92)' : 'rgba(5,8,22,0.75)';
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+a.addEventListener('click', e => {
+const t = document.querySelector(a.getAttribute('href'));
+if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); }
+});
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a18769da67f0a6ab',t:'MTc4MzYwMDk5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body></html>
