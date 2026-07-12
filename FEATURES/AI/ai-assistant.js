@@ -265,7 +265,7 @@ function deleteChat(id, e) {
 
 function renderChatArea() {
   const session = chatSessions.find(s => s.id === activeSession);
-  chat.innerHTML = `<div class="msg msg-bot">👋 Hello! I'm your Study AI assistant powered by OpenAI. Ask me anything — explanations, summaries, practice questions, or study tips!</div>`;
+  chat.innerHTML = `<div class="msg msg-bot">👋 Hello, How can i assist you today?</div>`;
 
   if (session) {
     session.messages.forEach(m => {
