@@ -55,6 +55,21 @@
   }
   #app-title .dot { width: 8px; height: 8px; border-radius: 50%; background: #6c5ce7; box-shadow: 0 0 8px #6c5ce7; }
 
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logout-btn {
+    background: none; border: none; color: #8b83a8;
+    font-size: 18px; cursor: pointer; transition: color 0.2s;
+    padding: 6px; display: flex;
+  }
+  .logout-btn i { width: 18px; height: 18px; }
+  .logout-btn:hover { color: #e74c3c; }
+  .logout-btn:active { color: #e74c3c; }
+
+
   .bell { position: relative; color: #8b83a8; padding: 6px; display: flex; }
   .bell:active { color: #f0eef6; }
   #badge {
@@ -76,10 +91,23 @@
     background: #1a1b26; border: 1px solid #2a2b3d; border-radius: 14px;
     max-height: 60vh; overflow-y: auto; z-index: 91;
     box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column;
   }
-  #notif-panel h3 { font-size: 13px; padding: 14px 16px 8px; color: #8b83a8; margin: 0; }
-  .notification { padding: 10px 16px; border-top: 1px solid #2a2b3d; font-size: 13px; color: #f0eef6; }
-  .notification small { display: block; color: #4a4660; font-size: 11px; margin-top: 2px; }
+  .notif-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px 8px; border-bottom: 1px solid #2a2b3d; flex-shrink: 0;
+  }
+  .notif-header h3 { font-size: 13px; color: #94a3b8; margin: 0; text-transform: uppercase; }
+  .notif-header button { background: none; border: none; color: #64748b; font-size: 11px; cursor: pointer; font-weight: 600; }
+  .notif-header button:hover { color: #94a3b8; }
+
+  #notificationList { flex-grow: 1; overflow-y: auto; }
+  #notificationList::-webkit-scrollbar { width: 4px; }
+  #notificationList::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  .notification { padding: 12px 16px; border-top: 1px solid #334155; font-size: 14px; color: #e2e8f0; transition: opacity 0.3s; }
+  .notification:not(.read) { font-weight: 600; }
+  .notification.read { opacity: 0.6; }
+  .notification small { display: block; color: #64748b; font-size: 11px; margin-top: 4px; font-weight: 400; }
   .notif-empty { padding: 20px 16px; font-size: 13px; color: #4a4660; text-align: center; }
 
   /* ── Page frame ── */
@@ -144,16 +172,21 @@
 <!-- Top bar -->
 <div id="topbar">
   <div id="app-title"><span class="dot"></span> RangerMate</div>
-  <div class="bell" id="bell-btn">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-    <span id="badge" class="hidden">0</span>
+  <div class="topbar-actions">
+    <div class="bell" id="bell-btn">
+      <i data-lucide="bell"></i>
+      <span id="badge" class="hidden">0</span>
+    </div>
+    <button id="logout-btn" class="logout-btn" title="Logout">
+      <i data-lucide="log-out"></i>
+    </button>
   </div>
 </div>
 
 <!-- Notification drawer -->
 <div id="notif-overlay">
   <div id="notif-panel">
-    <h3>Notifications</h3>
+    <div class="notif-header"><h3>Notifications</h3><button id="clear-notifs-btn">Clear All</button></div>
     <div id="notificationList"></div>
   </div>
 </div>
@@ -174,6 +207,14 @@
 
 <!-- Bottom tab bar -->
 <div id="tabbar"></div>
+
+<!-- Loader -->
+<div id="loader-overlay" style="position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s ease;">
+    <div style="text-align:center;">
+        <img src="../logo.png" alt="RangerMate Logo" style="width:220px;height:auto;background:white;padding:25px 40px;border-radius:24px;box-shadow:0 15px 40px rgba(0,0,0,0.1);">
+        <p style="color:#4a4660;font-weight:600;margin-top:20px;letter-spacing:2px;text-transform:uppercase;font-size:14px;">Logging out...</p>
+    </div>
+</div>
 
 <script>
 const TABS = [
@@ -247,40 +288,90 @@ document.getElementById('more-overlay').addEventListener('click', (e) => {
 });
 
 /* ── Notifications (kept from original shell) ── */
-window.notifications = JSON.parse(localStorage.getItem('notifications')) || [];
+window.notifications = JSON.parse(localStorage.getItem('notifications_desktop')) || [];
 
 function toggleNotifPanel() {
-  document.getElementById('notif-overlay').classList.toggle('open');
+  const overlay = document.getElementById('notif-overlay');
+  const isOpen = overlay.classList.toggle('open');
+  if (isOpen) {
+    window.notifications.forEach(n => n.read = true);
+    saveAndRenderNotifications();
+  }
+}
+function clearNotifications() {
+  window.notifications = [];
+  saveAndRenderNotifications();
 }
 document.getElementById('bell-btn').onclick = toggleNotifPanel;
 document.getElementById('notif-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'notif-overlay') document.getElementById('notif-overlay').classList.remove('open');
 });
+document.getElementById('clear-notifs-btn').onclick = clearNotifications;
 
 function addNotification(message) {
+  if (!message) return;
   const time = new Date().toLocaleString();
-  window.notifications.unshift({ message, time });
-  localStorage.setItem('notifications', JSON.stringify(window.notifications));
+  window.notifications.unshift({ message, time, read: false });
+  if (window.notifications.length > 50) { window.notifications.pop(); }
+  saveAndRenderNotifications();
+}
+
+function saveAndRenderNotifications() {
+  localStorage.setItem('notifications_desktop', JSON.stringify(window.notifications));
   renderNotifications();
 }
 
 function renderNotifications() {
   const list = document.getElementById('notificationList');
   const badge = document.getElementById('badge');
+  const unreadCount = window.notifications.filter(n => !n.read).length;
+
   if (!window.notifications.length) {
     list.innerHTML = '<p class="notif-empty">No notifications yet.</p>';
-    badge.classList.add('hidden');
   } else {
     list.innerHTML = window.notifications.map(n => `
-      <div class="notification">${n.message}<small>${n.time}</small></div>
+      <div class="notification ${n.read ? 'read' : ''}">${n.message}<small>${n.time}</small></div>
     `).join('');
+  }
+
+  if (unreadCount > 0) {
     badge.classList.remove('hidden');
-    badge.innerText = window.notifications.length;
+    badge.innerText = unreadCount;
+  } else {
+    badge.classList.add('hidden');
   }
 }
 
 window.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'notify') addNotification(event.data.message);
+  if (event.data && event.data.type === 'notify' && event.data.message) {
+    addNotification(event.data.message);
+  }
+});
+
+/* ─── Logout ─── */
+document.getElementById('logout-btn').onclick = function() {
+  const loader = document.getElementById('loader-overlay');
+  loader.style.opacity = '1';
+  loader.style.pointerEvents = 'auto';
+  setTimeout(() => {
+    localStorage.removeItem('token');
+    window.location.href = '../login.html';
+  }, 1500);
+};
+
+/* ── PWA: register service worker ── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+renderTabs();
+renderMoreGrid();
+renderNotifications();
+</script>
+</body>
+</html>
 });
 
 /* ── PWA: register service worker ── */
