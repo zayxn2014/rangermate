@@ -285,7 +285,7 @@ async function login(){
             // Wait for loader animation before redirecting
             setTimeout(() => {
                 const device = localStorage.getItem('preferred_device') || 'desktop';
-                const destination = (device === 'desktop') ? 'home.html' : 'Tab/home.html';
+                const destination = (device === 'desktop') ? 'home.html' : 'Tab/home.html'; // This line was already correct, but the logic is what matters.
                 window.location.href = destination;
             }, 5000);
 
