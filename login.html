@@ -283,7 +283,11 @@ async function login(){
             }
 
             // Wait for loader animation before redirecting
-            setTimeout(() => { window.location.href = "device-select.html"; }, 5000);
+            setTimeout(() => {
+                const device = localStorage.getItem('preferred_device') || 'desktop';
+                const destination = (device === 'desktop') ? 'home.html' : 'Tab/home.html';
+                window.location.href = destination;
+            }, 5000);
 
         }else{
 
