@@ -34,6 +34,12 @@ body {
   font-weight: bold;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
 .bell-wrapper {
   position: relative;
 }
@@ -41,6 +47,19 @@ body {
 .bell {
   font-size: 18px;
   cursor: pointer;
+}
+
+.logout-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0;
+}
+.logout-btn:hover {
+  color: #e74c3c;
 }
 /* Sidebar */
 .sidebar {
@@ -272,9 +291,14 @@ iframe.active {
 <div class="main">
   <div class="topbar">
     <div class="topbar-title">RangerMate</div>
-    <div class="bell-wrapper">
-      <i class="fas fa-bell bell" id="bell-btn"></i>
-      <span id="badge" class="hidden">0</span>
+    <div class="topbar-actions">
+      <div class="bell-wrapper">
+        <i class="fas fa-bell bell" id="bell-btn"></i>
+        <span id="badge" class="hidden">0</span>
+      </div>
+      <button id="logout-btn" class="logout-btn" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
     </div>
   </div>
   <iframe id="frame" src="dashboard.html" style="height: calc(100% - 60px);"></iframe>
@@ -380,6 +404,12 @@ renderNotifications();
 document.addEventListener('DOMContentLoaded', () => {
     addNotification('Welcome to RangerMate! Your session has started.');
 });
+
+/* ─── Logout ─── */
+document.getElementById('logout-btn').onclick = function() {
+  localStorage.removeItem('token'); // From login.html logic
+  window.location.href = 'login.html';
+};
 </script>
 
 </body>
