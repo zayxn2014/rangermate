@@ -546,6 +546,11 @@ function init(){
   loadResources();
   loadHeaderSummary();
   lucide.createIcons();
+
+  // Send a notification to the parent shell
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: 'Welcome back! Your dashboard is ready.' }, '*');
+  }
 }
 
 init();
