@@ -5,104 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login | RangerMate</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:'Segoe UI',sans-serif;
+    font-family:'DM Sans', sans-serif;
 }
 
 body{
     min-height:100vh;
-    background:linear-gradient(135deg,#4f46e5,#7c3aed,#2563eb);
+    background:#0f1117;
     display:flex;
+    align-items: center;
+    justify-content: center;
     overflow:hidden;
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120, 119, 198, 0.3), transparent),
+        radial-gradient(ellipse 80% 50% at 50% 120%, rgba(99, 102, 241, 0.3), transparent);
 }
 
-.left-panel{
-    flex:1;
-    color:white;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    padding:100px;
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    text-align: center;
+    animation: fade-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.left-panel h1{
-    font-size:80px;
-    font-weight:800;
-    margin-bottom:20px;
+.logo {
+    width: 180px;
+    margin: 0 auto 24px;
 }
 
-.left-panel p{
-    font-size:22px;
-    line-height:1.8;
-    max-width:600px;
-    opacity:0.95;
-}
-
-.login-container{
-    width:650px;
-    background:rgba(255,255,255,0.12);
-    backdrop-filter:blur(20px);
-    border-left:1px solid rgba(255,255,255,0.15);
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    padding:70px;
-}
-
-.login-container h2{
-    color:white;
-    font-size:36px;
+.login-box h2{
+    color:#1e293b;
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
     margin-bottom:10px;
 }
 
 .subtitle{
-    color:rgba(255,255,255,0.8);
+    color:#64748b;
     margin-bottom:35px;
+    font-size: 15px;
 }
 
 .input-group{
     margin-bottom:20px;
+    text-align: left;
+    position: relative;
 }
 
 .input-group input{
     width:100%;
-    padding:16px;
+    padding:14px;
     border:none;
     border-radius:12px;
     font-size:16px;
     outline:none;
+    background: #f1f5f9;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    transition: border-color 0.2s;
 }
 
-.password-box{
-    position:relative;
-}
-
-.password-box input{
-    padding-right:95px;
-}
-
-.toggle-btn{
-    position:absolute;
-    right:8px;
-    top:50%;
-    transform:translateY(-50%);
-    background:#4f46e5;
-    color:white;
-    border:none;
-    border-radius:8px;
-    padding:8px 14px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    transition:0.3s;
-}
-
-.toggle-btn:hover{
-    background:#4338ca;
+.input-group input:focus {
+    border-color: #6c5ce7;
 }
 
 .login-btn{
@@ -110,16 +87,18 @@ body{
     padding:16px;
     border:none;
     border-radius:12px;
-    background:white;
-    color:#4f46e5;
+    background:#6c5ce7;
+    color:white;
     font-weight:700;
     font-size:17px;
     cursor:pointer;
-    transition:0.3s;
+    transition: all 0.2s;
 }
 
 .login-btn:hover{
     transform:translateY(-2px);
+    opacity: 0.9;
+    box-shadow: 0 8px 20px rgba(108, 92, 231, 0.25);
 }
 
 .login-btn:disabled{
@@ -127,16 +106,12 @@ body{
     cursor:not-allowed;
 }
 
-#loading{
-    color:white;
-    text-align:center;
-    margin-top:15px;
-}
-
 #error{
-    color:#ffd0d0;
+    color:#e74c3c;
     text-align:center;
     margin-top:15px;
+    font-size: 14px;
+    min-height: 20px;
 }
 
 /* Loader Styling */
@@ -185,41 +160,20 @@ body{
 @media(max-width:1000px){
 
     body{
-        flex-direction:column;
+        padding: 20px;
     }
 
-    .left-panel{
-        text-align:center;
-        padding:50px 30px;
+    .login-box {
+        padding: 30px;
     }
 
-    .left-panel h1{
-        font-size:55px;
-    }
-
-    .left-panel p{
-        max-width:100%;
-    }
-
-    .login-container{
-        width:100%;
-        border-left:none;
-        border-top:1px solid rgba(255,255,255,0.15);
-        padding:40px;
-    }
 }
 </style>
 </head>
 <body>
 
-<div class="left-panel">
-    <h1>RangerMate</h1>
-    <p> 
-    </p>
-</div>
-
-<div class="login-container">
-
+<div class="login-box">
+    <img src="logo.png" alt="RangerMate Logo" class="logo">
     <h2>Welcome Back</h2>
     <p class="subtitle">Sign in to your account</p>
 
@@ -232,23 +186,11 @@ body{
     </div>
 
     <div class="input-group">
-        <div class="password-box">
-
-            <input
-                type="password"
-                id="password"
-                placeholder="Password"
-                autocomplete="current-password">
-
-            <button
-                type="button"
-                id="toggleBtn"
-                class="toggle-btn"
-                onclick="togglePassword()">
-                Show
-            </button>
-
-        </div>
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            autocomplete="current-password">
     </div>
 
     <button
@@ -258,7 +200,6 @@ body{
         Login
     </button>
 
-    <p id="loading"></p>
     <p id="error"></p>
 
 </div>
@@ -275,26 +216,6 @@ body{
 
 const API_URL =
 "https://api.valarhr.com/user/login";
-
-function togglePassword(){
-
-    const password =
-    document.getElementById("password");
-
-    const button =
-    document.getElementById("toggleBtn");
-
-    if(password.type === "password"){
-
-        password.type = "text";
-        button.textContent = "Hide";
-
-    }else{
-
-        password.type = "password";
-        button.textContent = "Show";
-    }
-}
 
 document.addEventListener("keydown", function(e){
 
@@ -314,9 +235,6 @@ async function login(){
     const error =
     document.getElementById("error");
 
-    const loading =
-    document.getElementById("loading");
-
     const loginBtn =
     document.getElementById("loginBtn");
 
@@ -335,7 +253,6 @@ async function login(){
     }
 
     // We use the new loader now, so this can be removed or hidden
-    loading.textContent = "";
     loginBtn.disabled = true;
 
     try{
@@ -353,7 +270,6 @@ async function login(){
 
         const data = await response.json();
 
-        loading.textContent = "";
         loginBtn.disabled = false;
         // Keep loader visible on success, hide on error
 
@@ -379,7 +295,6 @@ async function login(){
 
     }catch(err){
 
-        loading.textContent = "";
         loginBtn.disabled = false;
 
         loader.classList.remove('visible');
