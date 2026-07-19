@@ -234,6 +234,45 @@ iframe.active {
 .notification small { display: block; color: #64748b; font-size: 11px; margin-top: 4px; font-weight: 400; }
 .notif-empty { padding: 40px 16px; font-size: 13px; color: #64748b; text-align: center; }
 
+/* Loader Styling */
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 22, 0.95);
+    backdrop-filter: blur(10px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-in-out;
+}
+.loader-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+.loader-content {
+    text-align: center;
+    transform: scale(0.9);
+    opacity: 0;
+    animation: pop-in 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes pop-in {
+    to { transform: scale(1); opacity: 1; }
+}
+.loader-logo {
+    width: 150px;
+    height: auto;
+    animation: pulse-logo 2.5s infinite ease-in-out;
+}
+@keyframes pulse-logo {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.9; }
+}
+.loader-text {
+    color: #A5B4FC; font-weight: 600; margin-top: 20px; letter-spacing: 2px; text-transform: uppercase; font-size: 14px;
+}
 </style>
 </head>
 <body>
@@ -313,6 +352,14 @@ iframe.active {
     </div>
     <div id="notificationList" class="notificationList"></div>
   </div>
+</div>
+
+<!-- Loader -->
+<div id="loader-overlay" class="loader-overlay">
+    <div class="loader-content">
+        <img src="Screenshot 2026-05-02 at 2.21.02 PM.png" alt="RangerMate Logo" class="loader-logo">
+        <p class="loader-text">Logging out...</p>
+    </div>
 </div>
 
 <script>
@@ -407,8 +454,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ─── Logout ─── */
 document.getElementById('logout-btn').onclick = function() {
-  localStorage.removeItem('token'); // From login.html logic
-  window.location.href = 'login.html';
+  const loader = document.getElementById('loader-overlay');
+  loader.classList.add('visible');
+  setTimeout(() => {
+    localStorage.removeItem('token'); // From login.html logic
+    window.location.href = 'login.html';
+  }, 1000); // Wait 1 second for animation
 };
 </script>
 
