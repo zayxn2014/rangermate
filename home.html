@@ -248,7 +248,10 @@ iframe.active {
 <!-- Notification drawer -->
 <div id="notif-overlay">
   <div id="notif-panel">
-    <h3>Notifications</h3>
+    <div class="notif-header">
+      <h3>Notifications</h3>
+      <button id="clear-notifs-btn">Clear All</button>
+    </div>
     <div id="notificationList"></div>
   </div>
 </div>
@@ -273,7 +276,18 @@ frame.onload = () => {
 window.notifications = JSON.parse(localStorage.getItem('notifications_desktop')) || [];
 
 function toggleNotifPanel() {
-  document.getElementById('notif-overlay').classList.toggle('open');
+  const overlay = document.getElementById('notif-overlay');
+  const isOpen = overlay.classList.toggle('open');
+
+  // When panel is opened, mark all as read
+  if (isOpen) {
+    window.notifications.forEach(n => n.read = true);
+    saveAndRenderNotifications();
+  }
+}
+function clearNotifications() {
+  window.notifications = [];
+  saveAndRenderNotifications();
 }
 document.getElementById('bell-btn').onclick = toggleNotifPanel;
 document.getElementById('notif-overlay').addEventListener('click', (e) => {
@@ -283,10 +297,14 @@ document.getElementById('notif-overlay').addEventListener('click', (e) => {
 function addNotification(message) {
   if (!message) return;
   const time = new Date().toLocaleString();
-  window.notifications.unshift({ message, time });
+  window.notifications.unshift({ message, time, read: false });
   if (window.notifications.length > 50) { // Keep list from getting too long
     window.notifications.pop();
   }
+  saveAndRenderNotifications();
+}
+
+function saveAndRenderNotifications() {
   localStorage.setItem('notifications_desktop', JSON.stringify(window.notifications));
   renderNotifications();
 }
@@ -294,15 +312,21 @@ function addNotification(message) {
 function renderNotifications() {
   const list = document.getElementById('notificationList');
   const badge = document.getElementById('badge');
+  const unreadCount = window.notifications.filter(n => !n.read).length;
+
   if (!window.notifications.length) {
     list.innerHTML = '<p class="notif-empty">No notifications yet.</p>';
-    badge.classList.add('hidden');
   } else {
     list.innerHTML = window.notifications.map(n => `
-      <div class="notification">${n.message}<small>${n.time}</small></div>
+      <div class="notification ${n.read ? 'read' : ''}">${n.message}<small>${n.time}</small></div>
     `).join('');
+  }
+
+  if (unreadCount > 0) {
     badge.classList.remove('hidden');
-    badge.innerText = window.notifications.length;
+    badge.innerText = unreadCount;
+  } else {
+    badge.classList.add('hidden');
   }
 }
 
@@ -313,6 +337,7 @@ window.addEventListener('message', (event) => {
   }
 });
 
+document.getElementById('clear-notifs-btn').onclick = clearNotifications;
 // Initial render on load
 renderNotifications();
 
