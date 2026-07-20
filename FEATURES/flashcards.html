@@ -29,10 +29,15 @@
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
     border-radius: 16px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 24px;
-    border: 1px solid #2a2b3d;
+    border: 1px solid #2a2b3d; overflow-y: auto;
   }
   .flip-front { background: #1a1b26; }
   .flip-back  { background: #1a1b26; transform: rotateY(180deg); border-color: #6c5ce7; }
+
+  /* Rich Text Editor for Flashcards */
+  .rich-editor { min-height: 60px; padding: 8px 12px; border-radius: 8px; background: #0f1117; border: 1px solid #2a2b3d; font-size: 14px; }
+  .rich-editor:focus { outline: none; border-color: #6c5ce7; }
+  .rich-editor:empty:before { content: attr(placeholder); color: #4a4660; }
 </style>
 </head>
 
@@ -48,13 +53,15 @@
   <!-- Add Card Form -->
   <div class="rounded-xl p-4 mb-5 fade-in stagger-1" style="background:#1a1b26; border:1px solid #2a2b3d;">
     <h2 class="text-xs font-semibold mb-3" style="color:#8b83a8; letter-spacing:0.05em; text-transform:uppercase;">New Flashcard</h2>
-    <div class="space-y-2 mb-3">
-      <input type="text" id="question" placeholder="Question"
-        class="w-full rounded-lg px-3 py-2 text-sm"
-        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
-      <input type="text" id="answer" placeholder="Answer"
-        class="w-full rounded-lg px-3 py-2 text-sm"
-        style="background:#0f1117; color:#f0eef6; border:1px solid #2a2b3d;">
+    <div class="space-y-3 mb-3">
+      <div>
+        <label class="text-xs font-semibold block mb-1.5" style="color:#8b83a8;">Question</label>
+        <div id="question" contenteditable="true" class="rich-editor" placeholder="Enter question..."></div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold block mb-1.5" style="color:#8b83a8;">Answer</label>
+        <div id="answer" contenteditable="true" class="rich-editor" placeholder="Enter answer..."></div>
+      </div>
     </div>
     <button onclick="addCard()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80 flex items-center justify-center gap-2" style="background:#6c5ce7; color:#fff;">
       <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Flashcard
@@ -72,12 +79,12 @@
     <div class="flip-inner" id="flip-inner">
       <div class="flip-front">
         <p class="text-xs mb-3" style="color:#4a4660; letter-spacing:0.05em; text-transform:uppercase;">Question</p>
-        <p id="front-text" class="text-sm text-center font-medium" style="color:#8b83a8;">Add a flashcard to get started</p>
+        <div id="front-text" class="text-sm text-center font-medium" style="color:#8b83a8;">Add a flashcard to get started</div>
         <p class="text-xs mt-4" style="color:#2a2b3d;">Tap to flip</p>
       </div>
       <div class="flip-back">
         <p class="text-xs mb-3" style="color:#6c5ce7; letter-spacing:0.05em; text-transform:uppercase;">Answer</p>
-        <p id="back-text" class="text-sm text-center font-semibold" style="color:#f0eef6;"></p>
+        <div id="back-text" class="text-sm text-center font-semibold" style="color:#f0eef6;"></div>
       </div>
     </div>
   </div>
@@ -119,12 +126,12 @@ let showingAnswer = false;
 function save() { localStorage.setItem('flashcards', JSON.stringify(cards)); }
 
 function addCard() {
-  const q = document.getElementById('question').value.trim();
-  const a = document.getElementById('answer').value.trim();
+  const q = document.getElementById('question').innerHTML;
+  const a = document.getElementById('answer').innerHTML;
   if (!q || !a) return;
   cards.push({ question: q, answer: a });
-  document.getElementById('question').value = '';
-  document.getElementById('answer').value = '';
+  document.getElementById('question').innerHTML = '';
+  document.getElementById('answer').innerHTML = '';
   currentIndex = cards.length - 1;
   showingAnswer = false;
   save();
@@ -144,18 +151,18 @@ function updateCard() {
   showingAnswer = false;
 
   if (cards.length === 0) {
-    frontText.textContent = 'Add a flashcard to get started';
+    frontText.innerHTML = 'Add a flashcard to get started';
     frontText.style.color = '#8b83a8';
-    backText.textContent = '';
+    backText.innerHTML = '';
     counter.textContent = 'No cards yet';
     sideLabel.classList.add('hidden');
     progress.style.width = '0%';
     return;
   }
 
-  frontText.textContent = cards[currentIndex].question;
+  frontText.innerHTML = cards[currentIndex].question;
   frontText.style.color = '#f0eef6';
-  backText.textContent = cards[currentIndex].answer;
+  backText.innerHTML = cards[currentIndex].answer;
   counter.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
   sideLabel.classList.remove('hidden');
   sideLabel.textContent = 'Question';

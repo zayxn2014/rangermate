@@ -33,9 +33,11 @@
   #main-editor { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
 
   .toolbar { padding: 10px 24px; border-bottom: 1px solid #2a2b3d; display: flex; align-items: center; gap: 4px; background: #1a1b26; }
-  .tool-btn { background: none; border: none; cursor: pointer; color: #8b83a8; padding: 6px 10px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; transition: 0.15s; }
+  .tool-btn { background: none; border: none; cursor: pointer; color: #8b83a8; padding: 6px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; transition: 0.15s; display: flex; align-items: center; }
   .tool-btn:hover { background: #2a2b3d; color: #6c5ce7; }
-
+  .tool-btn.active { background: #2a2b3d; color: #6c5ce7; }
+  .tool-btn i { width: 16px; height: 16px; }
+  .toolbar-divider { width:1px; height:20px; background:#2a2b3d; margin:0 4px; }
   .editor-workspace { flex-grow: 1; overflow-y: auto; padding: 32px; display: flex; justify-content: center; }
   .editor-workspace::-webkit-scrollbar { width: 4px; }
   .editor-workspace::-webkit-scrollbar-thumb { background: #2a2b3d; border-radius: 4px; }
@@ -71,13 +73,27 @@
 
   <!-- Toolbar -->
   <div class="toolbar" id="toolbar" style="visibility:hidden;">
-    <button class="tool-btn" onclick="format('bold')"><b>B</b></button>
-    <button class="tool-btn" onclick="format('italic')"><i>I</i></button>
-    <button class="tool-btn" onclick="format('underline')"><u>U</u></button>
-    <div style="width:1px;height:20px;background:#2a2b3d;margin:0 4px;"></div>
-    <button class="tool-btn" onclick="format('insertUnorderedList')">• List</button>
-    <button class="tool-btn" onclick="format('formatBlock','h2')">H2</button>
-    <button class="tool-btn" onclick="format('formatBlock','p')">P</button>
+    <button class="tool-btn" onclick="format('bold')"><i data-lucide="bold"></i></button>
+    <button class="tool-btn" onclick="format('italic')"><i data-lucide="italic"></i></button>
+    <button class="tool-btn" onclick="format('underline')"><i data-lucide="underline"></i></button>
+    <button class="tool-btn" onclick="format('strikeThrough')"><i data-lucide="strikethrough"></i></button>
+    <div class="toolbar-divider"></div>
+    <button class="tool-btn" onclick="format('formatBlock','h2')"><i data-lucide="heading-2"></i></button>
+    <button class="tool-btn" onclick="format('formatBlock','p')"><i data-lucide="pilcrow"></i></button>
+    <button class="tool-btn" onclick="format('formatBlock', 'blockquote')"><i data-lucide="quote"></i></button>
+    <div class="toolbar-divider"></div>
+    <button class="tool-btn" onclick="format('insertUnorderedList')"><i data-lucide="list"></i></button>
+    <button class="tool-btn" onclick="format('insertOrderedList')"><i data-lucide="list-ordered"></i></button>
+    <div class="toolbar-divider"></div>
+    <button class="tool-btn" onclick="format('justifyLeft')"><i data-lucide="align-left"></i></button>
+    <button class="tool-btn" onclick="format('justifyCenter')"><i data-lucide="align-center"></i></button>
+    <button class="tool-btn" onclick="format('justifyRight')"><i data-lucide="align-right"></i></button>
+    <div class="toolbar-divider"></div>
+    <button class="tool-btn" onclick="addLink()"><i data-lucide="link"></i></button>
+    <button class="tool-btn" onclick="document.getElementById('fontColorPicker').click()"><i data-lucide="highlighter"></i></button>
+    <input type="color" id="fontColorPicker" onchange="format('foreColor', this.value)" style="display:none;">
+    <button class="tool-btn" onclick="document.getElementById('bgColorPicker').click()"><i data-lucide="paint-bucket"></i></button>
+    <input type="color" id="bgColorPicker" onchange="format('hiliteColor', this.value)" style="display:none;">
     <div style="flex-grow:1;"></div>
     <span id="save-status" style="font-size:11px;color:#4a4660;"></span>
   </div>
@@ -160,6 +176,12 @@ function format(cmd, val = null) {
   editor.focus();
 }
 
+function addLink() {
+  const url = prompt('Enter the URL:');
+  if (url) {
+    format('createLink', url);
+  }
+}
 function deleteNote(id, e) {
   e.stopPropagation();
   notes = notes.filter(n => n.id !== id);
