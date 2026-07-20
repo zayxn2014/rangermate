@@ -66,6 +66,7 @@
   /* Hover states */
   .hover-card { transition: border-color 0.2s, transform 0.2s; cursor:default; }
   .hover-card:hover { border-color:#6c5ce744; transform:translateY(-2px); }
+  .clickable-card:hover { cursor: pointer; }
 
   @media (max-width: 600px) {
     body { overflow-x: hidden; }
@@ -199,7 +200,7 @@
   <div class="dashboard-main-grid grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1.5fr;">
 
     <!-- TO-DO overview -->
-    <div class="card hover-card" style="grid-column: span 1;">
+    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('FEATURES/to-do.html')">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <div style="background:#6c5ce722; border-radius:8px; padding:6px;">
@@ -238,7 +239,7 @@
     </div>
 
     <!-- LESSONS overview -->
-    <div class="card hover-card" style="grid-column: span 1;">
+    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('FEATURES/Lessons/lessons.html')">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <div style="background:#a29bfe22; border-radius:8px; padding:6px;">
@@ -266,7 +267,7 @@
     </div>
 
     <!-- Progress Tracker / Subject breakdown -->
-    <div class="card hover-card" style="grid-column: span 1;">
+    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('FEATURES/progress_tracker.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#00cec922; border-radius:8px; padding:6px;">
           <i data-lucide="bar-chart-2" style="width:14px;height:14px;color:#00cec9;"></i>
@@ -301,7 +302,7 @@
   <div class="dashboard-secondary-grid grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1.5fr 1fr;">
 
     <!-- Recent Notes -->
-    <div class="card hover-card">
+    <div class="card hover-card clickable-card" onclick="parent.loadPage('FEATURES/notes.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#a29bfe22; border-radius:8px; padding:6px;">
           <i data-lucide="file-text" style="width:14px;height:14px;color:#a29bfe;"></i>
@@ -314,7 +315,7 @@
     </div>
 
     <!-- Flashcards + Quiz hint -->
-    <div class="card hover-card">
+    <div class="card hover-card clickable-card" onclick="parent.loadPage('FEATURES/flashcards.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#e1705522; border-radius:8px; padding:6px;">
           <i data-lucide="layers" style="width:14px;height:14px;color:#e17055;"></i>
@@ -326,7 +327,7 @@
       </div>
 
       <!-- Resources count -->
-      <div style="height:1px;background:#2a2b3d;margin:16px 0;"></div>
+      <div style="height:1px;background:#2a2b3d;margin:16px 0;" onclick="event.stopPropagation(); parent.loadPage('FEATURES/resources.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#00cec922; border-radius:8px; padding:6px;">
           <i data-lucide="book-open" style="width:14px;height:14px;color:#00cec9;"></i>
@@ -340,7 +341,7 @@
   </div>
 
   <!-- ── TODAY'S STUDY SESSIONS ── -->
-  <div class="card hover-card fade-in stagger-5">
+  <div class="card hover-card clickable-card fade-in stagger-5" onclick="parent.loadPage('FEATURES/progress_tracker.html')">
     <div class="flex items-center gap-2 mb-3">
       <div style="background:#55efc422; border-radius:8px; padding:6px;">
         <i data-lucide="clock" style="width:14px;height:14px;color:#55efc4;"></i>
