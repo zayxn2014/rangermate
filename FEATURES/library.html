@@ -37,6 +37,8 @@
         display: block;
         transition: all 0.2s ease;
     }
+    .resource-card-main { text-decoration: none; color: inherit; display: block; }
+
     .resource-card:hover {
         transform: translateY(-4px);
         border-color: var(--accent);
@@ -49,6 +51,17 @@
     }
     .card-title { font-size: 15px; font-weight: 600; color: var(--text); }
     .card-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .card-footer {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--bg2);
+        display: flex;
+        justify-content: flex-end;
+    }
+    .download-btn {
+        font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 6px;
+    }
+    .download-btn:hover { color: var(--accent); }
     @media (max-width: 600px) {
         body { padding: 16px; }
         .resource-grid { grid-template-columns: 1fr; }
@@ -112,21 +125,24 @@ function renderLibrary() {
         <div class="resource-grid">
             ${items.map(item => {
                 const config = TYPE_CONFIG[item.type] || TYPE_CONFIG['Website'];
-                const isExternal = item.link.startsWith('http');
-                const target = isExternal ? '_blank' : '';
-                const href = isExternal 
-                    ? `../FEATURES/reader.html?url=${encodeURIComponent(item.link)}&title=${encodeURIComponent(item.title)}`
-                    : item.link;
                 return `
-                <a href="${href}" target="${target}" class="resource-card" onclick="if(!'${target}') { event.preventDefault(); parent.loadPage('${href}'); }">
-                    <div class="card-header">
-                        <div class="card-icon" style="background:${config.color}22;">
-                            <i data-lucide="${config.icon}" style="width:18px;height:18px;color:${config.color};"></i>
+                <div class="resource-card">
+                    <a href="${item.link}" target="_blank" class="resource-card-main">
+                        <div class="card-header">
+                            <div class="card-icon" style="background:${config.color}22;">
+                                <i data-lucide="${config.icon}" style="width:18px;height:18px;color:${config.color};"></i>
+                            </div>
+                            <h3 class="card-title">${item.title}</h3>
                         </div>
-                        <h3 class="card-title">${item.title}</h3>
+                        <p class="card-desc">${item.desc}</p>
+                    </a>
+                    <div class="card-footer">
+                        <a href="${item.link}" download class="download-btn">
+                            <i data-lucide="download-cloud" style="width:14px;height:14px;"></i>
+                            Download
+                        </a>
                     </div>
-                    <p class="card-desc">${item.desc}</p>
-                </a>
+                </div>
                 `
             }).join('')}
         </div>
