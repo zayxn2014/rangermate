@@ -44,15 +44,6 @@
     padding-right: 16px;
     z-index: 20;
   }
-  #app-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 700;
-    font-size: 17px;
-    color: #f0eef6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   #app-title .dot { width: 8px; height: 8px; border-radius: 50%; background: #6c5ce7; box-shadow: 0 0 8px #6c5ce7; }
 
   .topbar-actions {
@@ -68,6 +59,13 @@
   .logout-btn i { width: 18px; height: 18px; }
   .logout-btn:hover { color: #e74c3c; }
   .logout-btn:active { color: #e74c3c; }
+
+  .theme-btn {
+    background: none; border: none; color: #8b83a8;
+    padding: 6px; display: flex;
+  }
+  .theme-btn:active { color: #fdcb6e; }
+  .theme-btn .sun-icon { display: none; }
 
 
   .bell { position: relative; color: #8b83a8; padding: 6px; display: flex; }
@@ -171,8 +169,12 @@
 
 <!-- Top bar -->
 <div id="topbar">
-  <div id="app-title"><span class="dot"></span> RangerMate</div>
+  <img src="../favicon.png" alt="RangerMate Logo" style="height: 30px;">
   <div class="topbar-actions">
+    <button id="theme-toggle-btn" class="theme-btn" title="Toggle Theme">
+      <i data-lucide="moon" class="moon-icon"></i>
+      <i data-lucide="sun" class="sun-icon"></i>
+    </button>
     <div class="bell" id="bell-btn">
       <i data-lucide="bell"></i>
       <span id="badge" class="hidden">0</span>
@@ -211,7 +213,7 @@
 <!-- Loader -->
 <div id="loader-overlay" style="position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s ease;">
     <div style="text-align:center;">
-        <img src="../logo.png" alt="RangerMate Logo" style="width:220px;height:auto;background:white;padding:25px 40px;border-radius:24px;box-shadow:0 15px 40px rgba(0,0,0,0.1);">
+        <img src="../logo_2.png" alt="RangerMate Logo" style="width:220px;height:auto;background:white;padding:25px 40px;border-radius:24px;box-shadow:0 15px 40px rgba(0,0,0,0.1);">
         <p style="color:#4a4660;font-weight:600;margin-top:20px;letter-spacing:2px;text-transform:uppercase;font-size:14px;">Logging out...</p>
     </div>
 </div>
@@ -231,8 +233,8 @@ const MORE = [
   { page: '../FEATURES/flashcards.html', label: 'Flashcards', icon: 'layers', color: '#81ecec' },
   { page: '../FEATURES/AI/ai-assistant.html', label: 'AI Assistant', icon: 'bot', color: '#55efc4' },
   { page: '../FEATURES/resources.html', label: 'Resources', icon: 'book-open', color: '#e17055' },
-  { page: '../FEATURES/Lessons/lessons.html', label: 'Lessons', icon: 'book-marked', color: '#a29bfe' },
-  { page: '../FEATURES/Library/library.html', label: 'Library', icon: 'library', color: '#00cec9' },
+  { page: '../FEATURES/lessons.html', label: 'Lessons', icon: 'book-marked', color: '#a29bfe' },
+  { page: '../FEATURES/library.html', label: 'Library', icon: 'library', color: '#00cec9' },
 ];
 
 const frame = document.getElementById('frame');
@@ -371,6 +373,21 @@ if ('serviceWorker' in navigator) {
 renderTabs();
 renderMoreGrid();
 renderNotifications();
+
+/* ─── Theme Toggle ─── */
+document.getElementById('theme-toggle-btn').onclick = () => {
+    const currentTheme = document.body.dataset.theme || 'dark';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(newTheme, frame);
+};
+
+// Apply saved theme on load
+const savedTheme = localStorage.getItem('rangermate_theme') || 'dark';
+applyTheme(savedTheme, frame);
+
+// Re-apply theme when iframe loads a new page
+frame.addEventListener('load', () => applyTheme(localStorage.getItem('rangermate_theme') || 'dark', frame));
 </script>
+<script src="../functions.js"></script>
 </body>
 </html>

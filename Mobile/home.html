@@ -26,13 +26,16 @@ body{
   background:#191b26;border-bottom:1px solid #292b3a;
   display:flex;align-items:center;justify-content:space-between;z-index:20;
 }
-#app-title{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:17px}
-#app-title .dot{width:8px;height:8px;border-radius:50%;background:#7c6cff;box-shadow:0 0 10px #7c6cff}
+#topbar > * { flex-shrink: 0; }
 .icon-btn{
   width:36px;height:36px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;
   color:#8d88a8;background:#10121a;border:1px solid #292b3a;
 }
+.theme-btn {
+  margin-left: auto; margin-right: 12px;
+}
+.theme-btn .sun-icon { display: none; }
 #frame-wrap{flex:1;position:relative;overflow:hidden;background:#10121a}
 iframe#frame{
   position:absolute;inset:0;width:100%;height:100%;border:0;
@@ -81,8 +84,13 @@ iframe#frame.active{opacity:1;transform:translateY(0)}
 </style>
 </head>
 <body>
+<div id="topbar" style="padding-left: 16px;">
+  <img src="../favicon.png" alt="RangerMate Logo" style="height: 28px;">
 <div id="topbar">
   <div id="app-title"><span class="dot"></span>RangerMate</div>
+  <button id="theme-toggle-btn" class="icon-btn theme-btn" title="Toggle Theme">
+      <i data-lucide="moon" class="moon-icon"></i><i data-lucide="sun" class="sun-icon"></i>
+  </button>
   <a class="icon-btn" href="../index.html" aria-label="Home"><i data-lucide="x"></i></a>
 </div>
 
@@ -171,6 +179,20 @@ document.getElementById('more-overlay').addEventListener('click',e => {
 
 renderTabs();
 renderMoreGrid();
+
+/* ─── Theme Toggle ─── */
+document.getElementById('theme-toggle-btn').onclick = () => {
+    const currentTheme = document.body.dataset.theme || 'dark';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(newTheme, frame);
+};
+
+// Apply saved theme on load
+const savedTheme = localStorage.getItem('rangermate_theme') || 'dark';
+applyTheme(savedTheme, frame);
+
+frame.addEventListener('load', () => applyTheme(localStorage.getItem('rangermate_theme') || 'dark', frame));
 </script>
+<script src="../functions.js"></script>
 </body>
 </html>
