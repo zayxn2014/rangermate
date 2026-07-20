@@ -196,7 +196,7 @@
   </div>
 
   <!-- ── MAIN 3-COL GRID ── -->
-  <div class="dashboard-main-grid grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1fr;">
+  <div class="dashboard-main-grid grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1.5fr;">
 
     <!-- TO-DO overview -->
     <div class="card hover-card" style="grid-column: span 1;">
@@ -237,6 +237,34 @@
       </div>
     </div>
 
+    <!-- LESSONS overview -->
+    <div class="card hover-card" style="grid-column: span 1;">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div style="background:#a29bfe22; border-radius:8px; padding:6px;">
+            <i data-lucide="book-marked" style="width:14px;height:14px;color:#a29bfe;"></i>
+          </div>
+          <span class="text-sm font-semibold" style="color:#f0eef6;">Lessons</span>
+        </div>
+        <span class="stat-pill" id="lessons-done-label" style="background:#a29bfe22; color:#a29bfe;">0 done</span>
+      </div>
+      <!-- Donut -->
+      <div class="flex items-center gap-4 mb-4">
+        <div class="donut-wrap">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="38" fill="none" stroke="#2a2b3d" stroke-width="10"/>
+            <circle id="lesson-donut-circle" cx="48" cy="48" r="38" fill="none" stroke="#a29bfe" stroke-width="10"
+              stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" style="transition:stroke-dashoffset 0.8s cubic-bezier(.22,1,.36,1);"/>
+          </svg>
+          <div class="donut-center">
+            <span class="text-lg font-bold" id="lesson-donut-pct" style="color:#f0eef6;">0%</span>
+            <span style="font-size:9px;color:#4a4660;">done</span>
+          </div>
+        </div>
+        <div id="lesson-subject-breakdown" class="flex-1 space-y-2"></div>
+      </div>
+    </div>
+
     <!-- Progress Tracker / Subject breakdown -->
     <div class="card hover-card" style="grid-column: span 1;">
       <div class="flex items-center gap-2 mb-3">
@@ -251,7 +279,7 @@
     </div>
 
     <!-- Upcoming Exams & Homework -->
-    <div class="card hover-card" style="grid-column: span 1;">
+    <div class="card hover-card" style="grid-column: span 1 / span 1; display: none;">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#fdcb6e22; border-radius:8px; padding:6px;">
           <i data-lucide="calendar-clock" style="width:14px;height:14px;color:#fdcb6e;"></i>
@@ -270,7 +298,7 @@
   </div>
 
   <!-- ── SECOND ROW ── -->
-  <div class="dashboard-secondary-grid grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1fr 1fr;">
+  <div class="dashboard-secondary-grid grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1.5fr 1fr;">
 
     <!-- Recent Notes -->
     <div class="card hover-card">
@@ -372,6 +400,42 @@ function loadTasks(){
     $('td-high-bar').style.width = (high/maxPri*100)+'%';
     $('td-med-bar').style.width  = (med/maxPri*100)+'%';
   }, 100);
+}
+
+/* ─── LESSONS ─── */
+function loadLessons(){
+  const lessons = JSON.parse(localStorage.getItem('lessons_data')||'[]');
+  const total = lessons.length;
+  const done = lessons.filter(l => l.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  $('lessons-done-label').textContent = `${done} done`;
+  $('lesson-donut-pct').textContent = pct + '%';
+
+  // donut
+  const circ = 238.76;
+  const offset = circ - (pct/100)*circ;
+  setTimeout(()=>{ $('lesson-donut-circle').style.strokeDashoffset = offset; }, 100);
+
+  // subject breakdown
+  const bySubject = {};
+  lessons.forEach(l => {
+    if (!bySubject[l.subject]) bySubject[l.subject] = { total: 0, done: 0 };
+    bySubject[l.subject].total++;
+    if (l.done) bySubject[l.subject].done++;
+  });
+
+  const breakdownEl = $('lesson-subject-breakdown');
+  if (Object.keys(bySubject).length > 0) {
+    breakdownEl.innerHTML = Object.entries(bySubject).slice(0, 3).map(([subject, counts]) => {
+      return `<div class="flex justify-between text-xs">
+                <span style="color:#8b83a8;">${subject}</span>
+                <span style="color:#f0eef6;">${counts.done}/${counts.total}</span>
+              </div>`;
+    }).join('');
+  } else {
+    breakdownEl.innerHTML = `<p class="text-xs" style="color:#4a4660;">No lessons added.</p>`;
+  }
 }
 
 /* ─── PROGRESS TRACKER ─── */
@@ -540,12 +604,17 @@ function init(){
   setupGreeting();
   loadTasks();
   loadStudy();
+  loadLessons();
   loadPlanner();
   loadNotes();
   loadFlashcards();
   loadResources();
   loadHeaderSummary();
   lucide.createIcons();
+  
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'lessons_updated') loadLessons();
+  });
 
   // Send a notification to the parent shell
   if (window.parent) {

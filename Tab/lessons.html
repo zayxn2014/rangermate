@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lessons | RangerMate</title>
+<link rel="icon" type="image/png" href="../../favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+    :root { --bg0: #0f1117; --bg1: #1a1b26; --bg2: #2a2b3d; --text: #f0eef6; --muted: #8b83a8; --accent: #a29bfe; --accent-dim: #a29bfe22; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg0); color: var(--text); padding: 24px; }
+    .shell { max-width: 800px; margin: 0 auto; }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .header i { color: var(--accent); }
+    .header h1 { font-family: 'Fraunces', serif; font-size: 24px; }
+    .card { background: var(--bg1); border: 1px solid var(--bg2); border-radius: 16px; padding: 20px; }
+    .add-form { display: flex; gap: 12px; margin-bottom: 24px; }
+    .add-form input {
+        flex: 1; height: 44px; background: var(--bg0); border: 1px solid var(--bg2);
+        border-radius: 10px; padding: 0 14px; color: var(--text); font: inherit; font-size: 15px; outline: none;
+    }
+    .add-form input:focus { border-color: var(--accent); }
+    .add-form button {
+        height: 44px; padding: 0 20px; background: var(--accent); color: var(--bg0);
+        border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .stats { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 0 8px; }
+    .stats p { font-size: 13px; color: var(--muted); }
+    .progress-bar { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; margin-bottom: 24px; }
+    .progress-bar div { height: 100%; background: var(--accent); border-radius: 3px; width: 0%; transition: width 0.5s ease; }
+    .lesson-list { display: flex; flex-direction: column; gap: 10px; }
+    .lesson-item {
+        display: flex; align-items: center; gap: 12px; background: var(--bg0);
+        padding: 14px; border: 1px solid var(--bg2); border-radius: 12px;
+    }
+    .lesson-item.done { opacity: 0.6; }
+    .lesson-item.done .lesson-name { text-decoration: line-through; }
+    .lesson-item input[type="checkbox"] {
+        width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0;
+        background: var(--bg2); border-radius: 5px; cursor: pointer;
+    }
+    .lesson-name { flex: 1; font-size: 15px; }
+    .lesson-subject {
+        font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+        background: var(--accent-dim); color: var(--accent);
+    }
+    .delete-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; display: flex; }
+    .delete-btn:hover { color: #e74c3c; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 600px) {
+        body { padding: 16px; }
+        .add-form { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+
+<div class="shell">
+    <header class="header">
+        <i data-lucide="book-marked" style="width:28px; height:28px;"></i>
+        <h1>Lessons Tracker</h1>
+    </header>
+
+    <div class="card">
+        <div class="add-form">
+            <input type="text" id="lessonName" placeholder="Enter new lesson name...">
+            <input type="text" id="lessonSubject" placeholder="Subject (e.g., Math)">
+            <button id="addLessonBtn">Add Lesson</button>
+        </div>
+
+        <div class="stats">
+            <p>Progress</p>
+            <p id="progressLabel">0/0</p>
+        </div>
+        <div class="progress-bar">
+            <div id="progressBar"></div>
+        </div>
+
+        <div id="lessonList" class="lesson-list"></div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'lessons_data';
+
+const nameInput = document.getElementById('lessonName');
+const subjectInput = document.getElementById('lessonSubject');
+const addBtn = document.getElementById('addLessonBtn');
+const listEl = document.getElementById('lessonList');
+const progressLabel = document.getElementById('progressLabel');
+const progressBar = document.getElementById('progressBar');
+
+let lessons = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+function saveAndRender() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
+    render();
+    // Notify dashboard to update
+    if (window.parent) {
+        window.parent.postMessage({ type: 'lessons_updated' }, '*');
+    }
+}
+
+function addLesson() {
+    const name = nameInput.value.trim();
+    const subject = subjectInput.value.trim() || 'General';
+    if (!name) return;
+
+    lessons.push({
+        id: Date.now(),
+        name: name,
+        subject: subject,
+        done: false
+    });
+
+    nameInput.value = '';
+    subjectInput.value = '';
+    nameInput.focus();
+    saveAndRender();
+}
+
+function toggleDone(id) {
+    const lesson = lessons.find(l => l.id === id);
+    if (lesson) {
+        lesson.done = !lesson.done;
+        saveAndRender();
+    }
+}
+
+function deleteLesson(id) {
+    lessons = lessons.filter(l => l.id !== id);
+    saveAndRender();
+}
+
+function render() {
+    listEl.innerHTML = '';
+
+    if (lessons.length === 0) {
+        listEl.innerHTML = `<p class="empty-state">No lessons added yet. Add one to get started!</p>`;
+    } else {
+        lessons.forEach(lesson => {
+            const item = document.createElement('div');
+            item.className = `lesson-item ${lesson.done ? 'done' : ''}`;
+            item.innerHTML = `
+                <input type="checkbox" onchange="toggleDone(${lesson.id})" ${lesson.done ? 'checked' : ''}>
+                <span class="lesson-name">${lesson.name}</span>
+                <span class="lesson-subject">${lesson.subject}</span>
+                <button class="delete-btn" onclick="deleteLesson(${lesson.id})">
+                    <i data-lucide="trash-2" style="width:16px; height:16px;"></i>
+                </button>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    // Update stats
+    const total = lessons.length;
+    const done = lessons.filter(l => l.done).length;
+    const percentage = total > 0 ? (done / total) * 100 : 0;
+
+    progressLabel.textContent = `${done}/${total} Completed`;
+    progressBar.style.width = `${percentage}%`;
+
+    lucide.createIcons();
+}
+
+addBtn.addEventListener('click', addLesson);
+nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') subjectInput.focus();
+});
+subjectInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addLesson();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    render();
+    lucide.createIcons();
+});
+</script>
+
+</body>
+</html>
