@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — RangerMate</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" href="assets/images/favicon.png">
+<link rel="stylesheet" href="assets/css/theme.css">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; transition: background 0.25s ease, color 0.25s ease; }
 
   .fade-in  { animation: fadeIn 0.45s ease both; }
   .stagger-1 { animation-delay: 0.05s; }
@@ -21,19 +22,19 @@
   @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 
   /* Cards */
-  .card { background:#1a1b26; border:1px solid #2a2b3d; border-radius:16px; padding:20px; }
-  .card-sm { background:#1a1b26; border:1px solid #2a2b3d; border-radius:12px; padding:14px; }
+  .card { background: var(--bg-card); border:1px solid var(--border-color); border-radius:16px; padding:20px; transition: background 0.25s ease, border-color 0.25s ease; }
+  .card-sm { background: var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:14px; transition: background 0.25s ease, border-color 0.25s ease; }
 
   /* Stat pill */
-  .stat-pill { background:#6c5ce722; color:#6c5ce7; border-radius:8px; padding:3px 10px; font-size:11px; font-weight:700; }
+  .stat-pill { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); border-radius:8px; padding:3px 10px; font-size:11px; font-weight:700; }
 
   /* Progress bar */
-  .bar-track { background:#2a2b3d; border-radius:99px; height:6px; overflow:hidden; }
+  .bar-track { background: var(--border-color); border-radius:99px; height:6px; overflow:hidden; }
   .bar-fill  { height:6px; border-radius:99px; transition: width 0.7s cubic-bezier(.22,1,.36,1); }
 
   /* Flip card for greeting */
   .greeting-bg {
-    background: linear-gradient(135deg, #6c5ce7 0%, #00cec9 100%);
+    background: var(--gradient-greeting);
     border-radius:16px; padding:24px; position:relative; overflow:hidden;
   }
   .greeting-bg::after {
@@ -200,7 +201,7 @@
   <div class="dashboard-main-grid grid gap-4 mb-4 fade-in stagger-3" style="grid-template-columns: 1fr 1fr 1.5fr;">
 
     <!-- TO-DO overview -->
-    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('FEATURES/to-do.html')">
+    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('features/to-do.html')">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <div style="background:#6c5ce722; border-radius:8px; padding:6px;">
@@ -239,7 +240,7 @@
     </div>
 
     <!-- LESSONS overview -->
-    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('FEATURES/Lessons/lessons.html')">
+    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('features/lessons.html')">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <div style="background:#a29bfe22; border-radius:8px; padding:6px;">
@@ -267,7 +268,7 @@
     </div>
 
     <!-- Progress Tracker / Subject breakdown -->
-    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('FEATURES/progress_tracker.html')">
+    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('features/progress_tracker.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#00cec922; border-radius:8px; padding:6px;">
           <i data-lucide="bar-chart-2" style="width:14px;height:14px;color:#00cec9;"></i>
@@ -302,7 +303,7 @@
   <div class="dashboard-secondary-grid grid gap-4 mb-4 fade-in stagger-4" style="grid-template-columns: 1.5fr 1fr;">
 
     <!-- Recent Notes -->
-    <div class="card hover-card clickable-card" onclick="parent.loadPage('FEATURES/notes.html')">
+    <div class="card hover-card clickable-card" onclick="parent.loadPage('features/notes.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#a29bfe22; border-radius:8px; padding:6px;">
           <i data-lucide="file-text" style="width:14px;height:14px;color:#a29bfe;"></i>
@@ -315,7 +316,7 @@
     </div>
 
     <!-- Flashcards + Quiz hint -->
-    <div class="card hover-card clickable-card" onclick="parent.loadPage('FEATURES/flashcards.html')">
+    <div class="card hover-card clickable-card" onclick="parent.loadPage('features/flashcards.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#e1705522; border-radius:8px; padding:6px;">
           <i data-lucide="layers" style="width:14px;height:14px;color:#e17055;"></i>
@@ -327,7 +328,7 @@
       </div>
 
       <!-- Resources count -->
-      <div style="height:1px;background:#2a2b3d;margin:16px 0;" onclick="event.stopPropagation(); parent.loadPage('FEATURES/resources.html')">
+      <div style="height:1px;background:#2a2b3d;margin:16px 0;" onclick="event.stopPropagation(); parent.loadPage('features/resources.html')">
       <div class="flex items-center gap-2 mb-3">
         <div style="background:#00cec922; border-radius:8px; padding:6px;">
           <i data-lucide="book-open" style="width:14px;height:14px;color:#00cec9;"></i>
@@ -341,7 +342,7 @@
   </div>
 
   <!-- ── TODAY'S STUDY SESSIONS ── -->
-  <div class="card hover-card clickable-card fade-in stagger-5" onclick="parent.loadPage('FEATURES/progress_tracker.html')">
+  <div class="card hover-card clickable-card fade-in stagger-5" onclick="parent.loadPage('features/progress_tracker.html')">
     <div class="flex items-center gap-2 mb-3">
       <div style="background:#55efc422; border-radius:8px; padding:6px;">
         <i data-lucide="clock" style="width:14px;height:14px;color:#55efc4;"></i>

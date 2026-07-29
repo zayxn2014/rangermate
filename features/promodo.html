@@ -7,9 +7,10 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: var(--bg-main); color: var(--text-primary); transition: background 0.25s ease, color 0.25s ease; }
   .fade-in { animation: fadeIn 0.4s ease both; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   .stagger-1 { animation-delay: 0.05s; }

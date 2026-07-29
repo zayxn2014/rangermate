@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Library | RangerMate</title>
-<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="icon" type="image/png" href="../assets/images/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
 <style>
-    :root { --bg0: #0f1117; --bg1: #1a1b26; --bg2: #2a2b3d; --text: #f0eef6; --muted: #8b83a8; --accent: #00cec9; }
+    :root { --bg0: var(--bg-main); --bg1: var(--bg-card); --bg2: var(--border-color); --text: var(--text-primary); --muted: var(--text-secondary); --accent: var(--accent-secondary); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'DM Sans', sans-serif; background: var(--bg0); color: var(--text); padding: 24px; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg0); color: var(--text); padding: 24px; transition: background 0.25s ease, color 0.25s ease; }
     .shell { max-width: 900px; margin: 0 auto; }
     .header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
     .header i { color: var(--accent); }

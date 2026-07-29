@@ -7,22 +7,23 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'DM Sans', sans-serif; background: #0f1117; color: #f0eef6; display: flex; height: 100vh; overflow: hidden; }
+  body { margin: 0; font-family: 'DM Sans', sans-serif; background: var(--bg-main); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; transition: background 0.25s ease, color 0.25s ease; }
 
   /* Sidebar */
-  #sidebar { width: 260px; min-width: 260px; background: #1a1b26; border-right: 1px solid #2a2b3d; display: flex; flex-direction: column; }
+  #sidebar { width: 260px; min-width: 260px; background: var(--bg-card); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
   #notes-list { flex-grow: 1; overflow-y: auto; }
   #notes-list::-webkit-scrollbar { width: 4px; }
   #notes-list::-webkit-scrollbar-track { background: transparent; }
-  #notes-list::-webkit-scrollbar-thumb { background: #2a2b3d; border-radius: 4px; }
+  #notes-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
 
   /* Note items */
-  .note-item { padding: 14px 16px; cursor: pointer; border-bottom: 1px solid #2a2b3d; position: relative; transition: background 0.15s; }
-  .note-item:hover { background: #0f1117; }
-  .note-item.active { background: #0f1117; border-left: 3px solid #6c5ce7; padding-left: 13px; }
-  .note-item .note-title { font-size: 13px; font-weight: 600; color: #f0eef6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+  .note-item { padding: 14px 16px; cursor: pointer; border-bottom: 1px solid var(--border-color); position: relative; transition: background 0.15s; }
+  .note-item:hover { background: var(--bg-card-hover); }
+  .note-item.active { background: var(--bg-main); border-left: 3px solid var(--accent-primary); padding-left: 13px; }
+  .note-item .note-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
   .note-item .note-date { font-size: 11px; color: #8b83a8; }
   .note-item .note-preview { font-size: 11px; color: #4a4660; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 

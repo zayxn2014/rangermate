@@ -7,14 +7,15 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: 'DM Sans', sans-serif; margin: 0; background: #0f1117; color: #f0eef6; min-height: 100vh; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; transition: background 0.25s ease, color 0.25s ease; }
   .fade-in { animation: fadeIn 0.4s ease both; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   .stagger-1 { animation-delay: 0.05s; }
   .stagger-2 { animation-delay: 0.1s; }
-  input:focus { outline: none; border-color: #6c5ce7 !important; }
+  input:focus { outline: none; border-color: var(--accent-primary) !important; }
 
   /* Flip card */
   .flip-container { perspective: 1000px; height: 200px; }
@@ -29,13 +30,13 @@
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
     border-radius: 16px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 24px;
-    border: 1px solid #2a2b3d; overflow-y: auto;
+    border: 1px solid var(--border-color); overflow-y: auto;
   }
-  .flip-front { background: #1a1b26; }
-  .flip-back  { background: #1a1b26; transform: rotateY(180deg); border-color: #6c5ce7; }
+  .flip-front { background: var(--bg-card); color: var(--text-primary); }
+  .flip-back  { background: var(--bg-card); color: var(--text-primary); transform: rotateY(180deg); border-color: var(--accent-primary); }
 
   /* Rich Text Editor for Flashcards */
-  .rich-editor { min-height: 60px; padding: 8px 12px; border-radius: 8px; background: #0f1117; border: 1px solid #2a2b3d; font-size: 14px; }
+  .rich-editor { min-height: 60px; padding: 8px 12px; border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px; }
   .rich-editor:focus { outline: none; border-color: #6c5ce7; }
   .rich-editor:empty:before { content: attr(placeholder); color: #4a4660; }
 </style>

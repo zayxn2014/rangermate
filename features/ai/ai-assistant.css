@@ -2,32 +2,33 @@
 
 body {
   font-family: 'DM Sans', sans-serif;
-  background: #0f1117;
-  color: #f0eef6;
+  background: var(--bg-main);
+  color: var(--text-primary);
   height: 100vh;
   display: flex;
   overflow: hidden;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 /* ── Sidebar ── */
 #sidebar {
   width: 240px;
   min-width: 240px;
-  background: #1a1b26;
-  border-right: 1px solid #2a2b3d;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
 }
 
 .sidebar-top {
   padding: 20px 16px;
-  border-bottom: 1px solid #2a2b3d;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .sidebar-title {
   font-family: 'Fraunces', serif;
   font-size: 16px;
-  color: #f0eef6;
+  color: var(--text-primary);
   margin-bottom: 12px;
 }
 

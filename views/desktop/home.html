@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Home | RangerMate</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" href="../../assets/images/favicon.png">
 <!-- Icons -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
-
+<link rel="stylesheet" href="../../assets/css/theme.css">
 <style>
 body {
   margin: 0;
@@ -427,47 +427,47 @@ iframe.active {
 <div class="sidebar">
   <div class="logo">RangerMate</div>
   <ul class="menu">
-    <li onclick="loadPage('dashboard.html')">
+    <li onclick="loadPage('../../dashboard.html')">
       <i class="fas fa-home"></i>
       <span class="text">Dashboard</span>
     </li>
 
-    <li onclick="loadPage('FEATURES/Study_Planner/study_planner.html')">
+    <li onclick="loadPage('features/study_planner.html')">
       <i class="fas fa-calendar-check"></i>
       <span class="text">Study Planner</span>
     </li>
 
  
-    <li onclick="loadPage('FEATURES/Promodo/promodo.html')">
+    <li onclick="loadPage('features/promodo.html')">
       <i class="fas fa-hourglass-half"></i>
       <span class="text">Focus Timer</span>
     </li>
-    <li onclick="loadPage('FEATURES/Progress_Tracker/progress_tracker.html')">
+    <li onclick="loadPage('features/progress_tracker.html')">
       <i class="fas fa-chart-line"></i>
       <span class="text">Progress Tracker</span>
     </li>
-    <li onclick="loadPage('FEATURES/Notes/notes.html')">
+    <li onclick="loadPage('features/notes.html')">
       <i class="fas fa-note-sticky"></i>
       <span class="text">Notes</span>
     </li>
-    <li onclick="loadPage('FEATURES/Quiz/quiz.html')">
+    <li onclick="loadPage('features/quiz.html')">
       <i class="fas fa-circle-question"></i>
       <span class="text">Quiz</span>
     </li>
-    <li onclick="loadPage('FEATURES/Flashcards/flashcards.html')">
+    <li onclick="loadPage('features/flashcards.html')">
       <i class="fas fa-layer-group"></i>
       <span class="text">Flashcards</span>
     </li>
 
-    <li onclick="loadPage('FEATURES/AI/ai-assistant.html')">
+    <li onclick="loadPage('../../features/ai/ai-assistant.html')">
       <i class="fas fa-robot"></i>
       <span class="text">AI Study Assistant</span>
     </li>
-    <li onclick="loadPage('FEATURES/Study_Resource/resources.html')">
+    <li onclick="loadPage('features/resources.html')">
       <i class="fas fa-book-open"></i>
       <span class="text">Study Resources</span>
     </li>
-      <li onclick="loadPage('FEATURES/To-Do/to-do.html')">
+      <li onclick="loadPage('features/to-do.html')">
       <i class="fas fa-list-check"></i>
       <span class="text">To-Do</span>
     </li>
@@ -506,7 +506,7 @@ iframe.active {
       </button>
     </div>
   </div>
-  <iframe id="frame" src="dashboard.html" style="height: calc(100% - 60px);"></iframe>
+  <iframe id="frame" src="../../dashboard.html" style="height: calc(100% - 60px);"></iframe>
 </div>
 
 <!-- Notification drawer -->
@@ -523,7 +523,7 @@ iframe.active {
 <!-- Loader -->
 <div id="loader-overlay" class="loader-overlay">
     <div class="loader-content">
-        <img src="logo.png" alt="RangerMate Logo" class="loader-logo">
+        <img src="../../assets/images/logo.png" alt="RangerMate Logo" class="loader-logo">
         <p class="loader-text">Logging out...</p>
     </div>
 </div>
@@ -620,18 +620,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ─── Search Bar Interactivity ─── */
 const SEARCH_ITEMS = [
-  { name: 'Dashboard', page: 'dashboard.html', icon: 'fa-home', category: 'Overview' },
-  { name: 'Study Planner', page: 'FEATURES/study_planner.html', icon: 'fa-calendar-check', category: 'Planner' },
-  { name: 'Focus Timer (Pomodoro)', page: 'FEATURES/promodo.html', icon: 'fa-hourglass-half', category: 'Timer' },
-  { name: 'Progress Tracker', page: 'FEATURES/progress_tracker.html', icon: 'fa-chart-line', category: 'Analytics' },
-  { name: 'Notes', page: 'FEATURES/notes.html', icon: 'fa-note-sticky', category: 'Study' },
-  { name: 'Quiz', page: 'FEATURES/quiz.html', icon: 'fa-circle-question', category: 'Practice' },
-  { name: 'Flashcards', page: 'FEATURES/flashcards.html', icon: 'fa-layer-group', category: 'Practice' },
-  { name: 'AI Study Assistant', page: 'FEATURES/AI/ai-assistant.html', icon: 'fa-robot', category: 'AI' },
-  { name: 'Study Resources', page: 'FEATURES/resources.html', icon: 'fa-book-open', category: 'Vault' },
-  { name: 'To-Do List', page: 'FEATURES/to-do.html', icon: 'fa-list-check', category: 'Tasks' },
-  { name: 'Library', page: 'FEATURES/library.html', icon: 'fa-book', category: 'Vault' },
-  { name: 'Lessons', page: 'FEATURES/lessons.html', icon: 'fa-book-reader', category: 'Checklist' }
+  { name: 'Dashboard', page: '../../dashboard.html', icon: 'fa-home', category: 'Overview' },
+  { name: 'Study Planner', page: '../../features/study_planner.html', icon: 'fa-calendar-check', category: 'Planner' },
+  { name: 'Focus Timer (Pomodoro)', page: '../../features/promodo.html', icon: 'fa-hourglass-half', category: 'Timer' },
+  { name: 'Progress Tracker', page: '../../features/progress_tracker.html', icon: 'fa-chart-line', category: 'Analytics' },
+  { name: 'Notes', page: '../../features/notes.html', icon: 'fa-note-sticky', category: 'Study' },
+  { name: 'Quiz', page: '../../features/quiz.html', icon: 'fa-circle-question', category: 'Practice' },
+  { name: 'Flashcards', page: '../../features/flashcards.html', icon: 'fa-layer-group', category: 'Practice' },
+  { name: 'AI Study Assistant', page: '../../features/ai/ai-assistant.html', icon: 'fa-robot', category: 'AI' },
+  { name: 'Study Resources', page: '../../features/resources.html', icon: 'fa-book-open', category: 'Vault' },
+  { name: 'To-Do List', page: '../../features/to-do.html', icon: 'fa-list-check', category: 'Tasks' },
+  { name: 'Library', page: '../../features/library.html', icon: 'fa-book', category: 'Vault' },
+  { name: 'Lessons', page: '../../features/lessons.html', icon: 'fa-book-reader', category: 'Checklist' }
 ];
 
 const searchInput = document.getElementById('topbar-search-input');
