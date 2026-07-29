@@ -43,29 +43,145 @@
     padding-left: 16px;
     padding-right: 16px;
     z-index: 20;
+    position: relative;
+  }
+
+  /* Middle Search Bar */
+  .topbar-search-container {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    max-width: 38vw;
+    z-index: 80;
+  }
+
+  .topbar-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #0f1117;
+    border: 1px solid #2a2b3d;
+    border-radius: 18px;
+    padding: 5px 12px;
+    transition: all 0.2s ease;
+  }
+
+  .topbar-search-box:focus-within {
+    border-color: #6c5ce7;
+    box-shadow: 0 0 10px rgba(108, 92, 231, 0.3);
+  }
+
+  .topbar-search-box i {
+    color: #8b83a8;
+    font-size: 13px;
+  }
+
+  .topbar-search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f0eef6;
+    font-size: 12px;
+    font-family: inherit;
+    width: 100%;
+  }
+
+  .topbar-search-box input::placeholder {
+    color: #64748b;
+  }
+
+  .topbar-search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 6px;
+    background: #1a1b26;
+    border: 1px solid #2a2b3d;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    max-height: 280px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .topbar-search-results.active {
+    display: block;
+  }
+
+  .search-result-item {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #f0eef6;
+    cursor: pointer;
+    border-bottom: 1px solid #2a2b3d;
+  }
+
+  .search-result-item:hover {
+    background: #2a2b3d;
+    color: #a29bfe;
   }
   #app-title .dot { width: 8px; height: 8px; border-radius: 50%; background: #6c5ce7; box-shadow: 0 0 8px #6c5ce7; }
 
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
   }
-  .logout-btn {
-    background: none; border: none; color: #8b83a8;
-    font-size: 18px; cursor: pointer; transition: color 0.2s;
-    padding: 6px; display: flex;
-  }
-  .logout-btn i { width: 18px; height: 18px; }
-  .logout-btn:hover { color: #e74c3c; }
-  .logout-btn:active { color: #e74c3c; }
 
-  .theme-btn {
-    background: none; border: none; color: #8b83a8;
-    padding: 6px; display: flex;
+  .topbar-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #0f1117;
+    border: 1px solid #2a2b3d;
+    color: #8b83a8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0;
+    outline: none;
   }
-  .theme-btn:active { color: #fdcb6e; }
-  .theme-btn .sun-icon { display: none; }
+
+  .topbar-icon-btn:hover {
+    background: #2a2b3d;
+    color: #a29bfe;
+    border-color: #3b3d54;
+  }
+
+  .topbar-icon-btn svg, .topbar-icon-btn i {
+    width: 17px;
+    height: 17px;
+  }
+
+  .bell-wrapper {
+    position: relative;
+  }
+
+  #badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 15px;
+    height: 15px;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    border: 2px solid #1a1b26;
+  }
+  #badge.hidden { display: none; }
 
 
   .bell { position: relative; color: #8b83a8; padding: 6px; display: flex; }
@@ -170,17 +286,29 @@
 <!-- Top bar -->
 <div id="topbar">
   <img src="../favicon.png" alt="RangerMate Logo" style="height: 30px;">
+
+  <!-- Middle Search Bar -->
+  <div class="topbar-search-container">
+    <div class="topbar-search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b83a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="topbar-search-input" placeholder="Search tools..." autocomplete="off">
+    </div>
+    <div id="topbar-search-results" class="topbar-search-results"></div>
+  </div>
+
   <div class="topbar-actions">
-    <button id="theme-toggle-btn" class="theme-btn" title="Toggle Theme">
-      <i data-lucide="moon" class="moon-icon"></i>
-      <i data-lucide="sun" class="sun-icon"></i>
+    <button id="theme-toggle-btn" class="topbar-icon-btn" title="Toggle Theme">
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M22 12h-2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/></svg>
     </button>
-    <div class="bell" id="bell-btn">
-      <i data-lucide="bell"></i>
+    <div class="bell-wrapper">
+      <button id="bell-btn" class="topbar-icon-btn" title="Notifications">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
       <span id="badge" class="hidden">0</span>
     </div>
-    <button id="logout-btn" class="logout-btn" title="Logout">
-      <i data-lucide="log-out"></i>
+    <button id="logout-btn" class="topbar-icon-btn" title="Logout">
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
     </button>
   </div>
 </div>
@@ -387,6 +515,52 @@ applyTheme(savedTheme, frame);
 
 // Re-apply theme when iframe loads a new page
 frame.addEventListener('load', () => applyTheme(localStorage.getItem('rangermate_theme') || 'dark', frame));
+
+/* ── Search Bar Interactivity ── */
+const ALL_SEARCH_ITEMS = [...TABS, ...MORE];
+const searchInput = document.getElementById('topbar-search-input');
+const searchResults = document.getElementById('topbar-search-results');
+
+function filterSearch() {
+  const query = searchInput.value.trim().toLowerCase();
+  if (!query) {
+    searchResults.classList.remove('active');
+    searchResults.innerHTML = '';
+    return;
+  }
+
+  const matches = ALL_SEARCH_ITEMS.filter(item => item.label.toLowerCase().includes(query));
+
+  if (matches.length === 0) {
+    searchResults.innerHTML = '<div class="search-result-item" style="color:#8b83a8;cursor:default;">No features found</div>';
+  } else {
+    searchResults.innerHTML = matches.map(item => `
+      <div class="search-result-item" onclick="onSearchResultClick('${item.page}')">
+        <i data-lucide="${item.icon}" style="width:14px;height:14px;color:${item.color};"></i>
+        <span>${item.label}</span>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  searchResults.classList.add('active');
+}
+
+function onSearchResultClick(page) {
+  loadPage(page);
+  searchInput.value = '';
+  searchResults.classList.remove('active');
+}
+
+if (searchInput) {
+  searchInput.addEventListener('input', filterSearch);
+  searchInput.addEventListener('focus', filterSearch);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.topbar-search-container')) {
+      searchResults.classList.remove('active');
+    }
+  });
+}
 </script>
 <script src="../functions.js"></script>
 </body>

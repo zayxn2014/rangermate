@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <!-- Icons -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 
 <style>
 body {
@@ -27,42 +28,177 @@ body {
   justify-content: space-between;
   padding: 0 24px;
   color: white;
+  position: relative;
 }
+
+/* Middle Search Bar */
+.topbar-search-container {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  max-width: 40vw;
+  z-index: 80;
+}
+
+.topbar-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  padding: 6px 14px;
+  transition: all 0.2s ease;
+}
+
+.topbar-search-box:focus-within {
+  border-color: #6366f1;
+  background: #162032;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+}
+
+.topbar-search-box i {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.topbar-search-box input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f1f5f9;
+  font-size: 13px;
+  font-family: inherit;
+  width: 100%;
+}
+
+.topbar-search-box input::placeholder {
+  color: #64748b;
+}
+
+.topbar-search-box kbd {
+  background: #0f1729;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  color: #64748b;
+  font-family: monospace;
+}
+
+.topbar-search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  max-height: 320px;
+  overflow-y: auto;
+  display: none;
+}
+
+.topbar-search-results.active {
+  display: block;
+}
+
+.search-result-item {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #e2e8f0;
+  cursor: pointer;
+  border-bottom: 1px solid #2a2b3d;
+  transition: background 0.15s, color 0.15s;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item:hover {
+  background: #33415588;
+  color: #a5b4fc;
+}
+
+.search-result-item i {
+  width: 16px;
+  text-align: center;
+  color: #818cf8;
+}
+
+.search-result-cat {
+  margin-left: auto;
+  font-size: 10px;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
+}
+
+.topbar-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  outline: none;
+}
+
+.topbar-icon-btn:hover {
+  background: #334155;
+  color: #818cf8;
+  border-color: #475569;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.topbar-icon-btn svg, .topbar-icon-btn i {
+  width: 18px;
+  height: 18px;
 }
 
 .bell-wrapper {
   position: relative;
 }
 
-.bell {
-  font-size: 18px;
-  cursor: pointer;
+#badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #0f1729;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
 }
-
-.logout-btn {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  font-size: 18px;
-  cursor: pointer;
-  transition: color 0.2s;
-  padding: 0;
-}
-.logout-btn:hover {
-  color: #e74c3c;
-}
-
-.theme-btn {
-  background: none; border: none; color: #94a3b8;
-  font-size: 18px; cursor: pointer; transition: color 0.2s;
-  padding: 0; display: flex; align-items: center;
-}
-.theme-btn:hover { color: #fdcb6e; }
-.theme-btn .fa-sun { display: none; }
+#badge.hidden { display: none; }
 
 /* Sidebar */
 .sidebar {
@@ -345,16 +481,32 @@ iframe.active {
 <div class="main">
   <div class="topbar">
     <h3>RangerMate</h3>
+
+    <!-- Middle Search Bar -->
+    <div class="topbar-search-container">
+      <div class="topbar-search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="topbar-search-input" placeholder="Search features, notes, tasks..." autocomplete="off">
+        <kbd>⌘K</kbd>
+      </div>
+      <div id="topbar-search-results" class="topbar-search-results"></div>
+    </div>
+
     <div class="topbar-actions">
-      <button id="theme-toggle-btn" class="theme-btn" title="Toggle Theme">
-        <i class="fas fa-moon"></i><i class="fas fa-sun"></i>
+      <button id="theme-toggle-btn" class="topbar-icon-btn" title="Toggle Theme">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon"><path d="M12 3a6 6 0 0 0 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M22 12h-2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/></svg>
       </button>
+
       <div class="bell-wrapper">
-        <i class="fas fa-bell bell" id="bell-btn"></i>
+        <button id="bell-btn" class="topbar-icon-btn" title="Notifications">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
         <span id="badge" class="hidden">0</span>
       </div>
-      <button id="logout-btn" class="logout-btn" title="Logout">
-        <i class="fas fa-sign-out-alt"></i>
+
+      <button id="logout-btn" class="topbar-icon-btn" title="Logout">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
       </button>
     </div>
   </div>
@@ -493,6 +645,83 @@ applyTheme(savedTheme, frame);
 
 // Re-apply theme when iframe loads a new page
 frame.addEventListener('load', () => applyTheme(localStorage.getItem('rangermate_theme') || 'dark', frame));
+
+/* ─── Search Bar Interactivity ─── */
+const SEARCH_ITEMS = [
+  { name: 'Dashboard', page: 'dashboard.html', icon: 'fa-home', category: 'Overview' },
+  { name: 'Study Planner', page: 'FEATURES/study_planner.html', icon: 'fa-calendar-check', category: 'Planner' },
+  { name: 'Focus Timer (Pomodoro)', page: 'FEATURES/promodo.html', icon: 'fa-hourglass-half', category: 'Timer' },
+  { name: 'Progress Tracker', page: 'FEATURES/progress_tracker.html', icon: 'fa-chart-line', category: 'Analytics' },
+  { name: 'Notes', page: 'FEATURES/notes.html', icon: 'fa-note-sticky', category: 'Study' },
+  { name: 'Quiz', page: 'FEATURES/quiz.html', icon: 'fa-circle-question', category: 'Practice' },
+  { name: 'Flashcards', page: 'FEATURES/flashcards.html', icon: 'fa-layer-group', category: 'Practice' },
+  { name: 'AI Study Assistant', page: 'FEATURES/AI/ai-assistant.html', icon: 'fa-robot', category: 'AI' },
+  { name: 'Study Resources', page: 'FEATURES/resources.html', icon: 'fa-book-open', category: 'Vault' },
+  { name: 'To-Do List', page: 'FEATURES/to-do.html', icon: 'fa-list-check', category: 'Tasks' },
+  { name: 'Library', page: 'FEATURES/library.html', icon: 'fa-book', category: 'Vault' },
+  { name: 'Lessons', page: 'FEATURES/lessons.html', icon: 'fa-book-reader', category: 'Checklist' }
+];
+
+const searchInput = document.getElementById('topbar-search-input');
+const searchResults = document.getElementById('topbar-search-results');
+
+function filterSearch() {
+  const query = searchInput.value.trim().toLowerCase();
+  if (!query) {
+    searchResults.classList.remove('active');
+    searchResults.innerHTML = '';
+    return;
+  }
+
+  const matches = SEARCH_ITEMS.filter(item => 
+    item.name.toLowerCase().includes(query) || 
+    item.category.toLowerCase().includes(query)
+  );
+
+  if (matches.length === 0) {
+    searchResults.innerHTML = '<div class="search-result-item" style="color:#64748b;cursor:default;">No features found</div>';
+  } else {
+    searchResults.innerHTML = matches.map(item => `
+      <div class="search-result-item" onclick="onSearchResultClick('${item.page}')">
+        <i class="fas ${item.icon}"></i>
+        <span>${item.name}</span>
+        <span class="search-result-cat">${item.category}</span>
+      </div>
+    `).join('');
+  }
+
+  searchResults.classList.add('active');
+}
+
+function onSearchResultClick(page) {
+  loadPage(page);
+  searchInput.value = '';
+  searchResults.classList.remove('active');
+}
+
+if (searchInput) {
+  searchInput.addEventListener('input', filterSearch);
+  searchInput.addEventListener('focus', filterSearch);
+
+  // Close search when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.topbar-search-container')) {
+      searchResults.classList.remove('active');
+    }
+  });
+
+  // Shortcut key (Cmd+K or Ctrl+K)
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if (e.key === 'Escape') {
+      searchResults.classList.remove('active');
+      searchInput.blur();
+    }
+  });
+}
 </script>
 <script src="functions.js"></script>
 
