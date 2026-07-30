@@ -268,14 +268,19 @@
     </div>
 
     <!-- Progress Tracker / Subject breakdown -->
-    <div class="card hover-card clickable-card" style="grid-column: span 1;" onclick="parent.loadPage('features/progress_tracker.html')">
-      <div class="flex items-center gap-2 mb-3">
-        <div style="background:#00cec922; border-radius:8px; padding:6px;">
-          <i data-lucide="bar-chart-2" style="width:14px;height:14px;color:#00cec9;"></i>
+    <div class="card hover-card" style="grid-column: span 1;">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2 clickable-card" onclick="parent.loadPage('features/progress_tracker.html')">
+          <div style="background:#00cec922; border-radius:8px; padding:6px;">
+            <i data-lucide="bar-chart-2" style="width:14px;height:14px;color:#00cec9;"></i>
+          </div>
+          <span class="text-sm font-semibold" style="color:#f0eef6;">Study Progress</span>
         </div>
-        <span class="text-sm font-semibold" style="color:#f0eef6;">Study Progress</span>
+        <button onclick="parent.loadPage('features/report_generator.html')" class="text-xs px-2.5 py-1 rounded-md font-medium transition" style="background:#6c5ce722; color:#a29bfe; border:1px solid #6c5ce744;">
+          Report
+        </button>
       </div>
-      <div id="subject-bars" class="space-y-3">
+      <div id="subject-bars" class="space-y-3 clickable-card" onclick="parent.loadPage('features/progress_tracker.html')">
         <p class="text-xs text-center py-4" style="color:#4a4660;">No study sessions logged yet.</p>
       </div>
     </div>

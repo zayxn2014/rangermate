@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Report Generator — RangerMate</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      transition: background 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    .fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.10s; }
+    .stagger-3 { animation-delay: 0.15s; }
+
+    /* Custom Glass Cards */
+    .report-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .report-card-hover:hover {
+      border-color: rgba(108, 92, 231, 0.4);
+    }
+
+    .bar-fill {
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .report-card {
+        border: 1px solid #ddd !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .print-text-dark {
+        color: #111 !important;
+      }
+      .print-border {
+        border-color: #eee !important;
+      }
+    }
+
+    /* Pulse animation for report loading state */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 15px rgba(108, 92, 231, 0.4)); }
+      50% { opacity: 0.6; filter: drop-shadow(0 0 5px rgba(108, 92, 231, 0.1)); }
+    }
+    .loading-pulse { animation: pulseGlow 1.8s infinite ease-in-out; }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto p-4 md:p-8" style="background: var(--bg-main);">
+    
+    <!-- Top Header Banner (No Print) -->
+    <div class="max-w-4xl mx-auto mb-6 fade-in no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl" 
+           style="background: linear-gradient(135deg, rgba(108, 92, 231, 0.15) 0%, rgba(0, 206, 201, 0.1) 100%); border: 1px solid var(--border-color);">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1.5" 
+                  style="background: rgba(108, 92, 231, 0.2); color: #a29bfe;">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI-Powered Analytics
+            </span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold" style="font-family: 'Fraunces', serif; color: var(--text-primary);">
+            Study Report Generator
+          </h1>
+          <p class="text-sm mt-1" style="color: var(--text-secondary);">
+            Generate comprehensive, data-driven study progress reports with actionable insights and performance analytics.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="window.parent ? window.parent.loadPage('features/progress_tracker.html') : window.location.href='progress_tracker.html'"
+                  class="px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2"
+                  style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Tracker
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Control Panel (No Print) -->
+    <div class="max-w-4xl mx-auto mb-8 fade-in stagger-1 no-print">
+      <div class="report-card">
+        <h2 class="text-sm font-semibold mb-4 uppercase tracking-wider flex items-center gap-2" style="color: var(--text-secondary);">
+          <i data-lucide="sliders" class="w-4 h-4 style='color:#6c5ce7'"></i> Report Parameters
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Timeframe Selector -->
+          <div>
+            <label for="filter-timeframe" class="block text-xs mb-1.5 font-medium" style="color: var(--text-secondary);">Timeframe</label>
+            <select id="filter-timeframe" class="w-full rounded-xl px-3 py-2.5 text-sm" style="background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color);">
+              <option value="all">All Time</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="month">This Month</option>
+            </select>
+          </div>
+
+          <!-- Subject Selector -->
+          <div>
+            <label for="filter-subject" class="block text-xs mb-1.5 font-medium" style="color: var(--text-secondary);">Subject Focus</label>
+            <select id="filter-subject" class="w-full rounded-xl px-3 py-2.5 text-sm" style="background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color);">
+              <option value="all">All Subjects</option>
+            </select>
+          </div>
+
+          <!-- Generate Action Button -->
+          <div class="flex items-end">
+            <button id="btn-generate-report" onclick="handleGenerateReport()" 
+                    class="w-full py-2.5 px-5 rounded-xl text-sm font-semibold text-white transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg"
+                    style="background: linear-gradient(135deg, #6c5ce7 0%, #00cec9 100%); box-shadow: 0 4px 20px rgba(108, 92, 231, 0.35);">
+              <i data-lucide="file-badge-2" class="w-4 h-4"></i>
+              <span id="btn-generate-text">Generate Study Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State Container -->
+    <div id="loading-state" class="max-w-4xl mx-auto my-12 text-center py-12 px-6 report-card no-print" style="display: none;">
+      <div class="inline-flex p-4 rounded-full mb-4 loading-pulse" style="background: rgba(108, 92, 231, 0.2); color: #6c5ce7;">
+        <i data-lucide="sparkles" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-xl font-bold mb-2" style="font-family: 'Fraunces', serif;">Generating Your Custom Report...</h3>
+      <p id="loading-step-text" class="text-sm text-gray-400 mb-6">Analyzing study session history & subject logs...</p>
+
+      <!-- Progress bar -->
+      <div class="w-full max-w-md mx-auto rounded-full h-2 overflow-hidden" style="background: rgba(255,255,255,0.08);">
+        <div id="loading-bar" class="h-full rounded-full transition-all duration-300" style="width: 15%; background: linear-gradient(90deg, #6c5ce7, #00cec9);"></div>
+      </div>
+    </div>
+
+    <!-- Generated Report Container -->
+    <div id="report-output" class="max-w-4xl mx-auto space-y-6 fade-in stagger-2" style="display: none;">
+
+      <!-- Report Utility Action Bar (No Print) -->
+      <div class="flex items-center justify-between bg-card p-4 rounded-2xl border no-print" style="background: var(--bg-card); border-color: var(--border-color);">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-medium" style="color: var(--text-secondary);">Report Ready</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyReportSummary()" class="px-3.5 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5" style="background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary);">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Summary
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white transition flex items-center gap-1.5 shadow" style="background: #6c5ce7;">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / PDF Export
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN REPORT DOCUMENT PRINTABLE CONTAINER -->
+      <div id="printable-report" class="report-card p-6 md:p-8 space-y-8">
+        
+        <!-- Report Document Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-6 gap-4 print-border" style="border-color: var(--border-color);">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded" style="background: rgba(108, 92, 231, 0.15); color: #a29bfe;">Official RangerMate Report</span>
+              <span id="report-date-badge" class="text-xs" style="color: var(--text-secondary);">Generated Today</span>
+            </div>
+            <h2 id="report-student-title" class="text-2xl font-bold" style="font-family: 'Fraunces', serif;">
+              Comprehensive Study Analytics
+            </h2>
+            <p id="report-meta-subtitle" class="text-xs mt-1" style="color: var(--text-secondary);">
+              Coverage: All Time • All Subjects
+            </p>
+          </div>
+
+          <!-- Overall Performance Score Card -->
+          <div class="flex items-center gap-4 p-4 rounded-2xl" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color);">
+            <div class="text-center">
+              <p class="text-xs uppercase font-semibold tracking-wider" style="color: var(--text-secondary);">Study Score</p>
+              <div class="flex items-baseline justify-center gap-1">
+                <span id="score-number" class="text-3xl font-extrabold" style="color: #00cec9;">88</span>
+                <span class="text-xs text-gray-400">/100</span>
+              </div>
+            </div>
+            <div class="w-px h-10" style="background: var(--border-color);"></div>
+            <div class="text-center">
+              <p class="text-xs uppercase font-semibold tracking-wider" style="color: var(--text-secondary);">Grade</p>
+              <span id="score-grade-badge" class="inline-block px-3 py-0.5 rounded-lg text-lg font-black" style="background: rgba(0, 206, 201, 0.2); color: #00cec9;">A+</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Summary Grid -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--text-secondary);">
+            Key Performance Indicators
+          </h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl text-center" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color);">
+              <i data-lucide="clock" class="w-4 h-4 mx-auto mb-1" style="color: #a29bfe;"></i>
+              <p class="text-xs" style="color: var(--text-secondary);">Total Study Time</p>
+              <p id="metric-total-hours" class="text-xl font-bold mt-1" style="color: var(--text-primary);">0.0 hrs</p>
+            </div>
+
+            <div class="p-4 rounded-xl text-center" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color);">
+              <i data-lucide="book-open" class="w-4 h-4 mx-auto mb-1" style="color: #00cec9;"></i>
+              <p class="text-xs" style="color: var(--text-secondary);">Logged Sessions</p>
+              <p id="metric-total-sessions" class="text-xl font-bold mt-1" style="color: var(--text-primary);">0</p>
+            </div>
+
+            <div class="p-4 rounded-xl text-center" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color);">
+              <i data-lucide="timer" class="w-4 h-4 mx-auto mb-1" style="color: #fdcb6e;"></i>
+              <p class="text-xs" style="color: var(--text-secondary);">Avg Session Length</p>
+              <p id="metric-avg-session" class="text-xl font-bold mt-1" style="color: var(--text-primary);">0 min</p>
+            </div>
+
+            <div class="p-4 rounded-xl text-center" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color);">
+              <i data-lucide="check-circle-2" class="w-4 h-4 mx-auto mb-1" style="color: #55efc4;"></i>
+              <p class="text-xs" style="color: var(--text-secondary);">Tasks Completed</p>
+              <p id="metric-task-rate" class="text-xl font-bold mt-1" style="color: var(--text-primary);">0%</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject Time Breakdown -->
+        <div class="border-t pt-6 print-border" style="border-color: var(--border-color);">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">
+              Subject Time Distribution
+            </h3>
+            <span id="subject-count-tag" class="text-xs" style="color: var(--text-secondary);">0 Subjects Logged</span>
+          </div>
+
+          <div id="subject-report-bars" class="space-y-3">
+            <!-- Dynamic Subject Bars rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Study Habits & Efficiency Insights -->
+        <div class="border-t pt-6 print-border" style="border-color: var(--border-color);">
+          <h3 class="text-xs font-bold uppercase tracking-wider mb-4" style="color: var(--text-secondary);">
+            Study Pattern & Efficiency Analysis
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <div class="p-4 rounded-xl border" style="background: rgba(255, 255, 255, 0.02); border-color: var(--border-color);">
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+                <h4 class="text-xs font-semibold" style="color: var(--text-primary);">Session Stamina</h4>
+              </div>
+              <p id="insight-stamina" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Analyzing session lengths...
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border" style="background: rgba(255, 255, 255, 0.02); border-color: var(--border-color);">
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="calendar" class="w-4 h-4 text-indigo-400"></i>
+                <h4 class="text-xs font-semibold" style="color: var(--text-primary);">Study Consistency</h4>
+              </div>
+              <p id="insight-consistency" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Evaluating study frequency...
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border" style="background: rgba(255, 255, 255, 0.02); border-color: var(--border-color);">
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="layers" class="w-4 h-4 text-teal-400"></i>
+                <h4 class="text-xs font-semibold" style="color: var(--text-primary);">Feature Engagement</h4>
+              </div>
+              <p id="insight-features" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Scanning notes, flashcards & tasks...
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- AI Personal Action Plan & Recommendations -->
+        <div class="p-5 rounded-2xl border" style="background: linear-gradient(135deg, rgba(108, 92, 231, 0.08) 0%, rgba(0, 206, 201, 0.05) 100%); border-color: rgba(108, 92, 231, 0.3);">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="lightbulb" class="w-4 h-4" style="color: #fdcb6e;"></i>
+            <h3 class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-primary);">
+              Personalized Recommendations & Action Plan
+            </h3>
+          </div>
+          
+          <ul id="recommendations-list" class="space-y-2.5 text-xs leading-relaxed" style="color: var(--text-primary);">
+            <!-- Dynamic bullets inserted via JS -->
+          </ul>
+        </div>
+
+        <!-- Report Footer -->
+        <div class="text-center pt-4 border-t print-border text-xs" style="border-color: var(--border-color); color: var(--text-secondary);">
+          Report compiled automatically by <strong style="color: var(--text-primary);">RangerMate Study Suite</strong>. Keep up the continuous learning!
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast-notif" class="fixed bottom-6 right-6 px-4 py-3 rounded-xl text-xs font-semibold text-white shadow-2xl transition-all duration-300 transform translate-y-12 opacity-0 z-50 flex items-center gap-2"
+       style="background: #6c5ce7;">
+    <i data-lucide="check-circle" class="w-4 h-4"></i>
+    <span id="toast-text">Notification message</span>
+  </div>
+
+  <script>
+    const SUBJECT_COLORS = ['#6c5ce7','#00cec9','#e17055','#fdcb6e','#55efc4','#a29bfe','#fab1a0','#81ecec'];
+
+    // Global state
+    let rawSessions = [];
+    let rawTasks = [];
+    let rawFlashcards = [];
+    let rawNotes = [];
+    let userProfile = {};
+
+    function loadDataFromStorage() {
+      rawSessions = JSON.parse(localStorage.getItem('studyData') || '[]');
+      rawTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+      rawFlashcards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+      rawNotes = JSON.parse(localStorage.getItem('topic-notes') || '[]');
+      userProfile = JSON.parse(localStorage.getItem('rangermate_user_profile') || '{}');
+      
+      populateSubjectDropdown();
+    }
+
+    function populateSubjectDropdown() {
+      const subjectSelect = document.getElementById('filter-subject');
+      const subjects = [...new Set(rawSessions.map(s => s.subject).filter(Boolean))];
+      
+      // Preserve first "All Subjects" option
+      subjectSelect.innerHTML = '<option value="all">All Subjects</option>';
+      subjects.forEach(subj => {
+        const opt = document.createElement('option');
+        opt.value = subj;
+        opt.textContent = subj;
+        subjectSelect.appendChild(opt);
+      });
+    }
+
+    function filterSessions(timeframe, subjectFilter) {
+      let filtered = [...rawSessions];
+      const now = new Date();
+
+      if (timeframe === '7d') {
+        const cutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        filtered = filtered.filter(s => new Date(s.date) >= cutoff);
+      } else if (timeframe === '30d') {
+        const cutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        filtered = filtered.filter(s => new Date(s.date) >= cutoff);
+      } else if (timeframe === 'month') {
+        filtered = filtered.filter(s => {
+          const d = new Date(s.date);
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        });
+      }
+
+      if (subjectFilter !== 'all') {
+        filtered = filtered.filter(s => s.subject === subjectFilter);
+      }
+
+      return filtered;
+    }
+
+    function handleGenerateReport() {
+      const loadingState = document.getElementById('loading-state');
+      const reportOutput = document.getElementById('report-output');
+      const btnText = document.getElementById('btn-generate-text');
+
+      btnText.textContent = 'Generating...';
+      loadingState.style.display = 'block';
+      reportOutput.style.display = 'none';
+
+      const loadingBar = document.getElementById('loading-bar');
+      const stepText = document.getElementById('loading-step-text');
+
+      // Sequence animation for report build
+      setTimeout(() => {
+        loadingBar.style.width = '45%';
+        stepText.textContent = 'Calculating study stamina & productivity metrics...';
+      }, 300);
+
+      setTimeout(() => {
+        loadingBar.style.width = '80%';
+        stepText.textContent = 'Building AI-driven study recommendations...';
+      }, 650);
+
+      setTimeout(() => {
+        loadingBar.style.width = '100%';
+        buildReport();
+        loadingState.style.display = 'none';
+        reportOutput.style.display = 'block';
+        btnText.textContent = 'Re-generate Study Report';
+        lucide.createIcons();
+      }, 950);
+    }
+
+    function buildReport() {
+      const tf = document.getElementById('filter-timeframe').value;
+      const sf = document.getElementById('filter-subject').value;
+
+      const sessions = filterSessions(tf, sf);
+      
+      // Update Header Metadata
+      const name = userProfile.name || 'RangerMate Learner';
+      document.getElementById('report-student-title').textContent = `${name}'s Study Report`;
+      document.getElementById('report-date-badge').textContent = `Generated ${new Date().toLocaleDateString()}`;
+
+      const tfLabels = { all: 'All Time', '7d': 'Last 7 Days', '30d': 'Last 30 Days', month: 'This Month' };
+      const sfLabel = sf === 'all' ? 'All Subjects' : sf;
+      document.getElementById('report-meta-subtitle').textContent = `Timeframe: ${tfLabels[tf]} • Subject Focus: ${sfLabel}`;
+
+      // Calculate Metrics
+      const totalMinutes = sessions.reduce((acc, s) => acc + (s.minutes || 0), 0);
+      const totalHours = (totalMinutes / 60).toFixed(1);
+      const totalSessions = sessions.length;
+      const avgSessionMin = totalSessions > 0 ? Math.round(totalMinutes / totalSessions) : 0;
+
+      // Tasks Metrics
+      const completedTasks = rawTasks.filter(t => t.completed).length;
+      const totalTasks = rawTasks.length;
+      const taskRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+      document.getElementById('metric-total-hours').textContent = `${totalHours} hrs`;
+      document.getElementById('metric-total-sessions').textContent = totalSessions;
+      document.getElementById('metric-avg-session').textContent = `${avgSessionMin} min`;
+      document.getElementById('metric-task-rate').textContent = `${taskRate}%`;
+
+      // Study Score Algorithm
+      let score = 50; // base score
+      if (totalHours >= 5) score += 15;
+      else if (totalHours >= 2) score += 10;
+
+      if (totalSessions >= 10) score += 15;
+      else if (totalSessions >= 4) score += 10;
+
+      if (taskRate >= 75) score += 10;
+      else if (taskRate >= 40) score += 5;
+
+      if (rawFlashcards.length > 0 || rawNotes.length > 0) score += 10;
+
+      score = Math.min(100, Math.max(20, score));
+
+      let grade = 'B';
+      let gradeColor = '#00cec9';
+      if (score >= 90) { grade = 'A+'; gradeColor = '#00cec9'; }
+      else if (score >= 80) { grade = 'A'; gradeColor = '#55efc4'; }
+      else if (score >= 70) { grade = 'B+'; gradeColor = '#a29bfe'; }
+      else if (score >= 60) { grade = 'B'; gradeColor = '#fdcb6e'; }
+      else { grade = 'C'; gradeColor = '#e17055'; }
+
+      document.getElementById('score-number').textContent = score;
+      document.getElementById('score-number').style.color = gradeColor;
+      const gradeBadge = document.getElementById('score-grade-badge');
+      gradeBadge.textContent = grade;
+      gradeBadge.style.color = gradeColor;
+      gradeBadge.style.background = gradeColor + '22';
+
+      // Subject Distribution Bars
+      renderSubjectBars(sessions);
+
+      // Render Pattern Insights
+      renderInsights(sessions, avgSessionMin);
+
+      // Render Recommendations
+      renderRecommendations(sessions, totalHours, taskRate);
+    }
+
+    function renderSubjectBars(sessions) {
+      const container = document.getElementById('subject-report-bars');
+      const countTag = document.getElementById('subject-count-tag');
+
+      if (!sessions.length) {
+        countTag.textContent = '0 Subjects Logged';
+        container.innerHTML = `
+          <div class="text-center py-6 border rounded-xl" style="background: rgba(255,255,255,0.01); border-color: var(--border-color);">
+            <p class="text-xs" style="color: var(--text-secondary);">No study sessions logged for the selected filter.</p>
+          </div>`;
+        return;
+      }
+
+      const bySubject = {};
+      sessions.forEach(s => {
+        bySubject[s.subject] = (bySubject[s.subject] || 0) + (s.minutes || 0);
+      });
+
+      const entries = Object.entries(bySubject).sort((a, b) => b[1] - a[1]);
+      const maxMin = Math.max(...entries.map(e => e[1])) || 1;
+      const allSubjList = entries.map(e => e[0]);
+
+      countTag.textContent = `${entries.length} Subject${entries.length > 1 ? 's' : ''} Tracked`;
+
+      container.innerHTML = entries.map(([subj, mins]) => {
+        const pct = Math.round((mins / maxMin) * 100);
+        const color = SUBJECT_COLORS[allSubjList.indexOf(subj) % SUBJECT_COLORS.length];
+        const hrs = (mins / 60).toFixed(1);
+
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-semibold" style="color: var(--text-primary);">${subj}</span>
+              <span style="color: var(--text-secondary);">${mins} mins (${hrs} hrs)</span>
+            </div>
+            <div class="w-full rounded-full h-2 overflow-hidden" style="background: rgba(255,255,255,0.06);">
+              <div class="bar-fill h-2 rounded-full" style="width: ${pct}%; background: ${color};"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderInsights(sessions, avgSessionMin) {
+      const staminaEl = document.getElementById('insight-stamina');
+      const consistencyEl = document.getElementById('insight-consistency');
+      const featuresEl = document.getElementById('insight-features');
+
+      if (avgSessionMin >= 45) {
+        staminaEl.textContent = `Excellent focus! Your average session length is ${avgSessionMin} minutes, indicating high deep-work endurance.`;
+      } else if (avgSessionMin >= 25) {
+        staminaEl.textContent = `Balanced pace. Average session duration of ${avgSessionMin} minutes aligns well with standard Pomodoro cycles.`;
+      } else if (sessions.length > 0) {
+        staminaEl.textContent = `Short bursts detected (${avgSessionMin} min avg). Consider trying 30-minute block sessions to increase flow state.`;
+      } else {
+        staminaEl.textContent = `No study sessions recorded yet to calculate stamina.`;
+      }
+
+      if (sessions.length >= 10) {
+        consistencyEl.textContent = `Strong routine! You have logged ${sessions.length} study sessions, demonstrating high academic momentum.`;
+      } else if (sessions.length >= 3) {
+        consistencyEl.textContent = `Good start with ${sessions.length} sessions logged. Aim for regular daily logging to maintain momentum.`;
+      } else {
+        consistencyEl.textContent = `Log more sessions in Progress Tracker to unlock detailed consistency analytics.`;
+      }
+
+      const flashcardCount = rawFlashcards.length;
+      const noteCount = rawNotes.length;
+      featuresEl.textContent = `Active user of RangerMate tools: ${flashcardCount} flashcard sets and ${noteCount} note topics created.`;
+    }
+
+    function renderRecommendations(sessions, totalHours, taskRate) {
+      const list = document.getElementById('recommendations-list');
+      const recs = [];
+
+      if (sessions.length === 0) {
+        recs.push(`Start logging your daily study sessions in the <strong>Progress Tracker</strong> to unlock personalized AI insights.`);
+        recs.push(`Create your first flashcard deck in <strong>Flashcards</strong> to reinforce active recall learning.`);
+        recs.push(`Set up structured tasks in the <strong>To-Do</strong> list for better daily goal tracking.`);
+      } else {
+        if (totalHours < 5) {
+          recs.push(`⚡ <strong>Increase Daily Time:</strong> You've logged ${totalHours} hours. Increasing daily study blocks by 20 minutes can significantly boost retention.`);
+        } else {
+          recs.push(`🔥 <strong>Maintain High Momentum:</strong> Great progress with ${totalHours} total study hours! Keep using Pomodoro breaks to prevent burnout.`);
+        }
+
+        if (taskRate < 60 && rawTasks.length > 0) {
+          recs.push(`📋 <strong>Task Completion Focus:</strong> Your task completion rate is ${taskRate}%. Break larger study objectives into bite-sized sub-tasks.`);
+        }
+
+        if (rawNotes.length === 0) {
+          recs.push(`📝 <strong>Use Topic Notes:</strong> Add notes for key takeaways after your study sessions in the <strong>Notes</strong> tab.`);
+        }
+
+        recs.push(`🎯 <strong>Active Recall Strategy:</strong> Review your lowest-studied subject using 15-minute daily quiz sessions.`);
+      }
+
+      list.innerHTML = recs.map(r => `
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-400 font-bold">•</span>
+          <span>${r}</span>
+        </li>`).join('');
+    }
+
+    function copyReportSummary() {
+      const student = userProfile.name || 'RangerMate Learner';
+      const hours = document.getElementById('metric-total-hours').textContent;
+      const sessions = document.getElementById('metric-total-sessions').textContent;
+      const score = document.getElementById('score-number').textContent;
+      const grade = document.getElementById('score-grade-badge').textContent;
+
+      const summaryText = `RangerMate Study Report for ${student}\nScore: ${score}/100 (Grade ${grade})\nTotal Study Time: ${hours}\nTotal Sessions: ${sessions}\nGenerated: ${new Date().toLocaleDateString()}`;
+
+      navigator.clipboard.writeText(summaryText).then(() => {
+        showToast('Report summary copied to clipboard!');
+      }).catch(() => {
+        showToast('Summary copied!');
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notif');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('translate-y-12', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-12', 'opacity-0');
+      }, 2600);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDataFromStorage();
+      lucide.createIcons();
+      // Generate default view immediately
+      handleGenerateReport();
+    });
+  </script>
+</body>
+</html>

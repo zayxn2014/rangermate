@@ -24,13 +24,14 @@
  </head>
  <body class="h-full" style="font-family: 'DM Sans', sans-serif; margin: 0;">
   <div id="app" class="h-full w-full overflow-auto" style="background: var(--bg-main);"><!-- Header -->
-   <div class="px-5 pt-6 pb-4 fade-in">
-    <div class="flex items-center gap-3 mb-1">
-
-     <h1 id="app-title" class="text-xl font-bold" style="font-family: 'Fraunces', serif; color: #f0eef6;">Study Progress Tracker</h1>
-    </div>
-   
-   </div><!-- Stats Row -->
+    <div class="px-5 pt-6 pb-4 fade-in flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <h1 id="app-title" class="text-xl font-bold" style="font-family: 'Fraunces', serif; color: #f0eef6;">Study Progress Tracker</h1>
+     </div>
+     <button onclick="window.location.href='report_generator.html'" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all" style="background: linear-gradient(135deg, #6c5ce7 0%, #00cec9 100%); color: #fff;">
+       <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Generate Report
+     </button>
+    </div><!-- Stats Row -->
    <div class="px-5 mb-4 fade-in stagger-1">
     <div class="grid grid-cols-3 gap-3">
      <div class="rounded-xl p-3 text-center" style="background: #1a1b26; border: 1px solid #2a2b3d;">
