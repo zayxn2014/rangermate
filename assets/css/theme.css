@@ -6,7 +6,7 @@
 :root,
 [data-theme="dark"] {
   --bg-main: #0f1117;
-  --bg-topbar: #0f1729;
+  --bg-topbar: #131722;
   --bg-sidebar: #131722;
   --bg-card: #1a1b26;
   --bg-card-hover: #222436;
@@ -39,7 +39,7 @@
 /* 2. CRISP LIGHT MODE */
 [data-theme="light"] {
   --bg-main: #f8fafc;
-  --bg-topbar: #ffffff;
+  --bg-topbar: #f1f5f9;
   --bg-sidebar: #f1f5f9;
   --bg-card: #ffffff;
   --bg-card-hover: #f8fafc;
@@ -72,7 +72,7 @@
 /* 3. EMERALD FOREST (Nature Focus) */
 [data-theme="emerald"] {
   --bg-main: #061e14;
-  --bg-topbar: #092a1c;
+  --bg-topbar: #072418;
   --bg-sidebar: #072418;
   --bg-card: #0d3826;
   --bg-card-hover: #124530;
@@ -105,7 +105,7 @@
 /* 4. CYBERPUNK NEON */
 [data-theme="cyberpunk"] {
   --bg-main: #090614;
-  --bg-topbar: #0f0921;
+  --bg-topbar: #0b071a;
   --bg-sidebar: #0b071a;
   --bg-card: #160f30;
   --bg-card-hover: #1f1642;
@@ -138,7 +138,7 @@
 /* 5. WARM SAND / MINIMALIST */
 [data-theme="sand"] {
   --bg-main: #fdfbf7;
-  --bg-topbar: #f8f4ec;
+  --bg-topbar: #f3ece0;
   --bg-sidebar: #f3ece0;
   --bg-card: #ffffff;
   --bg-card-hover: #faf6f0;
@@ -184,7 +184,7 @@ body {
 
 /* Standardized topbar & sidebar */
 .topbar {
-  background-color: var(--bg-topbar) !important;
+  background-color: var(--bg-sidebar) !important;
   border-bottom-color: var(--border-color) !important;
 }
 
