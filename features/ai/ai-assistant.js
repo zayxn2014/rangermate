@@ -1,5 +1,5 @@
 // ── CONFIG ──────────────────────────────────────────────
-const OPENAI_API_KEY = 'sk-REDACTED_OPENAI_API_KEY'; // Replace with your key
+const BACKEND_API_URL = 'http://localhost:5050/api/chat';
 const MODEL = 'gpt-4o-mini';
 const SYSTEM_PROMPT = `
 You are RM AI.
@@ -189,11 +189,10 @@ async function sendMessage() {
   showTyping();
 
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch(BACKEND_API_URL, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENAI_API_KEY}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         model: MODEL,

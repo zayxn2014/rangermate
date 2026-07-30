@@ -148,6 +148,10 @@ function addResource() {
 
   document.getElementById('title').value = '';
   document.getElementById('link').value = '';
+
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: `📎 Resource saved: "${title}" (${type})`, category: 'Vault' }, '*');
+  }
 }
 
 function deleteResource(index) {

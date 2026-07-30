@@ -137,6 +137,9 @@ function createNewNote() {
   notes.unshift({ id, topic: '', content: '', date: new Date().toLocaleDateString() });
   save();
   loadNote(id);
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: '📝 New study note created!', category: 'Study' }, '*');
+  }
 }
 
 function loadNote(id) {

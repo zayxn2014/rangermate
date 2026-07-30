@@ -137,6 +137,9 @@ function addCard() {
   showingAnswer = false;
   save();
   updateCard();
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: '🎴 New flashcard added to study deck!', category: 'Study' }, '*');
+  }
 }
 
 function updateCard() {

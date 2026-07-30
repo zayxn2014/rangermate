@@ -168,6 +168,11 @@ function startTimer() {
       if (isFocus) sessionCount++;
       document.getElementById('session-count').textContent = sessionCount;
 
+      const notifMsg = isFocus ? '☕ Focus session finished! Take a 5-minute break.' : '⚡ Break time finished! Ready to start focus session.';
+      if (window.parent) {
+        window.parent.postMessage({ type: 'notify', message: notifMsg }, '*');
+      }
+
       isFocus = !isFocus;
       totalSeconds = (isFocus ? focusMinutes : breakMinutes) * 60;
       timeLeft = totalSeconds;

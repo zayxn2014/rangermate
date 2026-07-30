@@ -8,6 +8,7 @@
 <!-- Icons -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<script src="../../assets/js/real_notifier.js"></script>
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <style>
 body {
@@ -566,7 +567,7 @@ document.getElementById('notif-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'notif-overlay') document.getElementById('notif-overlay').classList.remove('open');
 });
 
-function addNotification(message) {
+function addNotification(message, title = 'RangerMate', sound = 'Glass') {
   if (!message) return;
   const time = new Date().toLocaleString();
   window.notifications.unshift({ message, time, read: false });
@@ -574,6 +575,11 @@ function addNotification(message) {
     window.notifications.pop();
   }
   saveAndRenderNotifications();
+
+  // Trigger REAL macOS Native Desktop Notification popup with sound
+  if (typeof sendRealNotification === 'function') {
+    sendRealNotification(title, message, sound);
+  }
 }
 
 function saveAndRenderNotifications() {
@@ -612,11 +618,6 @@ window.addEventListener('message', (event) => {
 document.getElementById('clear-notifs-btn').onclick = clearNotifications;
 // Initial render on load
 renderNotifications();
-
-// Example: Send a test notification when the app loads
-document.addEventListener('DOMContentLoaded', () => {
-    addNotification('Welcome to RangerMate!');
-});
 
 /* ─── Search Bar Interactivity ─── */
 const SEARCH_ITEMS = [

@@ -189,6 +189,13 @@ function showQuestion() {
     hide('question-box');
     document.getElementById('final-score').textContent = `${score} / 5`;
     show('play-again');
+    if (window.parent) {
+      window.parent.postMessage({
+        type: 'notify',
+        message: `🎯 Quiz completed (${currentCategory})! Score: ${score}/5`,
+        category: 'Study'
+      }, '*');
+    }
     return;
   }
   currentQuestion = questionPool[currentQuestionIndex];

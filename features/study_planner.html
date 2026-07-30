@@ -209,6 +209,9 @@ function addStudy(){
   if(editId){ let item = data.find(x=>x.id===editId); item.subject=subject; item.day=day; item.time_start=start; item.time_end=end; }
   else { data.push({type:'study',subject,day,time_start:start,time_end:end,id:Date.now()}); }
   save(); closeModal(); render();
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: `📅 Study session added: ${subject} (${day})`, category: 'Planner' }, '*');
+  }
 }
 
 function addHomework(){
@@ -219,6 +222,9 @@ function addHomework(){
   if(editId){ let item = data.find(x=>x.id===editId); item.title=title; item.subject=subject; item.due_date=date; }
   else { data.push({type:'homework',title,subject,due_date:date,id:Date.now()}); }
   save(); closeModal(); render(); checkDueSoon();
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: `📚 Homework added: "${title}" (${subject})`, category: 'Planner' }, '*');
+  }
 }
 
 function addExam(){
@@ -229,6 +235,9 @@ function addExam(){
   if(editId){ let item = data.find(x=>x.id===editId); item.title=title; item.subject=subject; item.due_date=date; }
   else { data.push({type:'exam',title,subject,due_date:date,id:Date.now()}); }
   save(); closeModal(); render(); checkDueSoon();
+  if (window.parent) {
+    window.parent.postMessage({ type: 'notify', message: `📝 Exam deadline added: "${title}" (${subject})`, category: 'Planner' }, '*');
+  }
 }
 
 function editItem(id){

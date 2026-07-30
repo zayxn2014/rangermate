@@ -7,6 +7,7 @@
 <!-- Icons -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/real_notifier.js"></script>
 <link rel="stylesheet" href="assets/css/theme.css">
 <style>
 body {
@@ -349,37 +350,45 @@ iframe.active {
   position: absolute;
   top: -5px;
   right: -8px;
-  background: #e74c3c;
+  background: linear-gradient(135deg, #ff7675, #d63031);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
-  min-width: 16px;
-  height: 16px;
-  border-radius: 8px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 3px;
+  padding: 0 4px;
+  box-shadow: 0 0 10px rgba(214, 48, 49, 0.6);
+  animation: badgePulse 2s infinite;
+}
+@keyframes badgePulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
 }
 #badge.hidden { display: none; }
 
 #notif-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; display: none;
+  position: fixed; inset: 0; background: rgba(15, 23, 41, 0.7); backdrop-filter: blur(4px); z-index: 90; display: none;
   opacity: 0; transition: opacity 0.3s ease;
 }
 #notif-overlay.open { display: block; opacity: 1; }
 
 #notif-panel {
   position: fixed; top: 65px; right: 24px;
-  width: 360px;
-  background: #1e293b; border: 1px solid #334155; border-radius: 14px;
-  max-height: 60vh; z-index: 91;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  width: 380px;
+  background: #181b2a; border: 1px solid #2a2f4c; border-radius: 16px;
+  max-height: 70vh; z-index: 91;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
   display: flex; flex-direction: column;
   transform: translateY(-10px) scale(0.98);
   opacity: 0;
   transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease;
   pointer-events: none;
+  overflow: hidden;
 }
 #notif-overlay.open #notif-panel {
   transform: translateY(0) scale(1);
@@ -390,30 +399,92 @@ iframe.active {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px 8px;
-  border-bottom: 1px solid #334155;
+  padding: 14px 18px;
+  border-bottom: 1px solid #2a2f4c;
+  background: #141724;
   flex-shrink: 0;
 }
-.notif-header h3 { font-size: 13px; color: #94a3b8; margin: 0; text-transform: uppercase; }
-.notif-header button { background: none; border: none; color: #64748b; font-size: 11px; cursor: pointer; font-weight: 600; transition: color 0.2s; }
-.notif-header button:hover { color: #94a3b8; }
+.notif-header h3 { font-size: 13px; color: #a29bfe; margin: 0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; }
+.notif-header button { background: none; border: none; color: #8b83a8; font-size: 11px; cursor: pointer; font-weight: 600; transition: color 0.2s; }
+.notif-header button:hover { color: #6c5ce7; }
 
-.notificationList { flex-grow: 1; overflow-y: auto; }
+.notificationList { flex-grow: 1; overflow-y: auto; padding: 8px; }
 .notificationList::-webkit-scrollbar { width: 4px; }
-.notificationList::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-.notification {
-  padding: 12px 16px;
-  border-top: 1px solid #334155;
-  font-size: 14px;
-  color: #e2e8f0;
-  transition: opacity 0.3s, background-color 0.2s;
+.notificationList::-webkit-scrollbar-thumb { background: #2a2f4c; border-radius: 4px; }
+
+/* In-App Notification Card with RangerMate Logo */
+.web-notif-card {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 6px;
+  background: #1e2238;
+  border: 1px solid #2d3354;
+  border-radius: 12px;
+  cursor: pointer;
   position: relative;
+  transition: all 0.2s ease;
 }
-.notification:not(.read) { font-weight: 600; }
-.notification.read { opacity: 0.6; }
-.notification:hover { background: #33415533; }
-.notification small { display: block; color: #64748b; font-size: 11px; margin-top: 4px; font-weight: 400; }
-.notif-empty { padding: 40px 16px; font-size: 13px; color: #64748b; text-align: center; }
+.web-notif-card:hover {
+  background: #252a45;
+  border-color: #6c5ce7;
+  transform: translateX(-2px);
+}
+.web-notif-card.unread {
+  background: #232742;
+  border-left: 3px solid #6c5ce7;
+}
+
+.web-notif-logo-wrapper {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #141724;
+  border: 1px solid #3b426b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.web-notif-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.web-notif-content { flex: 1; min-width: 0; }
+.web-notif-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+.web-notif-title { font-size: 13px; font-weight: 700; color: #f0eef6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.web-notif-cat { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+.web-notif-msg { font-size: 12px; color: #b8b2d1; margin: 0 0 4px 0; line-height: 1.35; word-break: break-word; }
+.web-notif-time { font-size: 10px; color: #787098; }
+
+.web-notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #00cec9;
+  box-shadow: 0 0 8px #00cec9;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.notif-empty-state {
+  padding: 40px 20px;
+  text-align: center;
+}
+.notif-empty-state .empty-logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+.notif-empty-state p { font-size: 14px; font-weight: 700; color: #a29bfe; margin: 0 0 4px 0; }
+.notif-empty-state span { font-size: 12px; color: #787098; }
 
 /* Loader Styling */
 .loader-overlay {
@@ -634,7 +705,7 @@ document.getElementById('notif-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'notif-overlay') document.getElementById('notif-overlay').classList.remove('open');
 });
 
-function addNotification(message) {
+function addNotification(message, title = 'RangerMate', sound = 'Glass') {
   if (!message) return;
   const time = new Date().toLocaleString();
   window.notifications.unshift({ message, time, read: false });
@@ -642,6 +713,11 @@ function addNotification(message) {
     window.notifications.pop();
   }
   saveAndRenderNotifications();
+
+  // Trigger REAL macOS System Desktop Notification popup with sound
+  if (typeof sendRealNotification === 'function') {
+    sendRealNotification(title, message, sound);
+  }
 }
 
 function saveAndRenderNotifications() {
@@ -680,11 +756,6 @@ window.addEventListener('message', (event) => {
 document.getElementById('clear-notifs-btn').onclick = clearNotifications;
 // Initial render on load
 renderNotifications();
-
-// Example: Send a test notification when the app loads
-document.addEventListener('DOMContentLoaded', () => {
-    addNotification('Welcome to RangerMate!');
-});
 
 /* ─── Logout ─── */
 document.getElementById('logout-btn').onclick = function() {
@@ -789,6 +860,7 @@ if (searchInput) {
 }
 </script>
 <script src="assets/js/functions.js"></script>
+<script src="assets/js/web_notifications.js"></script>
 
 </body>
 </html>
