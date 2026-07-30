@@ -1,0 +1,13 @@
+# RangerMate Clean URLs Configuration for Apache / cPanel / LiteSpeed
+RewriteEngine On
+RewriteBase /
+
+# 1. Strip .html extension from requested URLs in browser address bar (Redirect to clean URL)
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# 2. Automatically resolve clean URLs (e.g. /login, /home, /dashboard) to matching .html files
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.+)$ $1.html [L]

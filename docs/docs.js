@@ -269,6 +269,10 @@ function initApiPlayground() {
       method: 'GET',
       body: ''
     },
+    '/api/app/info': {
+      method: 'GET',
+      body: ''
+    },
     '/api/chat': {
       method: 'POST',
       body: JSON.stringify({

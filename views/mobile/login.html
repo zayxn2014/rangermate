@@ -95,7 +95,7 @@ input:focus{border-color:#6c5ce7;box-shadow:0 0 0 3px #6c5ce733}
 <body>
 <header class="topbar">
   <div class="brand"><span class="dot"></span>RangerMate</div>
-  <a class="icon-btn" href="../../index.html" aria-label="Back to home"><i data-lucide="x"></i></a>
+  <a class="icon-btn" href="../../" aria-label="Back to home"><i data-lucide="x"></i></a>
 </header>
 
 <main class="screen">
@@ -171,7 +171,7 @@ async function login(){
 
     if(response.ok){
       if(data.token) localStorage.setItem("token",data.token);
-      window.location.href = "home.html";
+      window.location.href = "home";
     }else{
       error.textContent = data.message || "Invalid email or password.";
     }

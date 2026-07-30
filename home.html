@@ -123,8 +123,9 @@ body {
   border-bottom: none;
 }
 
-.search-result-item:hover {
-  background: #33415588;
+.search-result-item:hover,
+.search-result-item.selected {
+  background: #334155;
   color: #a5b4fc;
 }
 
@@ -925,7 +926,7 @@ document.getElementById('logout-btn').onclick = function() {
   loader.classList.add('visible');
   setTimeout(() => {
     localStorage.removeItem('token'); // From login.html logic
-    window.location.href = 'login.html';
+    window.location.href = 'login';
   }, 5000); // Wait 5 seconds for animation
 };
 
@@ -945,79 +946,124 @@ frame.addEventListener('load', () => applyTheme(localStorage.getItem('rangermate
 
 /* ─── Search Bar Interactivity ─── */
 const SEARCH_ITEMS = [
-  { name: 'Dashboard', page: 'dashboard.html', icon: 'fa-home', category: 'Overview' },
-  { name: 'Study Planner', page: 'features/study_planner.html', icon: 'fa-calendar-check', category: 'Planner' },
-  { name: 'Focus Timer (Pomodoro)', page: 'features/promodo.html', icon: 'fa-hourglass-half', category: 'Timer' },
-  { name: 'Progress Tracker', page: 'features/progress_tracker.html', icon: 'fa-chart-line', category: 'Analytics' },
-  { name: 'Report Generator', page: 'features/report_generator.html', icon: 'fa-file-contract', category: 'Analytics' },
-  { name: 'Notes', page: 'features/notes.html', icon: 'fa-note-sticky', category: 'Study' },
-  { name: 'Quiz', page: 'features/quiz.html', icon: 'fa-circle-question', category: 'Practice' },
-  { name: 'Flashcards', page: 'features/flashcards.html', icon: 'fa-layer-group', category: 'Practice' },
-  { name: 'AI Study Assistant', page: 'features/ai/ai-assistant.html', icon: 'fa-robot', category: 'AI' },
-  { name: 'Study Resources', page: 'features/resources.html', icon: 'fa-book-open', category: 'Vault' },
-  { name: 'To-Do List', page: 'features/to-do.html', icon: 'fa-list-check', category: 'Tasks' },
-  { name: 'Library', page: 'features/library.html', icon: 'fa-book', category: 'Vault' },
-  { name: 'Lessons', page: 'features/lessons.html', icon: 'fa-book-reader', category: 'Checklist' },
-  { name: 'Settings & Profile', page: 'features/settings.html', icon: 'fa-gear', category: 'Preferences' }
+  { name: 'Dashboard', page: 'dashboard.html', icon: 'fa-home', category: 'Overview', keywords: 'home main overview stats' },
+  { name: 'Study Planner', page: 'features/study_planner.html', icon: 'fa-calendar-check', category: 'Planner', keywords: 'calendar schedule tasks plan time' },
+  { name: 'Focus Timer (Pomodoro)', page: 'features/promodo.html', icon: 'fa-hourglass-half', category: 'Timer', keywords: 'pomodoro break focus clock timer' },
+  { name: 'Progress Tracker', page: 'features/progress_tracker.html', icon: 'fa-chart-line', category: 'Analytics', keywords: 'stats charts progress report study hours' },
+  { name: 'Report Generator', page: 'features/report_generator.html', icon: 'fa-file-contract', category: 'Analytics', keywords: 'pdf report summary export metrics' },
+  { name: 'Notes', page: 'features/notes.html', icon: 'fa-note-sticky', category: 'Study', keywords: 'lecture notes write memo text markdown' },
+  { name: 'Quiz', page: 'features/quiz.html', icon: 'fa-circle-question', category: 'Practice', keywords: 'test questions practice examination exam' },
+  { name: 'Flashcards', page: 'features/flashcards.html', icon: 'fa-layer-group', category: 'Practice', keywords: 'decks active recall flip cards study' },
+  { name: 'AI Study Assistant', page: 'features/ai/ai-assistant.html', icon: 'fa-robot', category: 'AI', keywords: 'gemini chatbot tutor help ask solve' },
+  { name: 'Study Resources', page: 'features/resources.html', icon: 'fa-book-open', category: 'Vault', keywords: 'books links documents uploads' },
+  { name: 'To-Do List', page: 'features/to-do.html', icon: 'fa-list-check', category: 'Tasks', keywords: 'checklist todos tasks items' },
+  { name: 'Library', page: 'features/library.html', icon: 'fa-book', category: 'Vault', keywords: 'textbooks pdf storage library' },
+  { name: 'Lessons', page: 'features/lessons.html', icon: 'fa-book-reader', category: 'Checklist', keywords: 'courses syllabus modules' },
+  { name: 'Settings & Profile', page: 'features/settings.html', icon: 'fa-gear', category: 'Preferences', keywords: 'theme account profile dark light' }
 ];
 
 const searchInput = document.getElementById('topbar-search-input');
 const searchResults = document.getElementById('topbar-search-results');
+let searchMatches = [];
+let selectedSearchIndex = 0;
+
+function renderSearchMatches() {
+  if (!searchResults) return;
+  
+  if (searchMatches.length === 0) {
+    searchResults.innerHTML = '<div class="search-result-item" style="color:#64748b;cursor:default;">No features found</div>';
+    searchResults.classList.add('active');
+    return;
+  }
+
+  searchResults.innerHTML = searchMatches.map((item, idx) => `
+    <div class="search-result-item ${idx === selectedSearchIndex ? 'selected' : ''}" 
+         onmouseenter="selectedSearchIndex = ${idx}; renderSearchMatches();"
+         onclick="onSearchResultClick('${item.page}')">
+      <i class="fas ${item.icon}"></i>
+      <span>${item.name}</span>
+      <span class="search-result-cat">${item.category}</span>
+    </div>
+  `).join('');
+
+  searchResults.classList.add('active');
+
+  const selectedEl = searchResults.children[selectedSearchIndex];
+  if (selectedEl && selectedEl.scrollIntoView) {
+    selectedEl.scrollIntoView({ block: 'nearest' });
+  }
+}
 
 function filterSearch() {
   const query = searchInput.value.trim().toLowerCase();
   if (!query) {
     searchResults.classList.remove('active');
     searchResults.innerHTML = '';
+    searchMatches = [];
+    selectedSearchIndex = 0;
     return;
   }
 
-  const matches = SEARCH_ITEMS.filter(item => 
+  searchMatches = SEARCH_ITEMS.filter(item => 
     item.name.toLowerCase().includes(query) || 
-    item.category.toLowerCase().includes(query)
+    item.category.toLowerCase().includes(query) ||
+    (item.keywords && item.keywords.toLowerCase().includes(query))
   );
 
-  if (matches.length === 0) {
-    searchResults.innerHTML = '<div class="search-result-item" style="color:#64748b;cursor:default;">No features found</div>';
-  } else {
-    searchResults.innerHTML = matches.map(item => `
-      <div class="search-result-item" onclick="onSearchResultClick('${item.page}')">
-        <i class="fas ${item.icon}"></i>
-        <span>${item.name}</span>
-        <span class="search-result-cat">${item.category}</span>
-      </div>
-    `).join('');
-  }
-
-  searchResults.classList.add('active');
+  selectedSearchIndex = 0;
+  renderSearchMatches();
 }
 
 function onSearchResultClick(page) {
   loadPage(page);
   searchInput.value = '';
   searchResults.classList.remove('active');
+  searchInput.blur();
 }
 
 if (searchInput) {
   searchInput.addEventListener('input', filterSearch);
   searchInput.addEventListener('focus', filterSearch);
 
-  // Close search when clicking outside
+  searchInput.addEventListener('keydown', (e) => {
+    if (!searchResults.classList.contains('active') || searchMatches.length === 0) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        filterSearch();
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectedSearchIndex = (selectedSearchIndex + 1) % searchMatches.length;
+      renderSearchMatches();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectedSearchIndex = (selectedSearchIndex - 1 + searchMatches.length) % searchMatches.length;
+      renderSearchMatches();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (searchMatches[selectedSearchIndex]) {
+        onSearchResultClick(searchMatches[selectedSearchIndex].page);
+      }
+    } else if (e.key === 'Escape') {
+      searchResults.classList.remove('active');
+      searchInput.blur();
+    }
+  });
+
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.topbar-search-container')) {
       searchResults.classList.remove('active');
     }
   });
 
-  // Shortcut key (Cmd+K or Ctrl+K)
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       searchInput.focus();
-    }
-    if (e.key === 'Escape') {
-      searchResults.classList.remove('active');
-      searchInput.blur();
+      searchInput.select();
     }
   });
 }

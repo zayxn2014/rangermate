@@ -182,7 +182,7 @@ async function login(){
 
     if(response.ok){
       if(data.token) localStorage.setItem("token",data.token);
-      window.location.href = "home.html";
+      window.location.href = "home";
     }else{
       error.textContent = data.message || "Invalid email or password.";
     }
