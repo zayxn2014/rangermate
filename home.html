@@ -421,6 +421,7 @@ iframe.active {
 #notif-panel {
   position: fixed; top: 65px; right: 24px;
   width: 380px;
+  max-width: calc(100vw - 24px);
   background: #181b2a; border: 1px solid #2a2f4c; border-radius: 16px;
   max-height: 70vh; z-index: 91;
   box-shadow: 0 16px 40px rgba(0,0,0,0.5);
@@ -431,6 +432,57 @@ iframe.active {
   pointer-events: none;
   overflow: hidden;
 }
+
+/* Responsive Tablet & Mobile Viewport Rules for Desktop Shell */
+@media (max-width: 900px) {
+  .topbar-search-container {
+    width: 220px;
+    max-width: 35vw;
+  }
+  .topbar-search-box kbd { display: none; }
+}
+
+@media (max-width: 768px) {
+  body {
+    flex-direction: column-reverse;
+  }
+  .sidebar {
+    width: 100% !important;
+    height: 56px;
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid #1e293b;
+    z-index: 50;
+    overflow-x: auto;
+  }
+  .sidebar .logo { display: none; }
+  .sidebar .menu {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .sidebar .menu li {
+    padding: 8px 10px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10px;
+  }
+  .sidebar .menu li i {
+    font-size: 16px;
+  }
+  .sidebar .text {
+    opacity: 1 !important;
+    font-size: 10px;
+  }
+  #notif-panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
 #notif-overlay.open #notif-panel {
   transform: translateY(0) scale(1);
   opacity: 1;

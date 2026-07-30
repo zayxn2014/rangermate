@@ -160,6 +160,44 @@
     height: 17px;
   }
 
+  .topbar-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #0f1117;
+    border: 1px solid #2a2b3d;
+    border-radius: 18px;
+    padding: 3px 10px 3px 5px;
+    color: #f0eef6;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  .topbar-profile-btn:hover {
+    background: #2a2b3d;
+    border-color: #6c5ce7;
+  }
+  .topbar-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1a1b26;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    border: 1px solid #6c5ce7;
+  }
+  .topbar-user-name {
+    font-size: 12px;
+    font-weight: 700;
+    max-width: 90px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+
   .bell-wrapper {
     position: relative;
   }
@@ -337,7 +375,13 @@
   </div>
 
   <div class="topbar-actions">
+    <!-- Profile Button -->
+    <button id="topbar-profile-btn" class="topbar-profile-btn" title="Profile Settings" onclick="loadPage('../../features/settings.html')">
+      <span id="topbar-avatar" class="topbar-avatar">👨‍🎓</span>
+      <span id="topbar-user-name" class="topbar-user-name">Ranger Student</span>
+    </button>
     <button id="theme-toggle-btn" class="topbar-icon-btn" title="Toggle Theme">
+
       <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M22 12h-2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/></svg>
     </button>

@@ -318,3 +318,20 @@ body {
 .theme-dot.sand {
   background: #d97706;
 }
+
+/* Responsive Touch & Viewport Utilities */
+html, body {
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+iframe {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .topbar-logo {
+    height: 64px;
+    max-height: 72px;
+  }
+}

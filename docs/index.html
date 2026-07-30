@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RangerMate Documentation Center — Official Platform Docs</title>
+  <meta name="description" content="Official documentation for RangerMate study platform. Complete guide to features, Python notification server, REST API reference, AI assistant proxy, and setup instructions.">
+  <meta name="author" content="Ranger Technologies">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Base Theme Engine & Docs Stylesheet -->
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+  <!-- ==========================================================================
+       Top Navigation Header
+       ========================================================================== -->
+  <header class="doc-topbar">
+    <div class="doc-topbar-left">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">☰</button>
+      <a href="index.html" class="doc-brand">
+        <img src="../assets/images/favicon.png" alt="RangerMate Logo">
+        <span>RangerMate <span style="font-weight: 400; opacity: 0.7;">Docs</span></span>
+      </a>
+      <span class="doc-badge-version">v2.4.0</span>
+    </div>
+
+    <div class="doc-topbar-center">
+      <div class="doc-search-trigger" id="searchTrigger">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Search docs, APIs & features...</span>
+        </div>
+        <kbd class="doc-search-kbd">⌘K</kbd>
+      </div>
+    </div>
+
+    <div class="doc-topbar-right">
+      <div class="server-status-pill" id="serverStatusPill">
+        <span class="status-dot"></span> Checking API...
+      </div>
+
+      <!-- Theme Selector Dropdown -->
+      <div class="theme-select-dropdown">
+        <button id="themeDropdownBtn" class="sidebar-link" style="border: 1px solid var(--border-color); padding: 6px 12px; cursor: pointer;">
+          🎨 Theme
+        </button>
+        <div id="themeMenu" class="theme-dropdown-menu">
+          <button class="theme-option active" data-theme="dark">
+            <span class="theme-dot dark"></span> Dark Obsidian
+          </button>
+          <button class="theme-option" data-theme="light">
+            <span class="theme-dot light"></span> Crisp Light
+          </button>
+          <button class="theme-option" data-theme="emerald">
+            <span class="theme-dot emerald"></span> Emerald Forest
+          </button>
+          <button class="theme-option" data-theme="cyberpunk">
+            <span class="theme-dot cyberpunk"></span> Cyberpunk
+          </button>
+          <button class="theme-option" data-theme="sand">
+            <span class="theme-dot sand"></span> Warm Sand
+          </button>
+        </div>
+      </div>
+
+      <a href="../home.html" class="btn-launch-app">
+        <span>Launch App</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       Main Documentation Container
+       ========================================================================== -->
+  <div class="doc-wrapper">
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="doc-sidebar" id="docSidebar">
+      <div class="sidebar-group">
+        <div class="sidebar-title">Getting Started</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="#overview" class="sidebar-link active">Overview & Vision</a></li>
+          <li class="sidebar-nav-item"><a href="#setup-guide" class="sidebar-link">Installation & Setup</a></li>
+          <li class="sidebar-nav-item"><a href="#architecture" class="sidebar-link">Platform Architecture</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">Feature Modules (13)</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="#study-planner" class="sidebar-link">Study Planner</a></li>
+          <li class="sidebar-nav-item"><a href="#focus-timer" class="sidebar-link">Focus / Pomodoro Timer</a></li>
+          <li class="sidebar-nav-item"><a href="#progress-tracker" class="sidebar-link">Progress Tracker</a></li>
+          <li class="sidebar-nav-item"><a href="#smart-notes" class="sidebar-link">Smart Notes</a></li>
+          <li class="sidebar-nav-item"><a href="#quiz-engine" class="sidebar-link">Quiz Engine</a></li>
+          <li class="sidebar-nav-item"><a href="#flashcards" class="sidebar-link">Flashcards System</a></li>
+          <li class="sidebar-nav-item"><a href="#ai-assistant" class="sidebar-link">AI Study Assistant</a></li>
+          <li class="sidebar-nav-item"><a href="#study-resources" class="sidebar-link">Resources & Lessons</a></li>
+          <li class="sidebar-nav-item"><a href="#smart-reader" class="sidebar-link">Smart Document Reader</a></li>
+          <li class="sidebar-nav-item"><a href="#to-do-manager" class="sidebar-link">To-Do Manager</a></li>
+          <li class="sidebar-nav-item"><a href="#report-generator" class="sidebar-link">Report Generator</a></li>
+          <li class="sidebar-nav-item"><a href="#system-settings" class="sidebar-link">Settings & Themes</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">Backend & APIs</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="#notification-system" class="sidebar-link">Notification Engine</a></li>
+          <li class="sidebar-nav-item"><a href="#python-servers" class="sidebar-link">Python Bridge Server</a></li>
+          <li class="sidebar-nav-item"><a href="#api-reference" class="sidebar-link">REST API Reference</a></li>
+          <li class="sidebar-nav-item"><a href="#api-playground" class="sidebar-link">Interactive Playground</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">Developers</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="#python-sdk" class="sidebar-link">Python SDK & CLI</a></li>
+          <li class="sidebar-nav-item"><a href="#theme-engine" class="sidebar-link">Theme Customization</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Center Content Body -->
+    <main class="doc-content">
+
+      <!-- Hero Header -->
+      <div class="doc-header-hero">
+        <div class="doc-hero-tag">
+          <span>⚡ Official RangerMate Documentation</span>
+        </div>
+        <h1>RangerMate Platform Guide</h1>
+        <p>
+          Welcome to the official developer and user documentation for <strong>RangerMate</strong> by <em>Ranger Technologies</em>. 
+          Discover how our unified study ecosystem, in-app notification engine, backend Python servers, and AI tutor work together to deliver peak academic performance.
+        </p>
+      </div>
+
+      <!-- 1. Overview & Vision -->
+      <section id="overview" class="doc-section">
+        <h2>📌 1. Overview & Vision</h2>
+        <p>
+          For many students, the primary obstacle to academic success isn't lack of effort—it's a lack of a structured system. 
+          Students frequently battle scattered notes, forgotten deadlines, disjointed flashcards, and overwhelming pressure from juggling multiple disconnected applications.
+        </p>
+        <p>
+          <strong>RangerMate</strong> replaces chaos with clarity. It consolidates 13 essential productivity tools into a single, high-performance web workspace crafted specifically for long, focused study sessions.
+        </p>
+
+        <div class="callout callout-note">
+          <div class="callout-header">💡 Why RangerMate?</div>
+          RangerMate gives learners a single unified web environment to plan schedules, track progress in real time, build spaced-repetition flashcards, practice quizzes, receive automated python alerts, and get instantaneous AI tutoring.
+        </div>
+      </section>
+
+      <!-- 2. Setup Guide -->
+      <section id="setup-guide" class="doc-section">
+        <h2>🚀 2. Installation & Setup Guide</h2>
+        <p>Follow these quick steps to get RangerMate running locally with Python backend notification support:</p>
+
+        <h3>Step 1: Clone & Navigate</h3>
+        <div class="code-block-container">
+          <div class="code-header">
+            <span style="font-size: 0.775rem; color: var(--text-dim);">Bash Terminal</span>
+            <button class="btn-copy-code">Copy</button>
+          </div>
+          <div class="code-content">
+            <pre><code>cd /Users/fathima/RangerMate/rangermate</code></pre>
+          </div>
+        </div>
+
+        <h3>Step 2: Start the Python Bridge Server (Port 5050)</h3>
+        <p>The bridge server manages notifications (`/api/notify`), stores in-app alert history, and securely proxies requests to OpenAI (`/api/chat`).</p>
+        <div class="code-block-container">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="python">Python 3</button>
+            </div>
+            <button class="btn-copy-code">Copy</button>
+          </div>
+          <div class="code-content">
+            <pre data-lang="python"><code>python3 server/bridge_server.py</code></pre>
+          </div>
+        </div>
+
+        <h3>Step 3: Open in Browser</h3>
+        <p>Open <code>index.html</code> or <code>home.html</code> directly in Google Chrome, Safari, or Firefox to access RangerMate!</p>
+      </section>
+
+      <!-- 3. Architecture -->
+      <section id="architecture" class="doc-section">
+        <h2>🏗️ 3. Platform Architecture</h2>
+        <p>RangerMate combines a lightweight frontend shell with a modular HTML/CSS/JS feature architecture, responsive viewport containers, and a Python micro-backend:</p>
+
+        <div class="callout callout-tip">
+          <div class="callout-header">⚡ Micro-Backend Architecture</div>
+          The Python <code>bridge_server.py</code> runs asynchronously on port <code>5050</code> with zero external heavy frameworks (uses standard library <code>http.server</code>), serving CORS-enabled endpoints for notifications, CLI triggers, and secure AI request proxying.
+        </div>
+
+        <div class="code-block-container">
+          <div class="code-header">
+            <span style="font-size: 0.775rem; color: var(--text-dim);">System Flow Diagram</span>
+          </div>
+          <div class="code-content">
+            <pre><code>[ Web App: home.html / index.html ]
+   ├── Multi-Theme CSS Engine (theme.css)
+   ├── Web Notifications Drawer (web_notifications.js) <───── REST Poll / 3s ────┐
+   └── 13 Feature Module IFrames (features/*.html)                              │
+                                                                                │
+[ Python Micro-Backend Server (Port 5050) ] ────────────────────────────────────┘
+   ├── server/bridge_server.py (Entry point)
+   ├── server/web_notif_server.py (CORS HTTP Handler & OpenAI Proxy)
+   ├── server/notifier.py (CLI & Python SDK for sending notifications)
+   ├── server/pomodoro_notifier.py (Automated break reminders)
+   └── server/task_reminder.py (Automated task study alerts)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Feature Modules Guide -->
+      <section id="study-planner" class="doc-section">
+        <h2>🛠️ 4. Feature Modules Guide</h2>
+        <p>RangerMate packs 13 specialized study modules into one cohesive application. Here is a breakdown of every feature:</p>
+
+        <div class="feature-grid">
+          <!-- 1. Study Planner -->
+          <div class="feature-card">
+            <div class="feature-card-icon">📅</div>
+            <h4>Study Planner</h4>
+            <p>Interactive calendar & timeline schedule planner with color-coded subjects, priority tags, and automated reminder alerts.</p>
+            <span class="feature-card-meta">features/study_planner.html</span>
+          </div>
+
+          <!-- 2. Focus Timer -->
+          <div class="feature-card" id="focus-timer">
+            <div class="feature-card-icon">⏱️</div>
+            <h4>Focus / Pomodoro Timer</h4>
+            <p>Customizable Pomodoro focus intervals, short/long break timers, audio notifications, and session logging connected to Python reminders.</p>
+            <span class="feature-card-meta">features/promodo.html</span>
+          </div>
+
+          <!-- 3. Progress Tracker -->
+          <div class="feature-card" id="progress-tracker">
+            <div class="feature-card-icon">📊</div>
+            <h4>Progress Tracker</h4>
+            <p>Visual analytics dashboard with study streak counters, subject mastery progress bars, and weekly time investment graphs.</p>
+            <span class="feature-card-meta">features/progress_tracker.html</span>
+          </div>
+
+          <!-- 4. Smart Notes -->
+          <div class="feature-card" id="smart-notes">
+            <div class="feature-card-icon">📝</div>
+            <h4>Smart Notes</h4>
+            <p>Rich Markdown note editor with category tagging, instant full-text search, auto-saving, and quick export functionality.</p>
+            <span class="feature-card-meta">features/notes.html</span>
+          </div>
+
+          <!-- 5. Quiz Engine -->
+          <div class="feature-card" id="quiz-engine">
+            <div class="feature-card-icon">🎯</div>
+            <h4>Quiz Engine</h4>
+            <p>Interactive self-testing quizzes with instant feedback, score history, timed quizzes, and targeted review for missed questions.</p>
+            <span class="feature-card-meta">features/quiz.html</span>
+          </div>
+
+          <!-- 6. Flashcards -->
+          <div class="feature-card" id="flashcards">
+            <div class="feature-card-icon">🎴</div>
+            <h4>Flashcards System</h4>
+            <p>Spaced repetition flashcard deck builder with smooth 3D flip card animations, difficulty ratings, and deck mastery stats.</p>
+            <span class="feature-card-meta">features/flashcards.html</span>
+          </div>
+
+          <!-- 7. AI Study Assistant -->
+          <div class="feature-card" id="ai-assistant">
+            <div class="feature-card-icon">🤖</div>
+            <h4>AI Study Assistant</h4>
+            <p>Context-aware AI tutor powered by OpenAI / Gemini. Summarize text, generate quiz questions, and get step-by-step explanations securely.</p>
+            <span class="feature-card-meta">features/ai/ai-assistant.html</span>
+          </div>
+
+          <!-- 8. Study Resources -->
+          <div class="feature-card" id="study-resources">
+            <div class="feature-card-icon">📚</div>
+            <h4>Resources & Lessons</h4>
+            <p>Centralized document library and interactive lesson viewer for organizing syllabus materials, PDFs, and course guides.</p>
+            <span class="feature-card-meta">features/resources.html</span>
+          </div>
+
+          <!-- 9. Smart Reader -->
+          <div class="feature-card" id="smart-reader">
+            <div class="feature-card-icon">📖</div>
+            <h4>Smart Reader</h4>
+            <p>Focus-optimized document reader featuring customizable typography, line highlighting, and speed-reading assistance.</p>
+            <span class="feature-card-meta">features/reader.html</span>
+          </div>
+
+          <!-- 10. To-Do Manager -->
+          <div class="feature-card" id="to-do-manager">
+            <div class="feature-card-icon">✅</div>
+            <h4>To-Do Manager</h4>
+            <p>Task checklist with priority flags, due date notifications, category filtering, and progress completion indicators.</p>
+            <span class="feature-card-meta">features/to-do.html</span>
+          </div>
+
+          <!-- 11. Report Generator -->
+          <div class="feature-card" id="report-generator">
+            <div class="feature-card-icon">📈</div>
+            <h4>Report Generator</h4>
+            <p>In-depth academic productivity report builder. Generate downloadable study summary reports with efficiency analytics.</p>
+            <span class="feature-card-meta">features/report_generator.html</span>
+          </div>
+
+          <!-- 12. Settings & Themes -->
+          <div class="feature-card" id="system-settings">
+            <div class="feature-card-icon">⚙️</div>
+            <h4>Settings & Customization</h4>
+            <p>Personalize themes, notification sound chimes, API key configurations, study goal targets, and sound alert toggles.</p>
+            <span class="feature-card-meta">features/settings.html</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Notification Bell System -->
+      <section id="notification-system" class="doc-section">
+        <h2>🔔 5. In-App Web Notification Bell System</h2>
+        <p>
+          RangerMate features a custom real-time notification engine designed specifically for the HTML web application. 
+          Notifications appear inside the topbar notification bell drawer with official <strong>RangerMate branding</strong>, category tags, badge pulsing, and audio chimes.
+        </p>
+
+        <div class="callout callout-important">
+          <div class="callout-header">🔔 Official RangerMate Logo Branding</div>
+          Every notification pushed via Python or REST API carries the official RangerMate logo icon <code>assets/images/favicon.png</code>, category badge, timestamp, and read status.
+        </div>
+
+        <h3>Notification Payload JSON Schema</h3>
+        <div class="code-block-container">
+          <div class="code-header">
+            <span style="font-size: 0.775rem; color: var(--text-dim);">JSON Payload Structure</span>
+            <button class="btn-copy-code">Copy</button>
+          </div>
+          <div class="code-content">
+            <pre><code>{
+  "title": "Pomodoro Break Time!",
+  "message": "Great focus session! Take a 5-minute break.",
+  "category": "Pomodoro",
+  "icon": "assets/images/favicon.png"
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Python Bridge Server -->
+      <section id="python-servers" class="doc-section">
+        <h2>🐍 6. Python Backend Servers & Schedulers</h2>
+        <p>The backend directory (<code>server/</code>) contains Python scripts that drive notifications and automated study schedules:</p>
+
+        <div class="api-table-wrapper">
+          <table class="api-table">
+            <thead>
+              <tr>
+                <th>File Path</th>
+                <th>Description</th>
+                <th>Execution Command</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>server/bridge_server.py</code></td>
+                <td>Main bridge server entry point on port 5050</td>
+                <td><code>python3 server/bridge_server.py</code></td>
+              </tr>
+              <tr>
+                <td><code>server/web_notif_server.py</code></td>
+                <td>REST HTTP handler & secure OpenAI API proxy</td>
+                <td>Imports in bridge server</td>
+              </tr>
+              <tr>
+                <td><code>server/notifier.py</code></td>
+                <td>CLI tool & Python helper module for dispatching notifications</td>
+                <td><code>python3 server/notifier.py -t "Title" -m "Msg"</code></td>
+              </tr>
+              <tr>
+                <td><code>server/pomodoro_notifier.py</code></td>
+                <td>Automated background Pomodoro break alert scheduler</td>
+                <td><code>python3 server/pomodoro_notifier.py</code></td>
+              </tr>
+              <tr>
+                <td><code>server/task_reminder.py</code></td>
+                <td>Automated task & study schedule alert dispatcher</td>
+                <td><code>python3 server/task_reminder.py</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. REST API Reference -->
+      <section id="api-reference" class="doc-section">
+        <h2>🔌 7. REST API Reference</h2>
+        <p>All endpoints are hosted by <code>bridge_server.py</code> on <code>http://localhost:5050</code>:</p>
+
+        <div class="api-table-wrapper">
+          <table class="api-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+                <th>Request Body</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method-badge method-get">GET</span></td>
+                <td><code>/status</code></td>
+                <td>Returns server health and online status</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span></td>
+                <td><code>/api/notifications</code></td>
+                <td>Fetch all in-app notifications & unread count</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td><code>/api/notify</code></td>
+                <td>Push a new notification to the bell drawer</td>
+                <td><code>{ title, message, category, icon }</code></td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td><code>/api/chat</code></td>
+                <td>Proxy prompt to OpenAI API securely</td>
+                <td><code>{ model, messages: [...] }</code></td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td><code>/api/notifications/read-all</code></td>
+                <td>Mark all notifications as read</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td><code>/api/notifications/clear</code></td>
+                <td>Clear all notification history</td>
+                <td>None</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Interactive API Playground -->
+      <section id="api-playground" class="doc-section">
+        <h2>⚡ 8. Interactive API Playground</h2>
+        <p>Test RangerMate REST API endpoints directly from this documentation page!</p>
+
+        <div class="api-playground">
+          <div class="playground-header">
+            <div class="playground-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              <span>Live Endpoint Tester</span>
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-dim);">Target: http://localhost:5050</span>
+          </div>
+
+          <div class="playground-controls">
+            <select class="select-method" id="apiMethodSelect">
+              <option value="POST">POST</option>
+              <option value="GET">GET</option>
+            </select>
+            <input type="text" class="input-endpoint" id="apiEndpointInput" value="/api/notify">
+            <button class="btn-send-api" id="btnSendApi">Send Request</button>
+          </div>
+
+          <textarea class="playground-body-json" id="apiBodyTextarea" placeholder="JSON Request Payload">{
+  "title": "Study Goal Accomplished!",
+  "message": "You completed 3 study modules today!",
+  "category": "Study",
+  "icon": "assets/images/favicon.png"
+}</textarea>
+
+          <div class="playground-response" id="apiResponseBox">// Click "Send Request" to trigger API test...</div>
+        </div>
+      </section>
+
+      <!-- 9. Python SDK & CLI -->
+      <section id="python-sdk" class="doc-section">
+        <h2>🐍 9. Python SDK & CLI Usage</h2>
+        <p>You can send notifications directly from Python scripts or terminal CLI:</p>
+
+        <h3>CLI Command</h3>
+        <div class="code-block-container">
+          <div class="code-header">
+            <span style="font-size: 0.775rem; color: var(--text-dim);">Terminal CLI</span>
+            <button class="btn-copy-code">Copy</button>
+          </div>
+          <div class="code-content">
+            <pre><code>python3 server/notifier.py -t "Task Due" -m "Math revision session starts in 10 mins" -c "Study"</code></pre>
+          </div>
+        </div>
+
+        <h3>Python Import Example</h3>
+        <div class="code-block-container">
+          <div class="code-header">
+            <span style="font-size: 0.775rem; color: var(--text-dim);">Python Script</span>
+            <button class="btn-copy-code">Copy</button>
+          </div>
+          <div class="code-content">
+            <pre><code>from server.notifier import send_notification
+
+send_notification(
+    title="RangerMate Milestone",
+    message="You completed 50 flashcards with 95% accuracy!",
+    category="Study"
+)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Theme Customization -->
+      <section id="theme-engine" class="doc-section">
+        <h2>🎨 10. Multi-Theme Engine & CSS Variables</h2>
+        <p>RangerMate features a multi-theme engine supporting 5 built-in themes via <code>data-theme</code>:</p>
+
+        <ul>
+          <li><code>dark</code> — Dark Obsidian (Default sleek study aesthetic)</li>
+          <li><code>light</code> — Crisp Light Mode (High contrast daylight mode)</li>
+          <li><code>emerald</code> — Emerald Forest (Nature focus theme)</li>
+          <li><code>cyberpunk</code> — Cyberpunk Neon (Vibrant neon theme)</li>
+          <li><code>sand</code> — Warm Sand (Minimalist warm theme)</li>
+        </ul>
+
+        <div class="code-block-container">
+          <div class="code-header">
+            <span style="font-size: 0.775rem; color: var(--text-dim);">CSS Custom Properties (assets/css/theme.css)</span>
+            <button class="btn-copy-code">Copy</button>
+          </div>
+          <div class="code-content">
+            <pre><code>:root, [data-theme="dark"] {
+  --bg-main: #0f1117;
+  --bg-topbar: #131722;
+  --bg-card: #1a1b26;
+  --text-primary: #f0eef6;
+  --accent-primary: #6366f1;
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. Multi-Device Tablet & Mobile Architecture -->
+      <section id="mobile-tablet-views" class="doc-section">
+        <h2>📱 11. Multi-Device Tablet & Mobile Architecture</h2>
+        <p>RangerMate provides native layout experiences tailored for Desktop, Tablet, and Mobile devices via dedicated view shells and device auto-detection:</p>
+
+        <div class="api-table-wrapper">
+          <table class="api-table">
+            <thead>
+              <tr>
+                <th>Target Device</th>
+                <th>Shell Entry Point</th>
+                <th>Navigation Pattern</th>
+                <th>Topbar Features</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Desktop</strong></td>
+                <td><code>home.html</code></td>
+                <td>Collapsible Hover Sidebar (70px ➔ 250px)</td>
+                <td>Logo, ⌘K Search, Profile Avatar, Notifications, Refresh, Logout</td>
+              </tr>
+              <tr>
+                <td><strong>Tablet</strong></td>
+                <td><code>views/tab/home.html</code></td>
+                <td>5-Tab Bottom Bar + 10-Item More Sheet Grid</td>
+                <td>Logo, Search, Profile Avatar, Rich Notifications, Refresh, Logout</td>
+              </tr>
+              <tr>
+                <td><strong>Mobile</strong></td>
+                <td><code>views/mobile/home.html</code></td>
+                <td>Compact 5-Tab Grid + Touch Bottom Sheet</td>
+                <td>Logo, Search Modal, Profile Avatar, Notifications, Refresh, Logout</td>
+              </tr>
+              <tr>
+                <td><strong>Device Selector</strong></td>
+                <td><code>device-select.html</code></td>
+                <td>Interactive Card Grid Experience Chooser</td>
+                <td>Stores <code>preferred_device</code> choice in <code>localStorage</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer style="margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border-color); color: var(--text-dim); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>© 2026 <strong>Ranger Technologies</strong> — RangerMate Study System</div>
+        <div>Docs v2.4.0 — All Systems Operational</div>
+      </footer>
+
+    </main>
+
+    <!-- Right Table of Contents -->
+    <nav class="doc-toc">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-nav">
+        <li><a href="#overview" class="toc-link">1. Overview</a></li>
+        <li><a href="#setup-guide" class="toc-link">2. Setup Guide</a></li>
+        <li><a href="#architecture" class="toc-link">3. Architecture</a></li>
+        <li><a href="#study-planner" class="toc-link">4. Feature Modules</a></li>
+        <li><a href="#notification-system" class="toc-link">5. Notifications</a></li>
+        <li><a href="#python-servers" class="toc-link">6. Python Servers</a></li>
+        <li><a href="#api-reference" class="toc-link">7. REST API</a></li>
+        <li><a href="#api-playground" class="toc-link">8. API Playground</a></li>
+        <li><a href="#python-sdk" class="toc-link">9. Python SDK</a></li>
+        <li><a href="#theme-engine" class="toc-link">10. Themes</a></li>
+        <li><a href="#mobile-tablet-views" class="toc-link">11. Tablet & Mobile</a></li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <!-- Search Modal Backdrop -->
+  <div class="search-modal-backdrop" id="searchModalBackdrop">
+    <div class="search-modal">
+      <div class="search-modal-input-wrapper">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="search-modal-input" id="searchInput" placeholder="Search RangerMate documentation..." autofocus>
+      </div>
+      <div class="search-modal-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Documentation Logic Script -->
+  <script src="docs.js"></script>
+</body>
+</html>
