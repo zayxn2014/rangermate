@@ -205,6 +205,46 @@ body {
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
 }
 #badge.hidden { display: none; }
+
+/* Big Refresh Spin Animation & Toast */
+@keyframes spinRefresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.topbar-icon-btn.spinning svg,
+.topbar-icon-btn.spinning i {
+  animation: spinRefresh 0.75s linear infinite;
+  color: #38bdf8 !important;
+}
+
+.refresh-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  backdrop-filter: blur(12px);
+  color: #f8fafc;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.refresh-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
 /* Sidebar */
 .sidebar {
   width: 70px;
@@ -502,6 +542,10 @@ iframe.active {
         <span id="badge" class="hidden">0</span>
       </div>
 
+      <button id="refresh-data-btn" class="topbar-icon-btn" title="Big Refresh (Sync Data & Reload)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+
       <button id="logout-btn" class="topbar-icon-btn" title="Logout">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
       </button>
@@ -566,6 +610,67 @@ document.getElementById('bell-btn').onclick = toggleNotifPanel;
 document.getElementById('notif-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'notif-overlay') document.getElementById('notif-overlay').classList.remove('open');
 });
+
+/* ─── Big Refresh Logic (Silent Data & View Reload) ─── */
+function triggerBigRefresh() {
+  const btn = document.getElementById('refresh-data-btn');
+  if (btn && btn.classList.contains('spinning')) return;
+
+  if (btn) btn.classList.add('spinning');
+  showRefreshToast('🔄 Refreshing data & views...', false);
+
+  const frame = document.getElementById('frame');
+  if (frame) {
+    frame.classList.remove('active');
+    setTimeout(() => {
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.location.reload(true);
+        } else {
+          frame.src = frame.src;
+        }
+      } catch (e) {
+        frame.src = frame.src;
+      }
+    }, 150);
+  }
+
+  setTimeout(() => {
+    if (btn) btn.classList.remove('spinning');
+    showRefreshToast('✨ Data refreshed!', true);
+  }, 800);
+}
+
+function showRefreshToast(msg, isSuccess = false) {
+  let toast = document.getElementById('refresh-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'refresh-toast';
+    toast.className = 'refresh-toast';
+    document.body.appendChild(toast);
+  }
+
+  toast.innerHTML = msg;
+  if (isSuccess) {
+    toast.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+    toast.style.boxShadow = '0 10px 30px rgba(16, 185, 129, 0.2)';
+  } else {
+    toast.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+    toast.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.4)';
+  }
+
+  toast.classList.add('show');
+
+  if (window.refreshToastTimeout) clearTimeout(window.refreshToastTimeout);
+  window.refreshToastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, isSuccess ? 2000 : 3500);
+}
+
+const refreshBtn = document.getElementById('refresh-data-btn');
+if (refreshBtn) {
+  refreshBtn.onclick = triggerBigRefresh;
+}
 
 function addNotification(message, title = 'RangerMate', sound = 'Glass') {
   if (!message) return;
