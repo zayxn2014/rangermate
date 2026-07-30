@@ -707,7 +707,7 @@ iframe.active {
       <!-- Profile Button -->
       <button id="topbar-profile-btn" class="topbar-profile-btn" title="Profile Settings" onclick="loadPage('features/settings.html')">
         <span id="topbar-avatar" class="topbar-avatar">👨‍🎓</span>
-        <span id="topbar-user-name" class="topbar-user-name">Ranger Student</span>
+        <span id="topbar-user-name" class="topbar-user-name">Zayan F</span>
       </button>
       <div class="bell-wrapper">
         <button id="bell-btn" class="topbar-icon-btn" title="Notifications">
@@ -750,24 +750,34 @@ iframe.active {
 <script>
 /* ─── Profile Header Sync ─── */
 function updateTopbarProfile() {
+  let name = '';
+  let avatar = '';
+
   const saved = localStorage.getItem('rangermate_user_profile');
-  const avatarEl = document.getElementById('topbar-avatar');
-  const nameEl = document.getElementById('topbar-user-name');
   if (saved) {
     try {
       const p = JSON.parse(saved);
-      if (avatarEl && p.avatar) {
-        if (p.avatar.startsWith('data:image') || p.avatar.startsWith('http://') || p.avatar.startsWith('https://') || p.avatar.startsWith('blob:')) {
-          avatarEl.innerHTML = `<img src="${p.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="Avatar">`;
-        } else {
-          avatarEl.innerText = p.avatar;
-        }
-      }
-      if (nameEl && p.name) nameEl.innerText = p.name;
+      if (p.name) name = p.name;
+      if (p.avatar) avatar = p.avatar;
     } catch(e) {}
+  }
+
+  if (!name) name = localStorage.getItem('user_name') || localStorage.getItem('username') || 'Zayan F';
+
+  const avatarEl = document.getElementById('topbar-avatar');
+  const nameEl = document.getElementById('topbar-user-name');
+
+  if (nameEl) nameEl.innerText = name;
+  if (avatarEl) {
+    if (avatar && (avatar.startsWith('data:image') || avatar.startsWith('http://') || avatar.startsWith('https://') || avatar.startsWith('blob:'))) {
+      avatarEl.innerHTML = `<img src="${avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="Avatar">`;
+    } else {
+      avatarEl.innerText = avatar || '👨‍🎓';
+    }
   }
 }
 document.addEventListener('DOMContentLoaded', updateTopbarProfile);
+window.addEventListener('storage', updateTopbarProfile);
 window.addEventListener('storage', updateTopbarProfile);
 
 /* ─── Page Loading ─── */

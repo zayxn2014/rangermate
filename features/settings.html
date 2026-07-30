@@ -182,7 +182,7 @@
         👨‍🎓
       </div>
       <div class="hidden sm:block">
-        <p id="preview-user-name" class="text-sm font-bold leading-tight">Ranger Student</p>
+        <p id="preview-user-name" class="text-sm font-bold leading-tight">Zayan F</p>
         <p id="preview-user-role" class="text-xs" style="color:var(--text-dim);">Student Member</p>
       </div>
     </div>
@@ -242,7 +242,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="form-label" for="input-name">Full Name</label>
-          <input type="text" id="input-name" class="form-input" placeholder="e.g. Alex Ranger" value="Ranger Student">
+          <input type="text" id="input-name" class="form-input" placeholder="e.g. Zayan F" value="Zayan F">
         </div>
         <div>
           <label class="form-label" for="input-email">Email Address</label>
@@ -601,36 +601,38 @@ function handleUrlInput(e) {
 // Load Profile Data from LocalStorage
 function loadSavedProfile() {
   const saved = localStorage.getItem('rangermate_user_profile');
+  let profile = {};
   if (saved) {
-    try {
-      const profile = JSON.parse(saved);
-      if (profile.name) document.getElementById('input-name').value = profile.name;
-      if (profile.email) document.getElementById('input-email').value = profile.email;
-      if (profile.school) document.getElementById('input-school').value = profile.school;
-      if (profile.targetHours) document.getElementById('input-target-hours').value = profile.targetHours;
-      if (profile.bio) document.getElementById('input-bio').value = profile.bio;
-      if (profile.avatar) {
-        currentAvatar = profile.avatar;
-        renderAvatar(profile.avatar, document.getElementById('profile-preview-avatar'));
-        
-        if (profile.avatar.startsWith('http://') || profile.avatar.startsWith('https://')) {
-          document.getElementById('custom-avatar-url').value = profile.avatar;
-        }
-        
-        document.querySelectorAll('.avatar-opt').forEach(opt => {
-          if (opt.innerText.trim() === profile.avatar) opt.classList.add('selected');
-          else opt.classList.remove('selected');
-        });
-      }
-      updatePreviewHeader(profile.name, profile.school);
-    } catch(e) {}
+    try { profile = JSON.parse(saved); } catch(e) {}
   }
+
+  const nameVal = profile.name || localStorage.getItem('user_name') || localStorage.getItem('username') || 'Zayan F';
+  document.getElementById('input-name').value = nameVal;
+  if (profile.email) document.getElementById('input-email').value = profile.email;
+  if (profile.school) document.getElementById('input-school').value = profile.school;
+  if (profile.targetHours) document.getElementById('input-target-hours').value = profile.targetHours;
+  if (profile.bio) document.getElementById('input-bio').value = profile.bio;
+  if (profile.avatar) {
+    currentAvatar = profile.avatar;
+    renderAvatar(profile.avatar, document.getElementById('profile-preview-avatar'));
+    
+    if (profile.avatar.startsWith('http://') || profile.avatar.startsWith('https://')) {
+      document.getElementById('custom-avatar-url').value = profile.avatar;
+    }
+    
+    document.querySelectorAll('.avatar-opt').forEach(opt => {
+      if (opt.innerText.trim() === profile.avatar) opt.classList.add('selected');
+      else opt.classList.remove('selected');
+    });
+  }
+  updatePreviewHeader(nameVal, profile.school);
 }
 
 // Save Profile
 function saveProfile() {
+  const profileName = document.getElementById('input-name').value.trim() || 'Zayan F';
   const profile = {
-    name: document.getElementById('input-name').value.trim() || 'Ranger Student',
+    name: profileName,
     email: document.getElementById('input-email').value.trim(),
     school: document.getElementById('input-school').value.trim(),
     targetHours: document.getElementById('input-target-hours').value || 4,
@@ -639,14 +641,13 @@ function saveProfile() {
   };
 
   localStorage.setItem('rangermate_user_profile', JSON.stringify(profile));
+  localStorage.setItem('user_name', profileName);
   updatePreviewHeader(profile.name, profile.school);
 
   // Notify top window / parent window if embedded in home.html
   if (parent && parent.window) {
     try {
-      if (parent.updateTopbarProfile) parent.updateTopbarProfile();
-      const parentGreeting = parent.document.getElementById('greeting-text');
-      if (parentGreeting) parentGreeting.innerText = `Welcome back, ${profile.name}! 👋`;
+      if (typeof parent.updateTopbarProfile === 'function') parent.updateTopbarProfile();
     } catch(e) {}
   }
 
@@ -656,7 +657,7 @@ function saveProfile() {
 function updatePreviewHeader(name, school) {
   const nameEl = document.getElementById('preview-user-name');
   const roleEl = document.getElementById('preview-user-role');
-  if (nameEl) nameEl.innerText = name || 'Ranger Student';
+  if (nameEl) nameEl.innerText = name || 'Zayan F';
   if (roleEl) roleEl.innerText = school || 'Student Member';
 }
 

@@ -84,8 +84,8 @@ if (!chatSessions.find(s => s.id === activeSession)) {
   activeSession = chatSessions[0]?.id ?? 0;
 }
 
-const chat    = document.getElementById('chat');
-const input   = document.getElementById('messageInput');
+const chat = document.getElementById('chat');
+const input = document.getElementById('messageInput');
 const sendBtn = document.getElementById('send-btn');
 const usageLabel = document.getElementById('usage-label');
 

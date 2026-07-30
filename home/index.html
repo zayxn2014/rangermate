@@ -608,7 +608,7 @@ iframe.active {
       <!-- Profile Button -->
       <button id="topbar-profile-btn" class="topbar-profile-btn" title="Profile Settings" onclick="loadPage('../features/settings.html')">
         <span id="topbar-avatar" class="topbar-avatar">👨‍🎓</span>
-        <span id="topbar-user-name" class="topbar-user-name">Ranger Student</span>
+        <span id="topbar-user-name" class="topbar-user-name">Zayan F</span>
       </button>
 
       <!-- Theme Picker Icon Button -->
@@ -716,21 +716,35 @@ function manualRefreshFrame() {
 
 /* ─── Profile Data Integration ─── */
 function updateTopbarProfile() {
-  const nameEl = document.getElementById('topbar-user-name');
+  let name = '';
+  let avatar = '';
+
+  const saved = localStorage.getItem('rangermate_user_profile');
+  if (saved) {
+    try {
+      const p = JSON.parse(saved);
+      if (p.name) name = p.name;
+      if (p.avatar) avatar = p.avatar;
+    } catch(e) {}
+  }
+
+  if (!name) name = localStorage.getItem('user_name') || localStorage.getItem('username') || 'Zayan F';
+
   const avatarEl = document.getElementById('topbar-avatar');
-  
-  const storedName = localStorage.getItem('user_name') || 'Ranger Student';
-  const storedAvatar = localStorage.getItem('user_avatar') || '👨‍🎓';
-  
-  if (nameEl) nameEl.innerText = storedName;
-  if (avatarEl) avatarEl.innerText = storedAvatar;
+  const nameEl = document.getElementById('topbar-user-name');
+
+  if (nameEl) nameEl.innerText = name;
+  if (avatarEl) {
+    if (avatar && (avatar.startsWith('data:image') || avatar.startsWith('http://') || avatar.startsWith('https://') || avatar.startsWith('blob:'))) {
+      avatarEl.innerHTML = `<img src="${avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="Avatar">`;
+    } else {
+      avatarEl.innerText = avatar || '👨‍🎓';
+    }
+  }
 }
 
-window.addEventListener('storage', (e) => {
-  if (e.key === 'user_name' || e.key === 'user_avatar') {
-    updateTopbarProfile();
-  }
-});
+window.addEventListener('storage', updateTopbarProfile);
+document.addEventListener('DOMContentLoaded', updateTopbarProfile);
 updateTopbarProfile();
 
 /* ─── Logout Feature ─── */
