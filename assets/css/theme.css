@@ -12,7 +12,7 @@
   --bg-card-hover: #222436;
   --bg-input: #161b26;
   --bg-glass: rgba(255, 255, 255, 0.04);
-  
+
   --border-color: #2a2b3d;
   --border-subtle: rgba(99, 102, 241, 0.18);
   --border-hover: #3d3e56;
@@ -176,7 +176,8 @@ body {
 }
 
 /* Standardized cards */
-.card, .card-sm {
+.card,
+.card-sm {
   background-color: var(--bg-card) !important;
   border-color: var(--border-color) !important;
   color: var(--text-primary) !important;
@@ -188,16 +189,41 @@ body {
   border-bottom-color: var(--border-color) !important;
 }
 
+.topbar-logo {
+  height: 98px;
+  max-height: 110px;
+  width: auto;
+  object-fit: contain;
+  cursor: pointer;
+  margin: -8px 0;
+  transform: translateY(3px);
+  position: relative;
+  z-index: 10;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.4));
+}
+
+.topbar-logo:hover {
+  transform: translateY(3px) scale(1.05);
+  filter: drop-shadow(0 6px 18px rgba(99, 102, 241, 0.5));
+}
+
 .sidebar {
   background-color: var(--bg-sidebar) !important;
   border-right-color: var(--border-color) !important;
 }
 
 /* Text overrides */
-.text-slate-50, .text-white, .text-slate-100, .text-slate-200 {
+.text-slate-50,
+.text-white,
+.text-slate-100,
+.text-slate-200 {
   color: var(--text-primary);
 }
-.text-slate-400, .text-slate-300, .text-slate-500 {
+
+.text-slate-400,
+.text-slate-300,
+.text-slate-500 {
   color: var(--text-secondary);
 }
 
@@ -228,8 +254,15 @@ body {
 }
 
 @keyframes themeFadeIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .theme-option {
@@ -264,8 +297,24 @@ body {
   border-radius: 50%;
   flex-shrink: 0;
 }
-.theme-dot.dark { background: #6366f1; }
-.theme-dot.light { background: #38bdf8; border: 1px solid #cbd5e1; }
-.theme-dot.emerald { background: #10b981; }
-.theme-dot.cyberpunk { background: #ec4899; }
-.theme-dot.sand { background: #d97706; }
+
+.theme-dot.dark {
+  background: #6366f1;
+}
+
+.theme-dot.light {
+  background: #38bdf8;
+  border: 1px solid #cbd5e1;
+}
+
+.theme-dot.emerald {
+  background: #10b981;
+}
+
+.theme-dot.cyberpunk {
+  background: #ec4899;
+}
+
+.theme-dot.sand {
+  background: #d97706;
+}
