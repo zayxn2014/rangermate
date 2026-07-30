@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings & Profile — RangerMate</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; margin: 0; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; transition: background 0.25s ease, color 0.25s ease; }
+
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; transition: background 0.25s ease, border-color 0.25s ease; }
+
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-primary) !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+  select option { background: var(--bg-card); color: var(--text-primary); }
+
+  /* Nav Tabs */
+  .tab-btn {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-card-hover);
+  }
+  .tab-btn.active {
+    background: var(--bg-card);
+    color: var(--accent-primary);
+    border-color: var(--border-color);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  /* Form Labels & Inputs */
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: border-color 0.2s;
+  }
+
+  /* Avatar Card Selection */
+  .avatar-opt {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: var(--bg-input);
+    border: 2px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .avatar-opt:hover {
+    transform: scale(1.1);
+    border-color: var(--accent-primary);
+  }
+  .avatar-opt.selected {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.4);
+    background: rgba(99, 102, 241, 0.15);
+  }
+
+  /* Theme Card Selector */
+  .theme-card {
+    background: var(--bg-input);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .theme-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+  }
+  .theme-card.selected {
+    border-color: var(--accent-primary);
+    background: rgba(99, 102, 241, 0.1);
+  }
+  .theme-dot-preview {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background-color: var(--border-color);
+    transition: .3s;
+    border-radius: 24px;
+  }
+  .slider:before {
+    position: absolute; content: "";
+    height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--accent-primary); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent-primary);
+    color: var(--text-primary);
+    padding: 12px 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+  }
+  #toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+
+<body>
+<div class="max-w-4xl mx-auto px-5 py-8">
+
+  <!-- Header -->
+  <div class="mb-6 fade-in flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold mb-1" style="font-family:'Fraunces',serif;">Settings & Profile</h1>
+      <p class="text-xs" style="color:var(--text-secondary);">Manage your profile, study preferences, theme customization, and account data.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div id="profile-preview-avatar" class="w-11 h-11 rounded-full flex items-center justify-center text-xl font-bold border-2" style="background:var(--bg-card); border-color:var(--accent-primary);">
+        👨‍🎓
+      </div>
+      <div class="hidden sm:block">
+        <p id="preview-user-name" class="text-sm font-bold leading-tight">Ranger Student</p>
+        <p id="preview-user-role" class="text-xs" style="color:var(--text-dim);">Student Member</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="flex flex-wrap gap-2 mb-6 p-1.5 rounded-xl border" style="background:var(--bg-input); border-color:var(--border-color);">
+    <button class="tab-btn active" onclick="switchTab('profile', this)">
+      <i data-lucide="user" class="w-4 h-4"></i> Profile
+    </button>
+    <button class="tab-btn" onclick="switchTab('preferences', this)">
+      <i data-lucide="palette" class="w-4 h-4"></i> Preferences & Theme
+    </button>
+    <button class="tab-btn" onclick="switchTab('timer', this)">
+      <i data-lucide="clock" class="w-4 h-4"></i> Timer & Reminders
+    </button>
+    <button class="tab-btn" onclick="switchTab('account', this)">
+      <i data-lucide="shield" class="w-4 h-4"></i> Account & Data
+    </button>
+  </div>
+
+  <!-- ─── TAB 1: PROFILE ─── -->
+  <div id="tab-profile" class="tab-content fade-in">
+    <div class="card space-y-6">
+      <h2 class="text-base font-bold flex items-center gap-2 border-b pb-3" style="border-color:var(--border-color);">
+        <i data-lucide="user-check" class="w-4 h-4 text-indigo-400"></i> Personal Information
+      </h2>
+
+      <!-- Avatar Selection -->
+      <div>
+        <label class="form-label">Profile Picture / Avatar</label>
+        <div class="flex flex-wrap gap-3 items-center mb-4" id="avatar-picker-container">
+          <div class="avatar-opt selected" onclick="selectAvatar('👨‍🎓', this)">👨‍🎓</div>
+          <div class="avatar-opt" onclick="selectAvatar('👩‍🔬', this)">👩‍🔬</div>
+          <div class="avatar-opt" onclick="selectAvatar('👨‍🚀', this)">👨‍🚀</div>
+          <div class="avatar-opt" onclick="selectAvatar('🥷', this)">🥷</div>
+          <div class="avatar-opt" onclick="selectAvatar('🦉', this)">🦉</div>
+          <div class="avatar-opt" onclick="selectAvatar('🤖', this)">🤖</div>
+          <div class="avatar-opt" onclick="selectAvatar('⚡', this)">⚡</div>
+          <div class="avatar-opt" onclick="selectAvatar('🚀', this)">🚀</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl border mb-2" style="background:var(--bg-input); border-color:var(--border-color);">
+          <div>
+            <label class="form-label text-xs">Upload Photo File</label>
+            <input type="file" id="custom-avatar-file" accept="image/*" class="text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" onchange="handleFileUpload(event)">
+          </div>
+          <div>
+            <label class="form-label text-xs">Or Paste Image Web URL</label>
+            <input type="url" id="custom-avatar-url" class="form-input text-xs" placeholder="https://example.com/avatar.jpg" oninput="handleUrlInput(event)">
+          </div>
+        </div>
+        <p class="text-xs" style="color:var(--text-dim);">Select an emoji preset, upload any image file from your device, or paste a photo link.</p>
+      </div>
+
+      <!-- Form Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label" for="input-name">Full Name</label>
+          <input type="text" id="input-name" class="form-input" placeholder="e.g. Alex Ranger" value="Ranger Student">
+        </div>
+        <div>
+          <label class="form-label" for="input-email">Email Address</label>
+          <input type="email" id="input-email" class="form-input" placeholder="student@rangermate.io" value="alex@rangermate.io">
+        </div>
+        <div>
+          <label class="form-label" for="input-school">Institution / Major</label>
+          <input type="text" id="input-school" class="form-input" placeholder="e.g. Stanford University - Computer Science" value="Computer Science & AI">
+        </div>
+        <div>
+          <label class="form-label" for="input-target-hours">Daily Target Study Goal (Hours)</label>
+          <input type="number" id="input-target-hours" class="form-input" min="1" max="16" value="4">
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label" for="input-bio">Study Bio & Motto</label>
+        <textarea id="input-bio" class="form-input" rows="3" placeholder="Share your academic mission...">Consistency over intensity. Conquering goals one Pomodoro at a time! 🎯</textarea>
+      </div>
+
+      <div class="pt-3 border-t flex justify-end" style="border-color:var(--border-color);">
+        <button onclick="saveProfile()" class="px-6 py-2.5 rounded-xl font-semibold text-sm transition-all hover:opacity-90 flex items-center gap-2" style="background:var(--accent-primary); color:#fff;">
+          <i data-lucide="save" class="w-4 h-4"></i> Save Profile Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 2: PREFERENCES & THEME ─── -->
+  <div id="tab-preferences" class="tab-content hidden fade-in">
+    <div class="card space-y-6">
+      <h2 class="text-base font-bold flex items-center gap-2 border-b pb-3" style="border-color:var(--border-color);">
+        <i data-lucide="palette" class="w-4 h-4 text-cyan-400"></i> Interface Theme & Look
+      </h2>
+
+      <!-- Theme Selection -->
+      <div>
+        <label class="form-label mb-3">Color Theme Palette</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3" id="theme-cards-grid">
+          
+          <div class="theme-card" data-theme-id="dark" onclick="selectTheme('dark')">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">Dark Obsidian</span>
+              <span class="theme-dot-preview" style="background:#6366f1;"></span>
+            </div>
+            <p class="text-xs" style="color:var(--text-dim);">Deep indigo workspace tailored for late-night focus.</p>
+          </div>
+
+          <div class="theme-card" data-theme-id="light" onclick="selectTheme('light')">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">Crisp Light</span>
+              <span class="theme-dot-preview" style="background:#4f46e5;"></span>
+            </div>
+            <p class="text-xs" style="color:var(--text-dim);">Clean, high-contrast daylight theme for study clarity.</p>
+          </div>
+
+          <div class="theme-card" data-theme-id="emerald" onclick="selectTheme('emerald')">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">Emerald Forest</span>
+              <span class="theme-dot-preview" style="background:#10b981;"></span>
+            </div>
+            <p class="text-xs" style="color:var(--text-dim);">Calming botanic tones designed to reduce visual fatigue.</p>
+          </div>
+
+          <div class="theme-card" data-theme-id="cyberpunk" onclick="selectTheme('cyberpunk')">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">Cyberpunk Neon</span>
+              <span class="theme-dot-preview" style="background:#f43f5e;"></span>
+            </div>
+            <p class="text-xs" style="color:var(--text-dim);">Vibrant high-contrast dark palette with energetic accents.</p>
+          </div>
+
+          <div class="theme-card" data-theme-id="sand" onclick="selectTheme('sand')">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">Warm Sand</span>
+              <span class="theme-dot-preview" style="background:#d97706;"></span>
+            </div>
+            <p class="text-xs" style="color:var(--text-dim);">Cozy parchment sepia tones for comfortable long reading.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- App Preferences -->
+      <div class="pt-4 border-t space-y-4" style="border-color:var(--border-color);">
+        <h3 class="text-sm font-bold">App Behavior Preferences</h3>
+
+        <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--bg-input);">
+          <div>
+            <p class="text-sm font-semibold">Sound Effects</p>
+            <p class="text-xs" style="color:var(--text-dim);">Play audio chimes when focus sessions complete or tasks are checked off.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-sounds" checked onchange="savePreferences()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--bg-input);">
+          <div>
+            <p class="text-sm font-semibold">Default Starting Screen</p>
+            <p class="text-xs" style="color:var(--text-dim);">Choose which module opens when RangerMate starts.</p>
+          </div>
+          <select id="select-default-page" class="form-input max-w-xs" onchange="savePreferences()">
+            <option value="dashboard.html">Dashboard</option>
+            <option value="features/study_planner.html">Study Planner</option>
+            <option value="features/promodo.html">Focus Timer</option>
+            <option value="features/notes.html">Notes</option>
+            <option value="features/to-do.html">To-Do List</option>
+            <option value="features/ai/ai-assistant.html">AI Assistant</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── TAB 3: TIMER & REMINDERS ─── -->
+  <div id="tab-timer" class="tab-content hidden fade-in">
+    <div class="card space-y-6">
+      <h2 class="text-base font-bold flex items-center gap-2 border-b pb-3" style="border-color:var(--border-color);">
+        <i data-lucide="hourglass" class="w-4 h-4 text-amber-400"></i> Pomodoro & Reminders
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="form-label" for="timer-focus-min">Focus Duration (Mins)</label>
+          <input type="number" id="timer-focus-min" class="form-input" min="5" max="120" value="25">
+        </div>
+        <div>
+          <label class="form-label" for="timer-short-break">Short Break (Mins)</label>
+          <input type="number" id="timer-short-break" class="form-input" min="1" max="30" value="5">
+        </div>
+        <div>
+          <label class="form-label" for="timer-long-break">Long Break (Mins)</label>
+          <input type="number" id="timer-long-break" class="form-input" min="5" max="60" value="15">
+        </div>
+      </div>
+
+      <div class="space-y-4 pt-3 border-t" style="border-color:var(--border-color);">
+        <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--bg-input);">
+          <div>
+            <p class="text-sm font-semibold">Auto-Start Breaks</p>
+            <p class="text-xs" style="color:var(--text-dim);">Automatically begin break timer when focus session finishes.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-autostart-break" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl" style="background:var(--bg-input);">
+          <div>
+            <p class="text-sm font-semibold">Daily Study Reminder</p>
+            <p class="text-xs" style="color:var(--text-dim);">Receive an in-app reminder notification to start your daily study goal.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-daily-reminder" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t flex justify-end" style="border-color:var(--border-color);">
+        <button onclick="saveTimerSettings()" class="px-6 py-2.5 rounded-xl font-semibold text-sm transition-all hover:opacity-90 flex items-center gap-2" style="background:var(--accent-primary); color:#fff;">
+          <i data-lucide="check" class="w-4 h-4"></i> Save Timer Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 4: ACCOUNT & DATA ─── -->
+  <div id="tab-account" class="tab-content hidden fade-in">
+    <div class="card space-y-6">
+      <h2 class="text-base font-bold flex items-center gap-2 border-b pb-3" style="border-color:var(--border-color);">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Password & Security
+      </h2>
+
+      <!-- Password Change Form -->
+      <form onsubmit="handlePasswordUpdate(event)" class="space-y-4 max-w-md">
+        <div>
+          <label class="form-label" for="pwd-current">Current Password</label>
+          <input type="password" id="pwd-current" class="form-input" placeholder="••••••••" required>
+        </div>
+        <div>
+          <label class="form-label" for="pwd-new">New Password</label>
+          <input type="password" id="pwd-new" class="form-input" placeholder="••••••••" required minlength="6">
+        </div>
+        <div>
+          <label class="form-label" for="pwd-confirm">Confirm New Password</label>
+          <input type="password" id="pwd-confirm" class="form-input" placeholder="••••••••" required minlength="6">
+        </div>
+        <button type="submit" class="px-5 py-2 rounded-xl font-semibold text-xs transition-all hover:opacity-90 flex items-center gap-2" style="background:var(--bg-input); border:1px solid var(--border-color);">
+          <i data-lucide="key" class="w-3.5 h-3.5"></i> Update Password
+        </button>
+      </form>
+
+      <!-- Data Export & Reset -->
+      <div class="pt-6 border-t space-y-4" style="border-color:var(--border-color);">
+        <h3 class="text-sm font-bold">Data Management</h3>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-xl gap-3" style="background:var(--bg-input);">
+          <div>
+            <p class="text-sm font-semibold">Export Study Snapshot (.json)</p>
+            <p class="text-xs" style="color:var(--text-dim);">Download your tasks, notes, profile, and study preferences as a JSON backup.</p>
+          </div>
+          <button onclick="exportData()" class="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap" style="background:var(--bg-card); border:1px solid var(--border-color);">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-400"></i> Export Data
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-xl gap-3" style="background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.2);">
+          <div>
+            <p class="text-sm font-semibold text-red-400">Danger Zone — Reset App Cache</p>
+            <p class="text-xs" style="color:var(--text-dim);">Clear locally stored study stats, custom notes, and reset settings to factory defaults.</p>
+          </div>
+          <button onclick="resetData()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Reset Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast Container -->
+<div id="toast">
+  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+  <span id="toast-message">Settings saved successfully!</span>
+</div>
+
+<script>
+let currentAvatar = '👨‍🎓';
+let currentTheme = localStorage.getItem('rangermate_theme') || 'dark';
+
+// Initial Load
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) lucide.createIcons();
+  loadSavedProfile();
+  loadSavedPreferences();
+  highlightCurrentTheme();
+});
+
+// Tab Switching
+function switchTab(tabId, btnElement) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+
+  if (btnElement) {
+    btnElement.classList.add('active');
+  }
+
+  const activeContent = document.getElementById(`tab-${tabId}`);
+  if (activeContent) activeContent.classList.remove('hidden');
+}
+
+// Render Avatar Helper (supports emoji or image URL/base64 Data URL)
+function renderAvatar(avatarVal, containerEl) {
+  if (!containerEl) return;
+  if (avatarVal && (avatarVal.startsWith('data:image') || avatarVal.startsWith('http://') || avatarVal.startsWith('https://') || avatarVal.startsWith('blob:'))) {
+    containerEl.innerHTML = `<img src="${avatarVal}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="Avatar">`;
+  } else {
+    containerEl.innerText = avatarVal || '👨‍🎓';
+  }
+}
+
+// Avatar Picker
+function selectAvatar(avatarEmoji, element) {
+  currentAvatar = avatarEmoji;
+  document.querySelectorAll('.avatar-opt').forEach(opt => opt.classList.remove('selected'));
+  if (element) element.classList.add('selected');
+  document.getElementById('custom-avatar-url').value = '';
+  renderAvatar(avatarEmoji, document.getElementById('profile-preview-avatar'));
+}
+
+// Handle Custom File Upload
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    currentAvatar = evt.target.result;
+    document.querySelectorAll('.avatar-opt').forEach(opt => opt.classList.remove('selected'));
+    document.getElementById('custom-avatar-url').value = '';
+    renderAvatar(currentAvatar, document.getElementById('profile-preview-avatar'));
+    showToast('Photo uploaded!');
+  };
+  reader.readAsDataURL(file);
+}
+
+// Handle Custom URL Input
+function handleUrlInput(e) {
+  const url = e.target.value.trim();
+  if (url) {
+    currentAvatar = url;
+    document.querySelectorAll('.avatar-opt').forEach(opt => opt.classList.remove('selected'));
+    renderAvatar(currentAvatar, document.getElementById('profile-preview-avatar'));
+  }
+}
+
+// Load Profile Data from LocalStorage
+function loadSavedProfile() {
+  const saved = localStorage.getItem('rangermate_user_profile');
+  if (saved) {
+    try {
+      const profile = JSON.parse(saved);
+      if (profile.name) document.getElementById('input-name').value = profile.name;
+      if (profile.email) document.getElementById('input-email').value = profile.email;
+      if (profile.school) document.getElementById('input-school').value = profile.school;
+      if (profile.targetHours) document.getElementById('input-target-hours').value = profile.targetHours;
+      if (profile.bio) document.getElementById('input-bio').value = profile.bio;
+      if (profile.avatar) {
+        currentAvatar = profile.avatar;
+        renderAvatar(profile.avatar, document.getElementById('profile-preview-avatar'));
+        
+        if (profile.avatar.startsWith('http://') || profile.avatar.startsWith('https://')) {
+          document.getElementById('custom-avatar-url').value = profile.avatar;
+        }
+        
+        document.querySelectorAll('.avatar-opt').forEach(opt => {
+          if (opt.innerText.trim() === profile.avatar) opt.classList.add('selected');
+          else opt.classList.remove('selected');
+        });
+      }
+      updatePreviewHeader(profile.name, profile.school);
+    } catch(e) {}
+  }
+}
+
+// Save Profile
+function saveProfile() {
+  const profile = {
+    name: document.getElementById('input-name').value.trim() || 'Ranger Student',
+    email: document.getElementById('input-email').value.trim(),
+    school: document.getElementById('input-school').value.trim(),
+    targetHours: document.getElementById('input-target-hours').value || 4,
+    bio: document.getElementById('input-bio').value.trim(),
+    avatar: currentAvatar
+  };
+
+  localStorage.setItem('rangermate_user_profile', JSON.stringify(profile));
+  updatePreviewHeader(profile.name, profile.school);
+
+  // Notify top window / parent window if embedded in home.html
+  if (parent && parent.window) {
+    try {
+      if (parent.updateTopbarProfile) parent.updateTopbarProfile();
+      const parentGreeting = parent.document.getElementById('greeting-text');
+      if (parentGreeting) parentGreeting.innerText = `Welcome back, ${profile.name}! 👋`;
+    } catch(e) {}
+  }
+
+  showToast('Profile settings saved!');
+}
+
+function updatePreviewHeader(name, school) {
+  const nameEl = document.getElementById('preview-user-name');
+  const roleEl = document.getElementById('preview-user-role');
+  if (nameEl) nameEl.innerText = name || 'Ranger Student';
+  if (roleEl) roleEl.innerText = school || 'Student Member';
+}
+
+// Theme Selection
+function selectTheme(themeId) {
+  currentTheme = themeId;
+  highlightCurrentTheme();
+  
+  // Call applyTheme from parent if available, or local
+  if (parent && parent.applyTheme) {
+    parent.applyTheme(themeId, parent.document.getElementById('frame'));
+  } else {
+    document.documentElement.dataset.theme = themeId;
+    document.body.dataset.theme = themeId;
+    localStorage.setItem('rangermate_theme', themeId);
+  }
+  showToast(`Theme updated to ${themeId.toUpperCase()}`);
+}
+
+function highlightCurrentTheme() {
+  document.querySelectorAll('.theme-card').forEach(card => {
+    if (card.dataset.themeId === currentTheme) card.classList.add('selected');
+    else card.classList.remove('selected');
+  });
+}
+
+// Save Preferences
+function savePreferences() {
+  const prefs = {
+    sounds: document.getElementById('toggle-sounds').checked,
+    defaultPage: document.getElementById('select-default-page').value
+  };
+  localStorage.setItem('rangermate_preferences', JSON.stringify(prefs));
+  showToast('Preferences updated');
+}
+
+function loadSavedPreferences() {
+  const saved = localStorage.getItem('rangermate_preferences');
+  if (saved) {
+    try {
+      const prefs = JSON.parse(saved);
+      if (prefs.sounds !== undefined) document.getElementById('toggle-sounds').checked = prefs.sounds;
+      if (prefs.defaultPage) document.getElementById('select-default-page').value = prefs.defaultPage;
+    } catch(e) {}
+  }
+
+  const savedTimer = localStorage.getItem('rangermate_timer_settings');
+  if (savedTimer) {
+    try {
+      const timer = JSON.parse(savedTimer);
+      if (timer.focus) document.getElementById('timer-focus-min').value = timer.focus;
+      if (timer.shortBreak) document.getElementById('timer-short-break').value = timer.shortBreak;
+      if (timer.longBreak) document.getElementById('timer-long-break').value = timer.longBreak;
+      if (timer.autostart !== undefined) document.getElementById('toggle-autostart-break').checked = timer.autostart;
+      if (timer.reminder !== undefined) document.getElementById('toggle-daily-reminder').checked = timer.reminder;
+    } catch(e) {}
+  }
+}
+
+// Save Timer Settings
+function saveTimerSettings() {
+  const timerSettings = {
+    focus: parseInt(document.getElementById('timer-focus-min').value) || 25,
+    shortBreak: parseInt(document.getElementById('timer-short-break').value) || 5,
+    longBreak: parseInt(document.getElementById('timer-long-break').value) || 15,
+    autostart: document.getElementById('toggle-autostart-break').checked,
+    reminder: document.getElementById('toggle-daily-reminder').checked
+  };
+  localStorage.setItem('rangermate_timer_settings', JSON.stringify(timerSettings));
+  showToast('Timer defaults saved!');
+}
+
+// Password Handler
+function handlePasswordUpdate(e) {
+  e.preventDefault();
+  const current = document.getElementById('pwd-current').value;
+  const newP = document.getElementById('pwd-new').value;
+  const confirmP = document.getElementById('pwd-confirm').value;
+
+  if (newP !== confirmP) {
+    showToast('New passwords do not match!');
+    return;
+  }
+  showToast('Password updated successfully!');
+  e.target.reset();
+}
+
+// Export Data
+function exportData() {
+  const exportPayload = {
+    profile: JSON.parse(localStorage.getItem('rangermate_user_profile') || '{}'),
+    preferences: JSON.parse(localStorage.getItem('rangermate_preferences') || '{}'),
+    timerSettings: JSON.parse(localStorage.getItem('rangermate_timer_settings') || '{}'),
+    notes: JSON.parse(localStorage.getItem('rangermate_notes') || '[]'),
+    tasks: JSON.parse(localStorage.getItem('todo_tasks') || '[]'),
+    exportDate: new Date().toISOString()
+  };
+
+  const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `RangerMate_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup JSON downloaded!');
+}
+
+// Reset Data
+function resetData() {
+  if (confirm('Are you sure you want to reset all local app settings and data? This action cannot be undone.')) {
+    localStorage.clear();
+    showToast('App data reset! Reloading...');
+    setTimeout(() => {
+      window.location.reload();
+    }, 1200);
+  }
+}
+
+// Toast Helper
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-message');
+  toastMsg.innerText = msg;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2800);
+}
+</script>
+</body>
+</html>

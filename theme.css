@@ -1,0 +1,115 @@
+/* ==========================================================================
+   RangerMate — Single Unified Theme (Blue Sidebar & Topbar / White Iframe Content)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"],
+[data-theme="light"],
+[data-theme="default"] {
+  /* Navigation Bar & Sidebar (Rich Deep Navy Blue) */
+  --bg-topbar: #0f172a;
+  --bg-sidebar: #1e293b;
+  --text-topbar: #f8fafc;
+  --text-sidebar: #f8fafc;
+  --text-sidebar-muted: #94a3b8;
+  --border-sidebar: #334155;
+  --sidebar-hover: #334155;
+
+  /* Main Workspace / Iframe Pages Content (Crisp Clean White / Light) */
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --bg-input: #ffffff;
+  --bg-glass: rgba(15, 23, 42, 0.03);
+  
+  --border-color: #e2e8f0;
+  --border-subtle: #cbd5e1;
+  --border-hover: #94a3b8;
+
+  /* Text inside Iframe Content */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-dim: #64748b;
+
+  /* Primary Blue Accents */
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-secondary: #0284c7;
+  --accent-teal: #0d9488;
+  --accent-amber: #d97706;
+  --accent-emerald: #059669;
+  --accent-rose: #e11d48;
+
+  --gradient-brand: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  --gradient-greeting: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+  --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.2);
+  --color-scheme: light;
+}
+
+/* Global resets for themed pages */
+body {
+  background-color: var(--bg-main) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Topbar & Sidebar Overrides */
+.topbar {
+  background-color: var(--bg-topbar) !important;
+  border-bottom-color: var(--border-sidebar) !important;
+  color: var(--text-topbar) !important;
+}
+
+.sidebar {
+  background-color: var(--bg-sidebar) !important;
+  border-right-color: var(--border-sidebar) !important;
+  color: var(--text-sidebar) !important;
+}
+
+.sidebar .menu li {
+  color: var(--text-sidebar-muted) !important;
+}
+
+.sidebar .menu li:hover {
+  background-color: var(--sidebar-hover) !important;
+  color: #ffffff !important;
+}
+
+.sidebar .menu li.active {
+  background-color: var(--accent-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Search input inside blue topbar */
+.topbar-search-box {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+.topbar-search-box input {
+  color: #ffffff !important;
+}
+
+.topbar-search-box input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.topbar-icon-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+.topbar-icon-btn:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+
+/* Main Cards in Iframe Content */
+.card, .card-sm {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-card) !important;
+}

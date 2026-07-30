@@ -140,6 +140,49 @@ body {
   font-weight: 700;
 }
 
+.topbar-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card, #1e293b);
+  border: 1px solid var(--border-color, #334155);
+  border-radius: 20px;
+  padding: 4px 12px 4px 6px;
+  color: var(--text-primary, #f1f5f9);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+.topbar-profile-btn:hover {
+  background: var(--bg-card-hover, #334155);
+  border-color: var(--accent-primary, #6366f1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+.topbar-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-input, #0f1729);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  border: 1px solid var(--accent-primary, #6366f1);
+}
+.topbar-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .topbar-user-name { display: none; }
+  .topbar-profile-btn { padding: 4px; border-radius: 50%; }
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -492,34 +535,11 @@ iframe.active {
     </div>
 
     <div class="topbar-actions">
-      <div class="theme-select-dropdown">
-        <button id="theme-picker-btn" class="topbar-icon-btn" title="Choose Theme Palette" onclick="toggleThemeDropdown(event)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a7 7 0 1 0 10 10"/></svg>
-        </button>
-        <div id="theme-dropdown-menu" class="theme-dropdown-menu">
-          <button class="theme-option" data-theme-val="dark" onclick="applyTheme('dark', frame); toggleThemeDropdown();">
-            <span class="theme-dot dark"></span> Dark Obsidian
-          </button>
-          <button class="theme-option" data-theme-val="light" onclick="applyTheme('light', frame); toggleThemeDropdown();">
-            <span class="theme-dot light"></span> Crisp Light
-          </button>
-          <button class="theme-option" data-theme-val="emerald" onclick="applyTheme('emerald', frame); toggleThemeDropdown();">
-            <span class="theme-dot emerald"></span> Emerald Forest
-          </button>
-          <button class="theme-option" data-theme-val="cyberpunk" onclick="applyTheme('cyberpunk', frame); toggleThemeDropdown();">
-            <span class="theme-dot cyberpunk"></span> Cyberpunk Neon
-          </button>
-          <button class="theme-option" data-theme-val="sand" onclick="applyTheme('sand', frame); toggleThemeDropdown();">
-            <span class="theme-dot sand"></span> Warm Sand
-          </button>
-        </div>
-      </div>
-
-      <button id="theme-toggle-btn" class="topbar-icon-btn" title="Toggle Quick Mode">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon"><path d="M12 3a6 6 0 0 0 9 9 9 0 1 1-9-9Z"/></svg>
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M22 12h-2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/></svg>
+      <!-- Profile Button -->
+      <button id="topbar-profile-btn" class="topbar-profile-btn" title="Profile Settings" onclick="loadPage('features/settings.html')">
+        <span id="topbar-avatar" class="topbar-avatar">👨‍🎓</span>
+        <span id="topbar-user-name" class="topbar-user-name">Ranger Student</span>
       </button>
-
       <div class="bell-wrapper">
         <button id="bell-btn" class="topbar-icon-btn" title="Notifications">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -555,6 +575,28 @@ iframe.active {
 </div>
 
 <script>
+/* ─── Profile Header Sync ─── */
+function updateTopbarProfile() {
+  const saved = localStorage.getItem('rangermate_user_profile');
+  const avatarEl = document.getElementById('topbar-avatar');
+  const nameEl = document.getElementById('topbar-user-name');
+  if (saved) {
+    try {
+      const p = JSON.parse(saved);
+      if (avatarEl && p.avatar) {
+        if (p.avatar.startsWith('data:image') || p.avatar.startsWith('http://') || p.avatar.startsWith('https://') || p.avatar.startsWith('blob:')) {
+          avatarEl.innerHTML = `<img src="${p.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="Avatar">`;
+        } else {
+          avatarEl.innerText = p.avatar;
+        }
+      }
+      if (nameEl && p.name) nameEl.innerText = p.name;
+    } catch(e) {}
+  }
+}
+document.addEventListener('DOMContentLoaded', updateTopbarProfile);
+window.addEventListener('storage', updateTopbarProfile);
+
 /* ─── Page Loading ─── */
 const frame = document.getElementById('frame');
 
@@ -681,7 +723,8 @@ const SEARCH_ITEMS = [
   { name: 'Study Resources', page: 'features/resources.html', icon: 'fa-book-open', category: 'Vault' },
   { name: 'To-Do List', page: 'features/to-do.html', icon: 'fa-list-check', category: 'Tasks' },
   { name: 'Library', page: 'features/library.html', icon: 'fa-book', category: 'Vault' },
-  { name: 'Lessons', page: 'features/lessons.html', icon: 'fa-book-reader', category: 'Checklist' }
+  { name: 'Lessons', page: 'features/lessons.html', icon: 'fa-book-reader', category: 'Checklist' },
+  { name: 'Settings & Profile', page: 'features/settings.html', icon: 'fa-gear', category: 'Preferences' }
 ];
 
 const searchInput = document.getElementById('topbar-search-input');

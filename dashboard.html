@@ -368,7 +368,26 @@ function setupGreeting(){
   const now = new Date();
   const h = now.getHours();
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  $('greeting-text').textContent = `${greeting}! 👋`;
+  
+  let name = '';
+  let avatar = '';
+  const savedProfile = localStorage.getItem('rangermate_user_profile');
+  if (savedProfile) {
+    try {
+      const p = JSON.parse(savedProfile);
+      if (p.name) name = p.name.split(' ')[0];
+      if (p.avatar) avatar = p.avatar;
+    } catch(e) {}
+  }
+
+  const displayName = name ? `, ${name}` : '';
+  const isImageAvatar = avatar && (avatar.startsWith('data:image') || avatar.startsWith('http://') || avatar.startsWith('https://') || avatar.startsWith('blob:'));
+  
+  if (isImageAvatar) {
+    $('greeting-text').innerHTML = `${greeting}${displayName}! <img src="${avatar}" style="width:32px;height:32px;object-fit:cover;border-radius:50%;display:inline-block;vertical-align:middle;margin-left:6px;border:2px solid rgba(255,255,255,0.6);" alt="Avatar">`;
+  } else {
+    $('greeting-text').textContent = `${greeting}${displayName}! ${avatar || '👋'}`;
+  }
   $('date-label').textContent = now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 }
 

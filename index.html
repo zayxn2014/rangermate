@@ -1,822 +1,896 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RangerMate — Next-Gen AI Study Productivity Platform</title>
-  <meta name="description" content="RangerMate brings Focus Timers, Flashcards, AI Homework Solvers, Study Planners & Progress Analytics into one sleek, unified workspace developed by Ranger Technologies.">
-  
+  <title>RangerMate — All-in-One Study Productivity Platform</title>
+  <meta name="description" content="RangerMate by Ranger Technologies. The all-in-one study productivity platform designed to help students organize, focus, and succeed.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
 
-  <!-- Google Fonts -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            cyanAccent: '#06b6d4',
+            purpleAccent: '#a855f7',
+            spaceBg: '#050816',
+            cardBg: '#0b1128',
+          }
+        }
+      }
+    }
+  </script>
 
   <!-- Lucide Icons -->
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="assets/css/theme.css">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    :root {
+      --bg-dark: #050816;
+      --bg-card: rgba(11, 17, 40, 0.7);
+      --bg-card-hover: rgba(15, 23, 53, 0.85);
+      --border-light: rgba(99, 102, 241, 0.15);
+      --border-glow: rgba(99, 102, 241, 0.35);
+      --accent-violet: #6366f1;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Ambient Background Mesh Grid */
+    .grid-bg {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 100% 50%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+        linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    }
+
+    /* Glow Blobs */
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    /* Text Gradient */
+    .grad-text {
+      background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 35%, #60a5fa 70%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .grad-text-purple {
+      background: linear-gradient(135deg, #e0e7ff 0%, #a855f7 50%, #6366f1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-light);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.12), transparent 40%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .glass-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-glow);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.2);
+    }
+
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Features Grid Border Wrapper */
+    .features-grid-wrapper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .features-grid-wrapper { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .features-grid-wrapper { grid-template-columns: 1fr; }
+    }
+
+    /* How it works connection line */
+    .steps-container {
+      position: relative;
+    }
+
+    .steps-line {
+      position: absolute;
+      top: 36px;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.6), rgba(59, 130, 246, 0.6), rgba(6, 182, 212, 0.6));
+      z-index: 0;
+    }
+
+    @media (max-width: 768px) {
+      .steps-line { display: none; }
+    }
+
+    /* Intersection Observer Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+
+    /* Custom Navbar Blur */
+    nav.scrolled {
+      background: rgba(5, 8, 22, 0.92) !important;
+      border-bottom-color: rgba(99, 102, 241, 0.25) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 5, 15, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-container {
+      width: 90%;
+      max-width: 440px;
+      border-radius: 24px;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      background: linear-gradient(145deg, rgba(15, 22, 50, 0.95), rgba(9, 13, 31, 0.98));
+      padding: 36px 32px;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.25);
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.visible .modal-container {
+      transform: scale(1);
+    }
+
+    .option-card {
+      padding: 16px 20px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .option-card:hover {
+      transform: translateY(-3px);
+      border-color: #6366f1;
+      background: rgba(30, 41, 89, 0.8);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+    }
+
+    .option-card .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a5b4fc;
+      transition: all 0.25s ease;
+    }
+
+    .option-card:hover .icon-box {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    /* Primary Action Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 1px solid rgba(165, 180, 252, 0.25);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      border-color: rgba(165, 180, 252, 0.4);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+      transform: translateY(-2px);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Secondary Action Buttons */
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-secondary:hover {
+      background: rgba(30, 41, 59, 0.8);
+      color: #ffffff;
+      border-color: rgba(99, 102, 241, 0.35);
+      transform: translateY(-2px);
+    }
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+  </style>
 </head>
-<body>
+<body class="grid-bg text-slate-200 antialiased selection:bg-indigo-500 selection:text-white">
 
-  <div class="bg-mesh"></div>
-  <div class="grid-overlay"></div>
-
-  <!-- NAVIGATION HEADER -->
-  <nav class="navbar" id="navbar">
-    <a href="#" class="brand-logo">
-      <img src="assets/images/screenshots/screenshot.png" alt="RangerMate Logo">
-      <span class="gradient-text">RangerMate</span>
-    </a>
-
-    <ul class="nav-menu">
-      <li><a href="#features" class="nav-link">Features</a></li>
-      <li><a href="#workbench" class="nav-link">Live Tools</a></li>
-      <li><a href="#why" class="nav-link">Why RangerMate</a></li>
-      <li><a href="#devices" class="nav-link">Devices</a></li>
-      <li><a href="#pricing" class="nav-link">Pricing</a></li>
-      <li><a href="#faq" class="nav-link">FAQ</a></li>
-    </ul>
-
-    <div class="nav-actions">
-      <!-- Theme Switcher Dropdown -->
-      <div class="theme-select-dropdown">
-        <button class="btn btn-secondary btn-sm" id="theme-toggle-btn" title="Switch Color Theme">
-          <i data-lucide="palette" class="w-4 h-4 text-cyan-400"></i> Theme
-        </button>
-        <div class="theme-dropdown-menu" id="theme-dropdown-menu">
-          <button class="theme-option active" data-theme-name="dark">
-            <span class="theme-dot dark"></span> Dark Obsidian
-          </button>
-          <button class="theme-option" data-theme-name="light">
-            <span class="theme-dot light"></span> Crisp Light
-          </button>
-          <button class="theme-option" data-theme-name="emerald">
-            <span class="theme-dot emerald"></span> Emerald Forest
-          </button>
-          <button class="theme-option" data-theme-name="cyberpunk">
-            <span class="theme-dot cyberpunk"></span> Cyberpunk Neon
-          </button>
-          <button class="theme-option" data-theme-name="sand">
-            <span class="theme-dot sand"></span> Warm Sand
-          </button>
-        </div>
-      </div>
-
-      <button class="btn btn-secondary open-login-modal">Sign In</button>
-      <a href="#workbench" class="btn btn-glow btn-primary">
-        <i data-lucide="zap" class="w-4 h-4"></i> Try Demo
+  <!-- NAVBAR -->
+  <header>
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 h-[72px] flex items-center justify-between px-6 lg:px-12 bg-[#050816]/80 backdrop-blur-xl border-b border-indigo-500/10 transition-all duration-300">
+      <a href="#" class="flex items-center gap-3 group" aria-label="RangerMate Home">
+        <img data-template-id="nav-logo" class="h-9 w-auto transition-transform group-hover:scale-105" loading="lazy" src="assets/images/logo.png" alt="RangerMate Logo">
+        <span class="font-heading font-extrabold text-xl tracking-tight text-white group-hover:text-indigo-300 transition-colors">RangerMate</span>
       </a>
-    </div>
-  </nav>
 
-  <!-- HERO SECTION -->
-  <section class="hero container">
-    <div class="badge-pill">
-      <span class="pulse-dot"></span>
-      <span>RangerMate 2.0 — By Ranger Technologies</span>
-    </div>
+      <ul class="hidden md:flex items-center gap-8 list-none">
+        <li><a href="#why" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Why RangerMate</a></li>
+        <li><a href="#features" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Features</a></li>
+        <li><a href="#how" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">How It Works</a></li>
+        <li><a href="#contact" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Contact</a></li>
+      </ul>
 
-    <h1 class="hero-title">
-      Master Your Studies.<br>
-      <span class="gradient-text">Eliminate Chaos.</span>
-    </h1>
-
-    <p class="hero-subtitle">
-      The all-in-one workspace built for students. Focus Timers, Flashcards, AI Homework Solvers, Study Planners & Progress Analytics—all seamlessly synchronized.
-    </p>
-
-    <div class="hero-cta-group">
-      <a href="#workbench" class="btn btn-glow btn-lg">
-        <i data-lucide="sparkles" class="w-5 h-5"></i> Test Interactive Tools
-      </a>
-      <button class="btn btn-secondary btn-lg open-login-modal">
-        <i data-lucide="rocket" class="w-5 h-5"></i> Create Free Account
-      </button>
-    </div>
-
-    <!-- Stats Counter Strip -->
-    <div class="stats-strip">
-      <div class="stat-item">
-        <div class="stat-val gradient-text">50,000+</div>
-        <div class="stat-lbl">Active Students</div>
+      <div class="flex items-center gap-3">
+        <button onclick="openLoginModal()" id="login-button" data-template-id="nav-cta" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+          <span>Login</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
       </div>
-      <div class="stat-item">
-        <div class="stat-val gradient-text">98.4%</div>
-        <div class="stat-lbl">Grade Improvement</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-val gradient-text">4.9 / 5</div>
-        <div class="stat-lbl">Student Rating</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-val gradient-text">0 App Clutter</div>
-        <div class="stat-lbl">Unified Flow</div>
-      </div>
-    </div>
+    </nav>
+  </header>
 
-    <!-- Live Preview Mockup Frame -->
-    <div class="hero-mockup-frame">
-      <div class="window-header">
-        <div class="window-dots">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
-        </div>
-        <div class="window-title">RangerMate Workspace — Active Focus Session</div>
-        <div style="font-size:0.75rem; color:var(--accent-cyan); font-weight:700;">LIVE DASHBOARD</div>
+  <main>
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen flex flex-col items-center justify-center px-6 pt-32 pb-24 text-center overflow-hidden">
+      <!-- Glow Blobs -->
+      <div class="glow-blob w-[750px] h-[550px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.28)_0%,transparent_70%)] absolute -top-20 -left-40"></div>
+      <div class="glow-blob w-[650px] h-[550px] bg-[radial-gradient(ellipse,rgba(6,182,212,0.22)_0%,transparent_70%)] absolute top-20 -right-40"></div>
+
+      <!-- Eyebrow Badge -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-xs font-bold uppercase tracking-widest text-indigo-300 mb-8 relative shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#06B6D4] animate-pulse"></span>
+        <span data-template-id="hero-eyebrow">RangerMate — By Ranger Technologies</span>
       </div>
 
-      <div style="padding: 24px; text-align: left;">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-          <!-- Active Timer Card -->
-          <div style="background: rgba(15, 22, 48, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Focus Pomodoro</span>
-              <span style="font-size:0.75rem; background:rgba(56,189,248,0.15); color:var(--accent-cyan); padding:2px 8px; border-radius:4px; font-weight:700;">Deep Focus</span>
+      <!-- Main Heading -->
+      <h1 class="font-heading hero-h1 text-[clamp(42px,6.8vw,86px)] font-black tracking-tight leading-[1.05] text-slate-50 mb-6 relative max-w-5xl">
+        <span data-template-id="hero-title-line1" class="block">Study Smarter,</span>
+        <span data-template-id="hero-title-line2" class="grad-text block">Not Harder.</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p data-template-id="hero-subtitle" class="text-[clamp(16px,2vw,20px)] text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed relative">
+        The all-in-one study productivity platform designed to help students organize, focus, and succeed.
+      </p>
+
+      <div class="flex gap-4 justify-center flex-wrap relative mb-20">
+        <a href="#contact" data-template-id="hero-cta-primary" class="btn-primary inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl text-base font-bold">
+          <span>Get Started</span>
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </a>
+        <a href="#features" data-template-id="hero-cta-secondary" class="btn-secondary inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-base font-semibold">
+          <span>Learn More</span>
+          <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </a>
+      </div>
+
+      <!-- Interactive Mockup Preview -->
+      <div class="w-full max-w-5xl mx-auto relative rounded-2xl p-1 bg-gradient-to-b from-indigo-500/30 via-indigo-500/10 to-transparent shadow-[0_0_60px_-15px_rgba(99,102,241,0.3)]">
+        <div class="bg-[#0b1026] rounded-xl border border-indigo-500/20 p-6 md:p-8 text-left relative overflow-hidden">
+          <div class="flex items-center justify-between pb-6 border-b border-indigo-500/15 mb-6">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+              <span class="text-xs font-mono text-slate-500 ml-2">rangermate.app / dashboard</span>
             </div>
-            <div style="font-size: 2.8rem; font-weight: 800; font-family: monospace; color: var(--text-main);">24:48</div>
-            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Subject: Quantum Physics & Waves</div>
-          </div>
-
-          <!-- AI Assistant Preview Card -->
-          <div style="background: rgba(15, 22, 48, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <span style="font-size:0.8rem; font-weight:700; color:var(--accent-cyan); text-transform:uppercase;">AI Homework Solver</span>
-              <i data-lucide="bot" class="w-4 h-4 text-cyan-400"></i>
-            </div>
-            <div style="font-size: 0.9rem; color: var(--text-main); font-weight: 600; margin-bottom: 6px;">"Explain Heisenberg's Uncertainty Principle"</div>
-            <div style="font-size: 0.825rem; color: var(--text-muted); background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;">
-              ⚡ Position and momentum cannot be measured simultaneously with arbitrary precision: Δx · Δp ≥ ℏ/2.
+            <div class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-300 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Active Study Session</span>
             </div>
           </div>
 
-          <!-- Study Stats Progress Card -->
-          <div style="background: rgba(15, 22, 48, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Weekly Streak</span>
-              <span style="font-size:0.75rem; background:rgba(16,185,129,0.15); color:var(--accent-emerald); padding:2px 8px; border-radius:4px; font-weight:700;">🔥 14 Days</span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-500/20">
+              <div class="text-xs font-semibold text-slate-400 mb-1">Today's Focus</div>
+              <div class="font-heading text-lg font-bold text-white">Advanced Mathematics</div>
+              <div class="w-full bg-indigo-900/40 h-2 rounded-full mt-3 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full w-3/4"></div>
+              </div>
             </div>
-            <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">18.5 Study Hours</div>
-            <div style="background: rgba(255,255,255,0.05); height: 8px; border-radius: 999px; overflow: hidden;">
-              <div style="width: 78%; height: 100%; background: linear-gradient(90deg, var(--primary-indigo), var(--accent-cyan)); border-radius: 999px;"></div>
+            <div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-500/20">
+              <div class="text-xs font-semibold text-slate-400 mb-1">Pomodoro Timer</div>
+              <div class="font-heading text-xl font-extrabold text-cyan-300">24 : 59</div>
+              <div class="text-xs text-slate-400 mt-1">Deep Work Mode ON</div>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-500/20">
+              <div class="text-xs font-semibold text-slate-400 mb-1">AI Tutor Assistant</div>
+              <div class="text-xs text-indigo-200 line-clamp-2">"Here is the key summary of the calculus theorem..."</div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- DEDICATED FEATURES GRID SECTION (9 CORE STUDY TOOLS) -->
-  <section class="section features-grid-section container" id="features">
-    <div class="section-header">
-      <span class="section-tag">Complete Productivity Suite</span>
-      <h2 class="section-title">Everything You Need to Succeed</h2>
-      <p class="section-desc">RangerMate combines 9 essential academic tools into one distraction-free environment.</p>
-    </div>
-
-    <div class="features-grid-cards">
-      <!-- Feature 1 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="calendar" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Study Planner</h3>
-          <p class="feature-desc">Schedule course lectures, exam dates, and automated daily study blocks to stay ahead of deadlines effortlessly.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-todo" class="feature-action-link">
-          Try Planner <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 2 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="clock" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Focus & Pomodoro Timer</h3>
-          <p class="feature-desc">Custom focus intervals, Web Audio completion chimes, and 4 procedural ambient soundscapes (Rain, Lofi, Café, Forest).</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-timer" class="feature-action-link">
-          Start Timer <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 3 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="bar-chart-2" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Progress Tracker & Analytics</h3>
-          <p class="feature-desc">Visualize study streaks, weekly goal completion rates, and subject focus heatmaps with real-time feedback.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-analytics" class="feature-action-link">
-          View Analytics <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 4 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="file-text" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Smart Notes & Markdown</h3>
-          <p class="feature-desc">Distraction-free rich markdown notes with code block formatting, topic tags, and instant full-text search.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-notes" class="feature-action-link">
-          Open Notes <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 5 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="help-circle" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Interactive Quizzes</h3>
-          <p class="feature-desc">Test your knowledge with multiple-choice quiz sets, instant scoring feedback, and detailed answer explanations.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-quiz" class="feature-action-link">
-          Take Sample Quiz <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 6 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="layers" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Spaced-Repetition Flashcards</h3>
-          <p class="feature-desc">Master complex concepts fast using 3D flip cards, spaced repetition scoring, and automated deck generation.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-flashcards" class="feature-action-link">
-          Flip Flashcards <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 7 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="bot" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">AI Study Assistant</h3>
-          <p class="feature-desc">Powered by context-aware AI to answer complex study questions, simplify difficult theorems, and generate flashcard decks.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-ai" class="feature-action-link">
-          Ask AI Assistant <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 8 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="book-open" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">Study Resources & PDF Hub</h3>
-          <p class="feature-desc">Organize PDF textbooks, research papers, class links, and course bookmarks in one accessible digital library.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-notes" class="feature-action-link">
-          Explore Library <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-      <!-- Feature 9 -->
-      <div class="feature-card">
-        <div>
-          <div class="feature-icon-wrapper">
-            <i data-lucide="check-square" class="w-6 h-6"></i>
-          </div>
-          <h3 class="feature-title">To-Do Task Manager</h3>
-          <p class="feature-desc">Organize study goals with priority levels (High, Medium, Low), checkmark completion, and local storage retention.</p>
-        </div>
-        <a href="#workbench" data-open-tab="panel-todo" class="feature-action-link">
-          Manage Tasks <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- INTERACTIVE WORKBENCH SECTION -->
-  <section class="section container" id="workbench">
-    <div class="section-header">
-      <span class="section-tag">Interactive Workbench</span>
-      <h2 class="section-title">Try the Live Tools</h2>
-      <p class="section-desc">Experience RangerMate's interactive features live right here in your browser.</p>
-    </div>
-
-    <div class="workbench-container">
-      <div class="workbench-tabs">
-        <button class="workbench-tab active" data-target="panel-timer">
-          <i data-lucide="clock" class="w-4 h-4"></i> Focus Timer
-        </button>
-        <button class="workbench-tab" data-target="panel-flashcards">
-          <i data-lucide="layers" class="w-4 h-4"></i> 3D Flashcards
-        </button>
-        <button class="workbench-tab" data-target="panel-ai">
-          <i data-lucide="bot" class="w-4 h-4"></i> AI Assistant
-        </button>
-        <button class="workbench-tab" data-target="panel-todo">
-          <i data-lucide="check-square" class="w-4 h-4"></i> To-Do Planner
-        </button>
-        <button class="workbench-tab" data-target="panel-quiz">
-          <i data-lucide="help-circle" class="w-4 h-4"></i> Interactive Quiz
-        </button>
-        <button class="workbench-tab" data-target="panel-notes">
-          <i data-lucide="file-text" class="w-4 h-4"></i> Smart Notes
-        </button>
-        <button class="workbench-tab" data-target="panel-analytics">
-          <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Analytics
-        </button>
-      </div>
-
-      <!-- Panel 1: Focus Timer -->
-      <div class="workbench-panel active" id="panel-timer">
-        <div class="timer-display-box">
-          <div class="timer-modes">
-            <button class="mode-btn active" data-time="25">25m Focus</button>
-            <button class="mode-btn" data-time="5">5m Short Break</button>
-            <button class="mode-btn" data-time="15">15m Long Break</button>
-          </div>
-
-          <div class="timer-clock" id="timer-clock">25:00</div>
-
-          <div class="timer-controls">
-            <button class="btn btn-primary" id="timer-start-btn">
-              <i data-lucide="play" class="w-4 h-4"></i> Start Focus
-            </button>
-            <button class="btn btn-secondary" id="timer-reset-btn">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
-            </button>
-          </div>
-
-          <div class="ambient-sound-picker">
-            <span style="font-size:0.8rem; color:var(--text-dim); width:100%; margin-bottom:4px;">Ambient Study Soundscapes:</span>
-            <button class="sound-chip active"><i data-lucide="cloud-rain" class="w-3.5 h-3.5"></i> Rain Beats</button>
-            <button class="sound-chip"><i data-lucide="headphones" class="w-3.5 h-3.5"></i> Lofi Chill</button>
-            <button class="sound-chip"><i data-lucide="coffee" class="w-3.5 h-3.5"></i> Café Ambiance</button>
-            <button class="sound-chip"><i data-lucide="trees" class="w-3.5 h-3.5"></i> Deep Forest</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Panel 2: Flashcards -->
-      <div class="workbench-panel" id="panel-flashcards">
-        <div style="text-align:center; margin-bottom:16px;">
-          <span style="font-size:0.85rem; color:var(--text-muted);" id="card-counter">1 / 4</span>
-        </div>
-
-        <div class="flashcard-wrap" id="flashcard-wrap">
-          <div class="flashcard-inner">
-            <div class="flashcard-front">
-              <div class="card-category" id="card-category">Computer Science</div>
-              <div class="card-body" id="card-question">What is the Time Complexity of QuickSort in the average case?</div>
-              <div class="card-footer-tip">Click card to flip answer 🔄</div>
+    <!-- WHY SECTION -->
+    <section class="py-28 px-6 bg-[#080d1e] relative" id="why">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div>
+            <div class="reveal">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-300 mb-4">
+                <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+                <span>Why RangerMate</span>
+              </div>
+              <h2 class="font-heading text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-tight leading-[1.1] mb-6 text-slate-50">
+                Built For Students<br>Who <span class="grad-text">Want Results</span>
+              </h2>
+              <p data-template-id="why-lead" class="text-slate-400 text-base md:text-lg leading-relaxed mb-8">
+                Many students struggle not because of a lack of effort, but because they lack the right system. RangerMate replaces scattered apps with one centralized platform designed to keep students focused, productive, and motivated.
+              </p>
             </div>
-            <div class="flashcard-back">
-              <div class="card-category">Verified Answer</div>
-              <div class="card-body" id="card-answer">O(n log n). QuickSort partitions the array around a pivot element recursively.</div>
-              <div class="card-footer-tip">Click to flip back 🔄</div>
-            </div>
-          </div>
-        </div>
 
-        <div class="flashcard-controls">
-          <button class="btn btn-secondary btn-sm" id="prev-card-btn">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
-          </button>
-          <button class="btn btn-primary btn-sm" id="next-card-btn">
-            Next Card <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
+            <div class="flex flex-col gap-6">
+              <!-- Item 1 -->
+              <div class="flex gap-4 items-start reveal reveal-d1 glass-card p-4 rounded-2xl">
+                <div class="w-11 h-11 rounded-xl flex-shrink-0 flex items-center justify-center bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+                  <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 data-template-id="why-item1-title" class="font-heading text-base font-bold text-slate-50 mb-1">One Platform, Everything Inside</h3>
+                  <p data-template-id="why-item1-desc" class="text-sm text-slate-400 leading-relaxed">Stop switching between 5 different apps. Your planner, notes, flashcards, and AI tutor live together in one coherent workspace.</p>
+                </div>
+              </div>
 
-      <!-- Panel 3: AI Assistant -->
-      <div class="workbench-panel" id="panel-ai">
-        <div class="ai-chat-box">
-          <div class="chat-history" id="chat-history">
-            <div class="chat-msg">
-              <div class="chat-avatar">AI</div>
-              <div class="chat-bubble">
-                Hello! I am your RangerMate AI Study Assistant. Ask me to explain a concept, generate flashcards, or solve a study problem!
+              <!-- Item 2 -->
+              <div class="flex gap-4 items-start reveal reveal-d2 glass-card p-4 rounded-2xl">
+                <div class="w-11 h-11 rounded-xl flex-shrink-0 flex items-center justify-center bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+                  <i data-lucide="zap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 data-template-id="why-item2-title" class="font-heading text-base font-bold text-slate-50 mb-1">Designed Around Focus</h3>
+                  <p data-template-id="why-item2-desc" class="text-sm text-slate-400 leading-relaxed">Every tool is built to reduce friction and keep you in deep-work mode. Less setup, more studying.</p>
+                </div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="flex gap-4 items-start reveal reveal-d3 glass-card p-4 rounded-2xl">
+                <div class="w-11 h-11 rounded-xl flex-shrink-0 flex items-center justify-center bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+                  <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 data-template-id="why-item3-title" class="font-heading text-base font-bold text-slate-50 mb-1">Visible Progress Keeps You Motivated</h3>
+                  <p data-template-id="why-item3-desc" class="text-sm text-slate-400 leading-relaxed">Track hours, subjects, and goals. When you can see how far you've come, you'll push further.</p>
+                </div>
               </div>
             </div>
           </div>
-          <div class="chat-input-bar">
-            <input type="text" id="chat-input" class="chat-input" placeholder="Type your question (e.g. Explain Photosynthesis in simple terms)...">
-            <button class="btn btn-primary btn-sm" id="chat-send-btn">
-              <i data-lucide="send" class="w-4 h-4"></i> Ask
-            </button>
+
+          <!-- Why Visual Card -->
+          <div class="reveal glass-card rounded-3xl p-8 relative">
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="bg-indigo-950/40 border border-indigo-500/20 rounded-2xl p-5 hover:border-indigo-500/40 transition-colors">
+                <div class="font-heading text-3xl font-extrabold text-white tracking-tight leading-none mb-2">8</div>
+                <div class="text-xs text-slate-400 font-medium">Study Sessions</div>
+              </div>
+              <div class="bg-indigo-950/40 border border-indigo-500/20 rounded-2xl p-5 hover:border-indigo-500/40 transition-colors">
+                <div class="font-heading text-3xl font-extrabold text-cyan-300 tracking-tight leading-none mb-2">4.3</div>
+                <div class="text-xs text-slate-400 font-medium">Hours Logged</div>
+              </div>
+              <div class="bg-indigo-950/40 border border-indigo-500/20 rounded-2xl p-5 hover:border-indigo-500/40 transition-colors">
+                <div class="font-heading text-3xl font-extrabold text-indigo-300 tracking-tight leading-none mb-2">4</div>
+                <div class="text-xs text-slate-400 font-medium">Active Tasks</div>
+              </div>
+              <div class="bg-indigo-950/40 border border-indigo-500/20 rounded-2xl p-5 hover:border-indigo-500/40 transition-colors">
+                <div class="font-heading text-3xl font-extrabold text-purple-300 tracking-tight leading-none mb-2">12</div>
+                <div class="text-xs text-slate-400 font-medium">Flashcards</div>
+              </div>
+            </div>
+
+            <!-- Progress Bars -->
+            <div class="bg-indigo-950/40 border border-indigo-500/20 rounded-2xl p-6">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-5">Goal Completion Rate</div>
+              <div class="flex flex-col gap-4">
+                <div>
+                  <div class="flex justify-between text-xs text-slate-300 mb-2">
+                    <span>Weekly goals</span>
+                    <span class="text-indigo-300 font-bold">87%</span>
+                  </div>
+                  <div class="h-2 bg-indigo-950 rounded-full overflow-hidden border border-indigo-500/10">
+                    <div class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full" style="width:87%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs text-slate-300 mb-2">
+                    <span>Exam targets</span>
+                    <span class="text-cyan-300 font-bold">92%</span>
+                  </div>
+                  <div class="h-2 bg-indigo-950 rounded-full overflow-hidden border border-indigo-500/10">
+                    <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full" style="width:92%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs text-slate-300 mb-2">
+                    <span>Focus sessions</span>
+                    <span class="text-purple-300 font-bold">78%</span>
+                  </div>
+                  <div class="h-2 bg-indigo-950 rounded-full overflow-hidden border border-indigo-500/10">
+                    <div class="h-full bg-gradient-to-r from-indigo-400 to-purple-500 rounded-full" style="width:78%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Panel 4: To-Do Planner -->
-      <div class="workbench-panel" id="panel-todo">
-        <div class="todo-widget">
-          <div class="todo-input-row">
-            <input type="text" id="todo-input" class="chat-input" placeholder="Add new study goal or assignment...">
-            <select id="todo-priority" style="background:#0d1226; color:white; border:1px solid var(--border-glass); border-radius:var(--radius-sm); padding:0 10px;">
-              <option value="high">High</option>
-              <option value="med" selected>Medium</option>
-              <option value="low">Low</option>
-            </select>
-            <button class="btn btn-primary btn-sm" id="todo-add-btn">
-              <i data-lucide="plus" class="w-4 h-4"></i> Add
-            </button>
+    <!-- FEATURES SECTION -->
+    <section class="py-28 px-6 relative" id="features">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/20 to-transparent"></div>
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal text-center mb-16">
+          <div class="flex items-center gap-2 justify-center text-xs font-bold uppercase tracking-widest text-indigo-300 mb-4">
+            <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+            <span>Features</span>
+            <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
           </div>
-
-          <div class="todo-list" id="todo-list">
-            <!-- Rendered dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Panel 5: Interactive Quiz -->
-      <div class="workbench-panel" id="panel-quiz">
-        <div style="max-width: 600px; margin: 0 auto; text-align: left;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
-            <span style="font-size:0.8rem; font-weight:700; color:var(--accent-cyan); text-transform:uppercase;">Biology 101 Quiz</span>
-            <span style="font-size:0.8rem; color:var(--text-dim);">Question 1 of 3</span>
-          </div>
-
-          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 20px;">
-            Which process results in the creation of two genetically identical daughter cells?
-          </h3>
-
-          <div style="display: flex; flex-direction: column; gap: 10px;" id="quiz-options">
-            <button class="quiz-option-btn" data-correct="true" style="padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-glass); background: rgba(255,255,255,0.03); color: var(--text-main); font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; transition: all 0.2s;">
-              A) Mitosis
-            </button>
-            <button class="quiz-option-btn" data-correct="false" style="padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-glass); background: rgba(255,255,255,0.03); color: var(--text-main); font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; transition: all 0.2s;">
-              B) Meiosis
-            </button>
-            <button class="quiz-option-btn" data-correct="false" style="padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-glass); background: rgba(255,255,255,0.03); color: var(--text-main); font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; transition: all 0.2s;">
-              C) Binary Fission only in viruses
-            </button>
-          </div>
-
-          <div id="quiz-feedback" style="margin-top: 18px; font-size: 0.9rem; font-weight: 600;"></div>
-        </div>
-      </div>
-
-      <!-- Panel 6: Smart Notes Preview -->
-      <div class="workbench-panel" id="panel-notes">
-        <div style="max-width: 680px; margin: 0 auto; text-align: left; background: rgba(10,14,30,0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 24px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; margin-bottom: 16px;">
-            <div style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">📝 Quantum Physics Chapter 2.note</div>
-            <span style="font-size: 0.75rem; background: rgba(99,102,241,0.15); color: var(--accent-cyan); padding: 3px 10px; border-radius: 999px; font-weight:700;">Markdown Enabled</span>
-          </div>
-
-          <p style="font-size:0.925rem; color:var(--text-muted); line-height:1.7;">
-            <strong>Wave-Particle Duality:</strong> Light and matter exhibit properties of both classical particles and waves. De Broglie wavelength is expressed as:
+          <h2 class="font-heading text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-tight leading-[1.1] mb-4 text-slate-50">
+            Everything You Need<br><span class="grad-text">In One Place</span>
+          </h2>
+          <p data-template-id="features-lead" class="text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            Ten powerful tools working together seamlessly. Built for the way modern students actually learn.
           </p>
+        </div>
 
-          <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-glass); border-radius: 8px; padding: 12px; font-family: monospace; color: var(--accent-teal); margin: 12px 0;">
-            λ = h / p (where h is Planck's constant, p is momentum)
+        <div class="features-grid-wrapper reveal reveal-d1" id="featGrid">
+          <!-- 1: Study Planner -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="calendar" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Study Planner</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Organize weekly timetables, track homework deadlines, and countdown to exams.</p>
           </div>
 
-          <div style="display: flex; gap: 8px; margin-top: 16px;">
-            <span style="font-size:0.75rem; background:rgba(255,255,255,0.05); color:var(--text-dim); padding:2px 8px; border-radius:4px;">#physics</span>
-            <span style="font-size:0.75rem; background:rgba(255,255,255,0.05); color:var(--text-dim); padding:2px 8px; border-radius:4px;">#exam-prep</span>
+          <!-- 2: Focus Timer -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="timer" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Focus Timer</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Pomodoro sessions with adaptive breaks, ambient music, and session logging.</p>
+          </div>
+
+          <!-- 3: Progress Tracker -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Progress Tracker</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Visualize study habits with subject breakdowns and weekly analytics.</p>
+          </div>
+
+          <!-- 4: Notes -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="file-text" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Notes</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Rich-text editor with formatting, per-topic organization, and sidebar navigation.</p>
+          </div>
+
+          <!-- 5: Quiz System -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="help-circle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Quiz System</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Self-assessment quizzes across multiple categories. Active recall made easy.</p>
+          </div>
+
+          <!-- 6: Flashcards -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="credit-card" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Flashcards</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Flip-card decks with smooth 3D animations, progress bars, and easy navigation.</p>
+          </div>
+
+          <!-- 7: AI Assistant -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="bot" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">AI Assistant</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Built-in AI tutor that explains concepts, generates summaries, and creates practice problems.</p>
+          </div>
+
+          <!-- 8: Study Resources -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="book-open" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">Study Resources</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Save and organize PDFs, videos, and links in a central hub.</p>
+          </div>
+
+          <!-- 9: To-Do List -->
+          <div class="glass-card p-7 rounded-2xl">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <i data-lucide="check-square" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-slate-50 mb-2">To-Do List</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Smart task manager with priority levels, categories, and due dates.</p>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Panel 7: Progress Analytics -->
-      <div class="workbench-panel" id="panel-analytics">
-        <div style="max-width: 680px; margin: 0 auto; text-align: left;">
-          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;">
-            <div style="background: rgba(15,20,42,0.8); border: 1px solid var(--border-subtle); padding: 16px; border-radius: 12px; text-align: center;">
-              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Study Time</div>
-              <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-main);">24.8 hrs</div>
-            </div>
-            <div style="background: rgba(15,20,42,0.8); border: 1px solid var(--border-subtle); padding: 16px; border-radius: 12px; text-align: center;">
-              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Tasks Completed</div>
-              <div style="font-size: 1.6rem; font-weight: 800; color: var(--accent-emerald);">42 / 45</div>
-            </div>
-            <div style="background: rgba(15,20,42,0.8); border: 1px solid var(--border-subtle); padding: 16px; border-radius: 12px; text-align: center;">
-              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Current Streak</div>
-              <div style="font-size: 1.6rem; font-weight: 800; color: var(--accent-amber);">🔥 14 Days</div>
-            </div>
+    <!-- HOW IT WORKS SECTION -->
+    <section class="py-28 px-6 bg-[#080d1e] relative" id="how">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal text-center mb-16">
+          <div class="flex items-center gap-2 justify-center text-xs font-bold uppercase tracking-widest text-indigo-300 mb-4">
+            <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+            <span>How It Works</span>
+            <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
           </div>
-
-          <div style="background: rgba(10,14,30,0.6); border: 1px solid var(--border-glass); border-radius: 14px; padding: 20px;">
-            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px;">Weekly Hours Distribution</div>
-            <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 120px; padding-top: 20px;">
-              <div style="text-align:center;"><div style="height:60px; width:28px; background:var(--primary-indigo); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Mon</span></div>
-              <div style="text-align:center;"><div style="height:80px; width:28px; background:var(--primary-indigo); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Tue</span></div>
-              <div style="text-align:center;"><div style="height:45px; width:28px; background:var(--primary-indigo); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Wed</span></div>
-              <div style="text-align:center;"><div style="height:100px; width:28px; background:var(--accent-cyan); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Thu</span></div>
-              <div style="text-align:center;"><div style="height:70px; width:28px; background:var(--primary-indigo); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Fri</span></div>
-              <div style="text-align:center;"><div style="height:90px; width:28px; background:var(--primary-indigo); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Sat</span></div>
-              <div style="text-align:center;"><div style="height:55px; width:28px; background:var(--primary-indigo); border-radius:6px; margin:0 auto;"></div><span style="font-size:0.75rem; color:var(--text-dim);">Sun</span></div>
-            </div>
-          </div>
+          <h2 class="font-heading text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-tight leading-[1.1] mb-4 text-slate-50">
+            From Scattered<br>to <span class="grad-text">Structured</span>
+          </h2>
+          <p data-template-id="how-lead" class="text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            Four simple steps from sign-in to achieving your academic goals.
+          </p>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- WHY RANGERMATE (COMPARISON) -->
-  <section class="section container" id="why">
-    <div class="section-header">
-      <span class="section-tag">Comparison</span>
-      <h2 class="section-title">Why Students Choose RangerMate</h2>
-      <p class="section-desc">Stop bouncing between 5 different subscriptions and fragmented applications.</p>
-    </div>
+        <div class="steps-container grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-4 relative">
+          <div class="steps-line hidden md:block"></div>
 
-    <div class="comparison-table-wrap">
-      <table class="comp-table">
-        <thead>
-          <tr>
-            <th>Feature</th>
-            <th style="color:var(--accent-cyan); font-weight:800;">RangerMate</th>
-            <th>Scatter of 5 Apps (Notion + Anki + Forest...)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Focus Timer & Soundscapes</strong></td>
-            <td><i data-lucide="check-circle" class="w-5 h-5 check-icon"></i> Built-in Audio Synth</td>
-            <td><i data-lucide="x-circle" class="w-5 h-5 cross-icon"></i> Separate $3.99 App</td>
-          </tr>
-          <tr>
-            <td><strong>Active Recall Flashcards</strong></td>
-            <td><i data-lucide="check-circle" class="w-5 h-5 check-icon"></i> Auto-Generated via AI</td>
-            <td><i data-lucide="x-circle" class="w-5 h-5 cross-icon"></i> Manual Card Creation</td>
-          </tr>
-          <tr>
-            <td><strong>AI Homework & Study Assistant</strong></td>
-            <td><i data-lucide="check-circle" class="w-5 h-5 check-icon"></i> Integrated Context-Aware</td>
-            <td><i data-lucide="x-circle" class="w-5 h-5 cross-icon"></i> Generic ChatGPT Window</td>
-          </tr>
-          <tr>
-            <td><strong>Dark Eye-Care Interface</strong></td>
-            <td><i data-lucide="check-circle" class="w-5 h-5 check-icon"></i> Tailored for Long Sessions</td>
-            <td><i data-lucide="x-circle" class="w-5 h-5 cross-icon"></i> Inconsistent Themes</td>
-          </tr>
-          <tr>
-            <td><strong>Cross-Device Local Storage Sync</strong></td>
-            <td><i data-lucide="check-circle" class="w-5 h-5 check-icon"></i> Instant Sync</td>
-            <td><i data-lucide="x-circle" class="w-5 h-5 cross-icon"></i> Complex Setup required</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- CROSS-DEVICE PREVIEW -->
-  <section class="section container" id="devices">
-    <div class="section-header">
-      <span class="section-tag">Cross-Platform</span>
-      <h2 class="section-title">Built for Every Device</h2>
-      <p class="section-desc">Study seamlessly on Desktop, Tablet, or Mobile with liquid responsive layouts.</p>
-    </div>
-
-    <div class="device-preview-wrapper">
-      <div class="device-toggle-bar">
-        <button class="device-btn active" data-device="desktop">
-          <i data-lucide="monitor" class="w-4 h-4"></i> Desktop View
-        </button>
-        <button class="device-btn" data-device="tablet">
-          <i data-lucide="tablet" class="w-4 h-4"></i> Tablet View
-        </button>
-        <button class="device-btn" data-device="mobile">
-          <i data-lucide="smartphone" class="w-4 h-4"></i> Mobile View
-        </button>
-      </div>
-
-      <div class="screen-container desktop" id="screen-container">
-        <div class="frame-mockup">
-          <div class="mockup-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-              <div>
-                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main);">RangerMate Studio</h3>
-                <p style="font-size:0.8rem; color:var(--text-muted);">Responsive Grid Layout View</p>
-              </div>
-              <span class="badge-pill" style="margin:0;">Active Session</span>
-            </div>
-
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
-              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); padding:16px; border-radius:12px;">
-                <div style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase;">Courses</div>
-                <div style="font-size:1.1rem; font-weight:700; color:var(--text-main); margin-top:4px;">5 Enrolled</div>
-              </div>
-              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); padding:16px; border-radius:12px;">
-                <div style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase;">Tasks Pending</div>
-                <div style="font-size:1.1rem; font-weight:700; color:var(--accent-amber); margin-top:4px;">3 Urgent</div>
-              </div>
-              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); padding:16px; border-radius:12px;">
-                <div style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase;">Flashcards Mastered</div>
-                <div style="font-size:1.1rem; font-weight:700; color:var(--accent-emerald); margin-top:4px;">142 Cards</div>
+          <!-- Step 1 -->
+          <div class="text-center px-4 relative z-10 reveal reveal-d1">
+            <div class="w-18 h-18 rounded-2xl mx-auto mb-6 flex items-center justify-center bg-[#050816] border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500/20 to-blue-500/10 flex items-center justify-center text-indigo-300">
+                <i data-lucide="calendar" class="w-7 h-7"></i>
               </div>
             </div>
+            <h3 class="font-heading text-base font-bold text-slate-50 mb-2">1. Plan Your Schedule</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Add subjects, homework, and exams into the planner.</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="text-center px-4 relative z-10 reveal reveal-d2">
+            <div class="w-18 h-18 rounded-2xl mx-auto mb-6 flex items-center justify-center bg-[#050816] border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500/20 to-blue-500/10 flex items-center justify-center text-indigo-300">
+                <i data-lucide="clock" class="w-7 h-7"></i>
+              </div>
+            </div>
+            <h3 class="font-heading text-base font-bold text-slate-50 mb-2">2. Stay Focused</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Use the Focus Timer for deep Pomodoro sessions.</p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="text-center px-4 relative z-10 reveal reveal-d3">
+            <div class="w-18 h-18 rounded-2xl mx-auto mb-6 flex items-center justify-center bg-[#050816] border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500/20 to-blue-500/10 flex items-center justify-center text-indigo-300">
+                <i data-lucide="activity" class="w-7 h-7"></i>
+              </div>
+            </div>
+            <h3 class="font-heading text-base font-bold text-slate-50 mb-2">3. Track Your Progress</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Review study analytics and see where you're thriving.</p>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="text-center px-4 relative z-10 reveal reveal-d4">
+            <div class="w-18 h-18 rounded-2xl mx-auto mb-6 flex items-center justify-center bg-[#050816] border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500/20 to-blue-500/10 flex items-center justify-center text-indigo-300">
+                <i data-lucide="award" class="w-7 h-7"></i>
+              </div>
+            </div>
+            <h3 class="font-heading text-base font-bold text-slate-50 mb-2">4. Reach Your Goals</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Hit milestones and watch performance improve.</p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- PRICING SECTION -->
-  <section class="section container" id="pricing">
-    <div class="section-header">
-      <span class="section-tag">Simple Pricing</span>
-      <h2 class="section-title">Invest in Academic Success</h2>
-      <p class="section-desc">Free forever for basic study needs, with powerful pro upgrades.</p>
-    </div>
-
-    <div class="pricing-grid">
-      <!-- Plan 1 -->
-      <div class="price-card">
-        <div>
-          <h3 style="font-size:1.2rem; font-weight:800;">Starter Scholar</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Essential study tools for high school & college students.</p>
-          <div class="price-amount">$0 <span class="price-period">/ forever</span></div>
-        </div>
-
-        <ul class="price-features">
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Standard Focus Timer</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Up to 50 Flashcards</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Basic Task Planner</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 10 AI Assistance Queries/day</li>
-        </ul>
-
-        <button class="btn btn-secondary open-login-modal">Get Started Free</button>
-      </div>
-
-      <!-- Plan 2 (Featured) -->
-      <div class="price-card featured">
-        <div class="featured-badge">MOST POPULAR</div>
-        <div>
-          <h3 style="font-size:1.2rem; font-weight:800;" class="gradient-text">Ranger Pro</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Complete productivity suite with unlimited AI power.</p>
-          <div class="price-amount">$6.99 <span class="price-period">/ month</span></div>
-        </div>
-
-        <ul class="price-features">
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Unlimited Focus Timers & Audio</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Unlimited Decks & AI Flashcards</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Unlimited AI Homework Solver</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Cross-Device Cloud Sync</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Exam Analytics & Heatmaps</li>
-        </ul>
-
-        <button class="btn btn-glow open-login-modal">Start 14-Day Free Trial</button>
-      </div>
-
-      <!-- Plan 3 -->
-      <div class="price-card">
-        <div>
-          <h3 style="font-size:1.2rem; font-weight:800;">Campus Team</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Collaborative study groups & university cohorts.</p>
-          <div class="price-amount">$14.99 <span class="price-period">/ month</span></div>
-        </div>
-
-        <ul class="price-features">
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Everything in Pro Plan</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Shared Group Flashcard Decks</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Live Group Pomodoro Sessions</li>
-          <li><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Priority 24/7 Support</li>
-        </ul>
-
-        <button class="btn btn-secondary open-login-modal">Contact Campus Rep</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ SECTION -->
-  <section class="section container" id="faq">
-    <div class="section-header">
-      <span class="section-tag">Answers</span>
-      <h2 class="section-title">Frequently Asked Questions</h2>
-    </div>
-
-    <div class="faq-grid">
-      <div class="faq-item open">
-        <button class="faq-question">
-          <span>What makes RangerMate different from Notion or Anki?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 faq-icon"></i>
-        </button>
-        <div class="faq-answer">
-          RangerMate is specifically engineered for students as a single unified system. Unlike Notion, which requires hours of complex template setup, or Anki, which has a steep learning curve, RangerMate works out of the box with zero setup time.
+    <!-- CALL TO ACTION BANNER -->
+    <section class="py-28 px-6 bg-[#080d1e]">
+      <div class="max-w-6xl mx-auto">
+        <div class="glass-card rounded-3xl py-20 px-8 md:px-16 text-center relative overflow-hidden shadow-[0_0_100px_-20px_rgba(99,102,241,0.3)] border-indigo-500/30">
+          <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.25)_0%,transparent_70%)] pointer-events-none"></div>
+          <h2 class="font-heading text-[clamp(32px,4.5vw,56px)] font-black tracking-tight leading-[1.08] mb-6 text-slate-50 relative">
+            Ready to <span class="grad-text">transform the way you study?</span>
+          </h2>
+          <div class="relative">
+            <a href="#contact" data-template-id="cta-button" class="btn-primary inline-flex items-center gap-3 px-9 py-4 rounded-xl text-base font-extrabold">
+              <span>Start Now</span>
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+            </a>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="faq-item">
-        <button class="faq-question">
-          <span>Does RangerMate work offline?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 faq-icon"></i>
-        </button>
-        <div class="faq-answer">
-          Yes! RangerMate utilizes local storage sync so your focus timers, notes, to-do items, and flashcards remain fully functional even when studying without internet access.
+    <!-- CONTACT SECTION -->
+    <section class="py-28 px-6" id="contact">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal text-center mb-16">
+          <div class="flex items-center gap-2 justify-center text-xs font-bold uppercase tracking-widest text-indigo-300 mb-4">
+            <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+            <span>Contact</span>
+            <div class="w-8 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded"></div>
+          </div>
+          <h2 class="font-heading text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-tight leading-[1.1] mb-4 text-slate-50">
+            Get In <span class="grad-text">Touch</span>
+          </h2>
+          <p data-template-id="contact-lead" class="text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            Have questions or need support? Reach out to Ranger Technologies — we're here to help.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Email Card -->
+          <div class="glass-card p-8 rounded-2xl flex flex-col gap-4 reveal reveal-d1">
+            <div class="w-13 h-13 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 w-fit p-3">
+              <i data-lucide="mail" class="w-6 h-6"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Email</div>
+            <div data-template-id="contact-email" class="font-semibold text-slate-100 text-base break-all">
+              zayan@rangertechnologies.in
+            </div>
+          </div>
+
+          <!-- Phone Card -->
+          <div class="glass-card p-8 rounded-2xl flex flex-col gap-4 reveal reveal-d2">
+            <div class="w-13 h-13 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 w-fit p-3">
+              <i data-lucide="phone" class="w-6 h-6"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Phone</div>
+            <div data-template-id="contact-phone" class="font-semibold text-slate-100 text-base">
+              +971 50 671 5670 | +91 9087980325
+            </div>
+          </div>
+
+          <!-- Address Card -->
+          <div class="glass-card p-8 rounded-2xl flex flex-col gap-4 reveal reveal-d3">
+            <div class="w-13 h-13 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 w-fit p-3">
+              <i data-lucide="map-pin" class="w-6 h-6"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Address</div>
+            <div data-template-id="contact-address" class="font-semibold text-slate-100 text-sm leading-snug">
+              IT-8, ELCOT SEZ, Gangaikondan, Tirunelveli 627357, Tamil Nadu, India
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="faq-item">
-        <button class="faq-question">
-          <span>How does the AI Study Assistant work?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 faq-icon"></i>
-        </button>
-        <div class="faq-answer">
-          The AI Study Assistant is powered by context-aware models capable of summarizing long notes, solving step-by-step problem sets, and automatically converting textbook text into spaced-repetition flashcards.
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="#" class="brand-logo">
-            <img src="assets/images/screenshots/screenshot.png" alt="RangerMate Logo">
-            <span class="gradient-text">RangerMate</span>
-          </a>
-          <p>The web-based study productivity platform developed by Ranger Technologies for dedicated students worldwide.</p>
-        </div>
-
-        <div>
-          <div class="footer-title">Platform</div>
-          <ul class="footer-links">
-            <li><a href="#features">Features Suite</a></li>
-            <li><a href="#workbench">Focus Timer</a></li>
-            <li><a href="#workbench">Flashcards</a></li>
-            <li><a href="#workbench">AI Assistant</a></li>
-            <li><a href="#workbench">Study Planner</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <div class="footer-title">Company</div>
-          <ul class="footer-links">
-            <li><a href="#why">About RangerMate</a></li>
-            <li><a href="#why">Ranger Technologies</a></li>
-            <li><a href="#pricing">Pricing Plans</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <div class="footer-title">Legal & Security</div>
-          <ul class="footer-links">
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Data Encryption</a></li>
-          </ul>
-        </div>
+  <footer class="border-t border-indigo-500/15 py-12 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <div class="font-heading font-extrabold text-xl text-slate-50 tracking-tight" data-template-id="footer-brand">RangerMate</div>
+        <div data-template-id="footer-company" class="text-xs text-slate-400 mt-1">by Ranger Technologies</div>
       </div>
-
-      <div class="footer-bottom">
-        <div>© 2026 RangerMate — Crafted by Ranger Technologies. All rights reserved.</div>
-        <div style="display:flex; gap:16px;">
-          <a href="#" style="color:var(--text-muted);"><i data-lucide="twitter" class="w-4 h-4"></i></a>
-          <a href="#" style="color:var(--text-muted);"><i data-lucide="github" class="w-4 h-4"></i></a>
-          <a href="#" style="color:var(--text-muted);"><i data-lucide="globe" class="w-4 h-4"></i></a>
-        </div>
+      <div data-template-id="footer-copy" class="text-xs text-slate-400 text-center md:text-right">
+        © 2026 Ranger Technologies. All rights reserved.
       </div>
     </div>
   </footer>
 
-  <!-- LOGIN MODAL -->
-  <div class="modal-backdrop" id="login-modal">
-    <div class="modal-card">
-      <button class="modal-close close-login-modal">&times;</button>
-      
-      <div style="text-align:center; margin-bottom:24px;">
-        <img src="assets/images/screenshots/screenshot.png" alt="Logo" style="height:40px; margin:0 auto 12px; border-radius:8px;">
-        <h3 style="font-size:1.4rem; font-weight:800;" class="gradient-text">Welcome Back</h3>
-        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Sign in to sync your study session analytics.</p>
+  <!-- DEVICE SELECTION MODAL -->
+  <div id="login-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-container">
+      <button onclick="closeLoginModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors" aria-label="Close modal">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="text-center mb-6">
+        <h2 class="font-heading text-2xl font-extrabold text-white mb-2">Choose Your Experience</h2>
+        <p class="text-sm text-slate-400">Select the layout that best fits your screen.</p>
       </div>
 
-      <form onsubmit="event.preventDefault(); alert('Logged into RangerMate workspace!'); document.getElementById('login-modal').classList.remove('active');">
-        <div style="margin-bottom:14px;">
-          <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Student Email</label>
-          <input type="email" required placeholder="zayan@rangertechnologies.in" class="chat-input" style="width:100%;">
+      <div class="flex flex-col gap-3">
+        <div class="option-card" onclick="goToLogin('desktop')">
+          <div class="icon-box">
+            <i data-lucide="monitor" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-heading text-base font-bold text-slate-100">Desktop</h3>
+            <p class="text-xs text-slate-400">Full-featured sidebar layout.</p>
+          </div>
         </div>
 
-        <div style="margin-bottom:20px;">
-          <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Password</label>
-          <input type="password" required placeholder="••••••••" class="chat-input" style="width:100%;">
+        <div class="option-card" onclick="goToLogin('tablet')">
+          <div class="icon-box">
+            <i data-lucide="tablet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-heading text-base font-bold text-slate-100">Tablet</h3>
+            <p class="text-xs text-slate-400">Optimized touch-friendly UI.</p>
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-glow btn-primary" style="width:100%;">
-          Launch RangerMate Workspace
-        </button>
-      </form>
+        <div class="option-card" onclick="goToLogin('mobile')">
+          <div class="icon-box">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-heading text-base font-bold text-slate-100">Mobile</h3>
+            <p class="text-xs text-slate-400">Compact layout for on-the-go.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script src="assets/js/app.js"></script>
+  <!-- SCRIPTS -->
+  <script>
+    // Scroll reveal animation
+    const observerOptions = { threshold: 0.1, rootMargin: "0px 0px -40px 0px" };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Mouse tracking spotlight on glass cards
+    document.querySelectorAll('.glass-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Navbar background blur change on scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Device Select Modal Logic
+    const modal = document.getElementById('login-modal');
+
+    function openLoginModal() {
+      modal.classList.add('visible');
+      modal.setAttribute('aria-hidden', 'false');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeLoginModal() {
+      modal.classList.remove('visible');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function goToLogin(device) {
+      localStorage.setItem('preferred_device', device);
+      window.location.href = 'login.html';
+    }
+
+    // Modal Keyboard and Click Events
+    document.addEventListener('keydown', (e) => {
+      if (e.key === "Escape" && modal.classList.contains('visible')) {
+        closeLoginModal();
+      }
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeLoginModal();
+      }
+    });
+
+    // Initialize Lucide Icons
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
 </body>
 </html>
