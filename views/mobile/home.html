@@ -316,7 +316,7 @@ iframe#frame.active { opacity: 1; transform: translateY(0); }
 
 <!-- Topbar -->
 <div id="topbar">
-  <img src="../../assets/images/rm_logo2.png" alt="RangerMate Logo" class="topbar-logo-mobile" onclick="loadPage('../../dashboard.html')" title="RangerMate Dashboard">
+  <img src="../../assets/images/rm_logo2.png" alt="RangerMate Logo" class="topbar-logo-mobile" onclick="loadPage('../../dashboard/')" title="RangerMate Dashboard">
 
   <div class="topbar-actions">
     <!-- Profile Button -->
@@ -341,12 +341,6 @@ iframe#frame.active { opacity: 1; transform: translateY(0); }
     <!-- Big Refresh -->
     <button id="refresh-data-btn" class="icon-btn" title="Refresh App & Data">
       <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
-    </button>
-
-    <!-- Theme Toggle -->
-    <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme">
-      <i data-lucide="moon" class="moon-icon" style="width:16px;height:16px;"></i>
-      <i data-lucide="sun" class="sun-icon" style="width:16px;height:16px;display:none;"></i>
     </button>
 
     <!-- Logout -->
@@ -381,7 +375,7 @@ iframe#frame.active { opacity: 1; transform: translateY(0); }
 
 <!-- Frame wrap -->
 <div id="frame-wrap">
-  <iframe id="frame" src="../../dashboard.html"></iframe>
+  <iframe id="frame" src="../../dashboard/"></iframe>
 </div>
 
 <!-- More sheet -->
@@ -405,7 +399,7 @@ iframe#frame.active { opacity: 1; transform: translateY(0); }
 
 <script>
 const TABS = [
-  { page: '../../dashboard.html', label: 'Home', icon: 'home', color: '#7c6cff' },
+  { page: '../../dashboard/', label: 'Home', icon: 'home', color: '#7c6cff' },
   { page: '../../features/study_planner.html', label: 'Planner', icon: 'calendar-check', color: '#7c6cff' },
   { page: '../../features/promodo.html', label: 'Focus', icon: 'timer', color: '#00cec9' },
   { page: '../../features/to-do.html', label: 'To-Do', icon: 'list-checks', color: '#fdcb6e' }
@@ -427,7 +421,7 @@ const MORE = [
 const frame = document.getElementById('frame');
 const tabbar = document.getElementById('tabbar');
 const moreGrid = document.getElementById('more-grid');
-let currentPage = '../../dashboard.html';
+let currentPage = '../../dashboard/';
 
 function renderTabs(){
   tabbar.innerHTML = '';
@@ -634,11 +628,14 @@ document.getElementById('logout-btn').onclick = function() {
 };
 
 /* ── Theme Toggle ── */
-document.getElementById('theme-toggle-btn').onclick = () => {
+const mobileThemeBtn = document.getElementById('theme-toggle-btn');
+if (mobileThemeBtn) {
+  mobileThemeBtn.onclick = () => {
     const currentTheme = document.body.dataset.theme || 'dark';
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     applyTheme(newTheme, frame);
-};
+  };
+}
 const savedTheme = localStorage.getItem('rangermate_theme') || 'dark';
 applyTheme(savedTheme, frame);
 frame.addEventListener('load', () => applyTheme(localStorage.getItem('rangermate_theme') || 'dark', frame));

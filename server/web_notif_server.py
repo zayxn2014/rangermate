@@ -325,7 +325,7 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             <span>📥</span> Download App Package (API)
         </a>
         
-        <a href="http://{local_ip}:5050/home.html" class="btn btn-secondary">
+        <a href="http://{local_ip}:5050/home/" class="btn btn-secondary">
             <span>📲</span> Open Web Mobile App
         </a>
 
