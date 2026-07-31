@@ -261,9 +261,7 @@ async function login(){
             }
 
             setTimeout(() => {
-                const device = localStorage.getItem('preferred_device') || 'desktop';
-                const destination = (device === 'desktop') ? '../home/' : '../views/tab/home.html';
-                window.location.href = destination;
+                window.location.href = '../home/';
             }, 5000);
 
         }else{

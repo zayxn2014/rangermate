@@ -528,6 +528,172 @@ iframe.active {
   font-weight: 600;
   letter-spacing: 1px;
 }
+
+/* ── Bottom Tab Bar ── */
+#tabbar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--bg-sidebar, #0f1729);
+  border-top: 1px solid #1e293b;
+  z-index: 90;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 0;
+  color: #64748b;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tab-btn.active {
+  color: #6366f1;
+}
+
+.tab-btn i {
+  font-size: 17px;
+}
+
+/* ── More Sheet ── */
+.more-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.more-overlay.open {
+  display: block;
+  opacity: 1;
+}
+
+.more-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  background: var(--bg-sidebar, #0f1729);
+  border: 1px solid #1e293b;
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.more-overlay.open .more-sheet {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: #334155;
+  margin: 4px auto 14px;
+}
+
+.sheet-title {
+  font-size: 12px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 4px 12px;
+  font-weight: 700;
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.sheet-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #162032;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 14px 6px;
+  color: #f1f5f9;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sheet-item:hover, .sheet-item:active {
+  background: #1e293b;
+  border-color: #6366f1;
+}
+
+.sheet-item .ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+/* ── Media Queries for Automatic View Switching ── */
+@media (max-width: 1024px) {
+  body {
+    flex-direction: column;
+  }
+  .sidebar {
+    display: none !important;
+  }
+  .topbar-search-container {
+    display: none !important;
+  }
+  .main {
+    width: 100% !important;
+    height: calc(100vh - 56px) !important;
+    height: calc(100dvh - 56px) !important;
+  }
+  iframe#frame {
+    height: calc(100% - 60px) !important;
+  }
+  #tabbar {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  #tabbar {
+    display: none !important;
+  }
+  .more-overlay {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -892,7 +1058,88 @@ if (searchInput) {
     }
   });
 }
+
+/* ── Mobile/Tablet Tabbar & More Sheet Handlers ── */
+function setTabActive(btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function openMoreSheet() {
+  const overlay = document.getElementById('more-overlay');
+  if (overlay) overlay.classList.add('open');
+}
+
+function closeMoreSheet() {
+  const overlay = document.getElementById('more-overlay');
+  if (overlay) overlay.classList.remove('open');
+}
 </script>
+
+<!-- More Sheet Drawer (Mobile/Tablet) -->
+<div id="more-overlay" class="more-overlay" onclick="closeMoreSheet()">
+  <div id="more-sheet" class="more-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">More Tools</div>
+    <div class="sheet-grid" id="more-grid">
+      <button class="sheet-item" onclick="loadPage('../features/progress_tracker.html'); closeMoreSheet();">
+        <span class="ic" style="background:#00cec922;color:#00cec9;"><i class="fa-solid fa-chart-line"></i></span> Progress
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/report_generator.html'); closeMoreSheet();">
+        <span class="ic" style="background:#6c5ce722;color:#6c5ce7;"><i class="fa-solid fa-file-contract"></i></span> Report Gen
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/notes.html'); closeMoreSheet();">
+        <span class="ic" style="background:#a29bfe22;color:#a29bfe;"><i class="fa-solid fa-note-sticky"></i></span> Notes
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/quiz.html'); closeMoreSheet();">
+        <span class="ic" style="background:#6c5ce722;color:#6c5ce7;"><i class="fa-solid fa-circle-question"></i></span> Quiz
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/flashcards.html'); closeMoreSheet();">
+        <span class="ic" style="background:#81ecec22;color:#81ecec;"><i class="fa-solid fa-layer-group"></i></span> Flashcards
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/ai/ai-assistant.html'); closeMoreSheet();">
+        <span class="ic" style="background:#55efc422;color:#55efc4;"><i class="fa-solid fa-robot"></i></span> AI Assistant
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/resources.html'); closeMoreSheet();">
+        <span class="ic" style="background:#e1705522;color:#e17055;"><i class="fa-solid fa-book-open"></i></span> Resources
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/lessons.html'); closeMoreSheet();">
+        <span class="ic" style="background:#a29bfe22;color:#a29bfe;"><i class="fa-solid fa-book-reader"></i></span> Lessons
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/library.html'); closeMoreSheet();">
+        <span class="ic" style="background:#00cec922;color:#00cec9;"><i class="fa-solid fa-book"></i></span> Library
+      </button>
+      <button class="sheet-item" onclick="loadPage('../features/settings.html'); closeMoreSheet();">
+        <span class="ic" style="background:#6c5ce722;color:#6c5ce7;"><i class="fa-solid fa-gear"></i></span> Settings
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Tab Bar (Mobile/Tablet) -->
+<div id="tabbar">
+  <button class="tab-btn active" onclick="loadPage('../dashboard/'); setTabActive(this);">
+    <i class="fa-solid fa-home"></i>
+    <span>Home</span>
+  </button>
+  <button class="tab-btn" onclick="loadPage('../features/study_planner.html'); setTabActive(this);">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Planner</span>
+  </button>
+  <button class="tab-btn" onclick="loadPage('../features/promodo.html'); setTabActive(this);">
+    <i class="fa-solid fa-hourglass-half"></i>
+    <span>Focus</span>
+  </button>
+  <button class="tab-btn" onclick="loadPage('../features/to-do.html'); setTabActive(this);">
+    <i class="fa-solid fa-list-check"></i>
+    <span>To-Do</span>
+  </button>
+  <button class="tab-btn" onclick="openMoreSheet()">
+    <i class="fa-solid fa-border-all"></i>
+    <span>More</span>
+  </button>
+</div>
+
 <script src="../assets/js/functions.js"></script>
 <script src="../assets/js/web_notifications.js"></script>
 

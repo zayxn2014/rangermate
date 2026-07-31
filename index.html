@@ -324,7 +324,7 @@
       </ul>
 
       <div class="flex items-center gap-3">
-        <button onclick="openLoginModal()" id="login-button" data-template-id="nav-cta" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+        <button onclick="window.location.href='login/'" id="login-button" data-template-id="nav-cta" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
           <span>Login</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
@@ -774,51 +774,7 @@
     </div>
   </footer>
 
-  <!-- DEVICE SELECTION MODAL -->
-  <div id="login-modal" class="modal-overlay" aria-hidden="true">
-    <div class="modal-container">
-      <button onclick="closeLoginModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors" aria-label="Close modal">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
 
-      <div class="text-center mb-6">
-        <h2 class="font-heading text-2xl font-extrabold text-white mb-2">Choose Your Experience</h2>
-        <p class="text-sm text-slate-400">Select the layout that best fits your screen.</p>
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <div class="option-card" onclick="goToLogin('desktop')">
-          <div class="icon-box">
-            <i data-lucide="monitor" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="font-heading text-base font-bold text-slate-100">Desktop</h3>
-            <p class="text-xs text-slate-400">Full-featured sidebar layout.</p>
-          </div>
-        </div>
-
-        <div class="option-card" onclick="goToLogin('tablet')">
-          <div class="icon-box">
-            <i data-lucide="tablet" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="font-heading text-base font-bold text-slate-100">Tablet</h3>
-            <p class="text-xs text-slate-400">Optimized touch-friendly UI.</p>
-          </div>
-        </div>
-
-        <div class="option-card" onclick="goToLogin('mobile')">
-          <div class="icon-box">
-            <i data-lucide="smartphone" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="font-heading text-base font-bold text-slate-100">Mobile</h3>
-            <p class="text-xs text-slate-400">Compact layout for on-the-go.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- SCRIPTS -->
   <script>
