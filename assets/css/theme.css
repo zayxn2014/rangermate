@@ -5,17 +5,17 @@
 /* 1. DARK OBSIDIAN (Default) */
 :root,
 [data-theme="dark"] {
-  --bg-main: #0b0f19;
-  --bg-topbar: #111625;
-  --bg-sidebar: #111625;
-  --bg-card: #161c2e;
-  --bg-card-hover: #1e263d;
-  --bg-input: #121726;
-  --bg-glass: rgba(255, 255, 255, 0.05);
+  --bg-main: #080c16;
+  --bg-topbar: #0c101d;
+  --bg-sidebar: #0b0f1b;
+  --bg-card: #111726;
+  --bg-card-hover: #171f33;
+  --bg-input: #0d1220;
+  --bg-glass: rgba(99, 102, 241, 0.05);
 
-  --border-color: #262e45;
-  --border-subtle: rgba(99, 102, 241, 0.22);
-  --border-hover: #3b4668;
+  --border-color: #1f273d;
+  --border-subtle: rgba(99, 102, 241, 0.25);
+  --border-hover: #3e4a70;
 
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
@@ -30,9 +30,9 @@
   --accent-rose: #f43f5e;
 
   --gradient-brand: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
-  --gradient-greeting: linear-gradient(135deg, #6c5ce7 0%, #00cec9 100%);
-  --shadow-card: 0 12px 35px -10px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.3);
+  --gradient-greeting: linear-gradient(135deg, #818cf8 0%, #06b6d4 100%);
+  --shadow-card: 0 14px 40px -10px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 35px rgba(99, 102, 241, 0.35);
   --color-scheme: dark;
 }
 

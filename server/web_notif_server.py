@@ -189,7 +189,7 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
     def _send_cors_and_headers(self, status_code=200, content_type="application/json"):
         self.send_response(status_code)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE")
+        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PATCH")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.send_header("Content-Type", content_type)
         self.end_headers()
@@ -198,9 +198,13 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
         self._send_cors_and_headers(200)
 
     def do_GET(self):
-        if self.path == "/status":
+        if self.path == "/status" or self.path == "/api/status":
             self._send_cors_and_headers(200)
-            res = {"status": "online", "message": "RangerMate In-App Notification & AI Server Running"}
+            res = {
+                "status": "operational",
+                "service": "RangerMate Web Notification Server",
+                "message": "RangerMate In-App Notification & AI Server Running"
+            }
             self.wfile.write(json.dumps(res).encode("utf-8"))
 
         elif self.path == "/install" or self.path == "/api/app/install":
@@ -384,15 +388,25 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             # Simple archive response or dummy package byte stream for API download
             self.wfile.write(b'PK\x03\x04RangerMate Mobile App Package Data')
 
-        elif self.path.startswith("/api/notifications"):
+        elif self.path.startswith("/employee/notification") or self.path.startswith("/api/notifications"):
             self._send_cors_and_headers(200)
-            unread_count = sum(1 for n in notifications_store if not n.get("read", False))
-            res = {
-                "success": True,
-                "unread_count": unread_count,
-                "notifications": notifications_store
-            }
-            self.wfile.write(json.dumps(res).encode("utf-8"))
+            formatted_list = []
+            for n in notifications_store:
+                formatted_list.append({
+                    "id": n.get("id", ""),
+                    "title": n.get("title", ""),
+                    "body": n.get("body") or n.get("message", ""),
+                    "markAsRead": n.get("markAsRead", False),
+                    "isRead": n.get("isRead", n.get("read", False)),
+                    "date": n.get("date") or n.get("time", ""),
+                    "route": n.get("route", ""),
+                    "routeURL": n.get("routeURL", "")
+                })
+
+            if "?" in self.path:
+                self.wfile.write(json.dumps({"data": formatted_list}).encode("utf-8"))
+            else:
+                self.wfile.write(json.dumps(formatted_list).encode("utf-8"))
         else:
             self._send_cors_and_headers(404)
             self.wfile.write(b'{"error": "Not Found"}')
@@ -497,6 +511,78 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             notifications_store.clear()
             self._send_cors_and_headers(200)
             self.wfile.write(b'{"success": true, "message": "All notifications cleared"}')
+        else:
+            self._send_cors_and_headers(404)
+            self.wfile.write(b'{"error": "Not Found"}')
+
+    def do_PATCH(self):
+        global notifications_store
+        if self.path == "/employee/notification":
+            for n in notifications_store:
+                n["isRead"] = True
+                n["markAsRead"] = True
+                n["read"] = True
+            self._send_cors_and_headers(200)
+            self.wfile.write(b'{"message": "Saved successfully"}')
+
+        elif self.path.startswith("/employee/notification/read"):
+            content_length = int(self.headers.get("Content-Length", 0))
+            raw_data = self.rfile.read(content_length) if content_length > 0 else b"{}"
+            try:
+                payload = json.loads(raw_data.decode("utf-8")) if raw_data else {}
+            except Exception:
+                payload = {}
+
+            action = payload.get("action", "")
+            target_id = payload.get("id", "")
+
+            if action == "read":
+                for n in notifications_store:
+                    if n.get("id") == target_id:
+                        n["isRead"] = True
+                        n["markAsRead"] = True
+                        n["read"] = True
+                self._send_cors_and_headers(200)
+                self.wfile.write(b'{"message": "Updated successfully"}')
+            elif action == "readAll":
+                for n in notifications_store:
+                    n["isRead"] = True
+                    n["markAsRead"] = True
+                    n["read"] = True
+                self._send_cors_and_headers(200)
+                self.wfile.write(b'{"message": "Updated successfully"}')
+            elif action == "clear":
+                notifications_store[:] = [n for n in notifications_store if n.get("id") != target_id]
+                self._send_cors_and_headers(200)
+                self.wfile.write(b'{"message": "Updated successfully"}')
+            elif action == "clearAll":
+                notifications_store.clear()
+                self._send_cors_and_headers(200)
+                self.wfile.write(b'{"message": "Updated successfully"}')
+            else:
+                self._send_cors_and_headers(400)
+                self.wfile.write(b'{"message": "Invalid action"}')
+        else:
+            self._send_cors_and_headers(404)
+            self.wfile.write(b'{"error": "Not Found"}')
+
+    def do_DELETE(self):
+        global notifications_store
+        if self.path.startswith("/employee/notification"):
+            content_length = int(self.headers.get("Content-Length", 0))
+            raw_data = self.rfile.read(content_length) if content_length > 0 else b"{}"
+            try:
+                payload = json.loads(raw_data.decode("utf-8")) if raw_data else {}
+            except Exception:
+                payload = {}
+
+            notification_ids = payload.get("notificationId", [])
+            if isinstance(notification_ids, list) and notification_ids:
+                id_set = set(notification_ids)
+                notifications_store[:] = [n for n in notifications_store if n.get("id") not in id_set]
+
+            self._send_cors_and_headers(200)
+            self.wfile.write(b'{"message": "Deleted successfully"}')
         else:
             self._send_cors_and_headers(404)
             self.wfile.write(b'{"error": "Not Found"}')

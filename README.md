@@ -3,12 +3,13 @@
 A Python & HTML/JS notification engine that manages in-app notifications displayed exclusively inside the **RangerMate HTML Web Application Notification Bell drawer**, featuring the official **RangerMate logo icon** on every notification card.
 
 ---
+python3 -m http.server 8000 --bind 127.0.0.1 -d rangermate
 
 ## 📁 Active Files
 
 | File | Description |
 | :--- | :--- |
-| [`server/bridge_server.py`](file:///Users/fathima/RangerMate/rangermate/server/bridge_server.py) | Main Python bridge server serving `/api/notifications`, `/api/notify` & `/api/chat` |
+| [`server/bridge_server.py`](file:///Users/fathima/RangerMate/rangermate/server/bridge_server.py) | Main Python bridge server serving `/employee/notification`, `/api/notify` & `/api/chat` |
 | [`server/web_notif_server.py`](file:///Users/fathima/RangerMate/rangermate/server/web_notif_server.py) | Core notification request handler & OpenAI proxy server logic |
 | [`server/notifier.py`](file:///Users/fathima/RangerMate/rangermate/server/notifier.py) | Python module & CLI for sending in-app notifications directly to the web app bell drawer |
 | [`server/pomodoro_notifier.py`](file:///Users/fathima/RangerMate/rangermate/server/pomodoro_notifier.py) | Focus & Pomodoro timer sending break reminders to the Notification Bell |

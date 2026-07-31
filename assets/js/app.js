@@ -341,10 +341,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // --------------------------------------------------------------------------
   // 5. To-Do Manager & Planner
   // --------------------------------------------------------------------------
+  // --------------------------------------------------------------------------
+  // 5. To-Do Manager & Planner (Powered by ValarHR Task API: api.valarhr.com/task/)
+  // --------------------------------------------------------------------------
   let tasks = JSON.parse(localStorage.getItem('rangermate_tasks') || 'null') || [
-    { id: 1, text: 'Complete Physics Chapter 4 Problem Set', priority: 'high', done: false },
-    { id: 2, text: 'Review Bio Flashcards (20 cards)', priority: 'med', done: true },
-    { id: 3, text: 'Draft Outline for Literature Essay', priority: 'low', done: false }
+    { _id: '1', taskId: 'TASK001', title: 'Complete Physics Chapter 4 Problem Set', priority: 'High', status: 'Pending' },
+    { _id: '2', taskId: 'TASK002', title: 'Review Bio Flashcards (20 cards)', priority: 'Medium', status: 'Completed' },
+    { _id: '3', taskId: 'TASK003', title: 'Draft Outline for Literature Essay', priority: 'Low', status: 'Pending' }
   ];
 
   const todoList = document.getElementById('todo-list');
@@ -352,8 +355,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const todoPriority = document.getElementById('todo-priority');
   const todoAddBtn = document.getElementById('todo-add-btn');
 
-  function saveTasks() {
+  function saveTasksLocally() {
     localStorage.setItem('rangermate_tasks', JSON.stringify(tasks));
+  }
+
+  async function fetchRemoteTasks() {
+    if (typeof ValarHRTaskAPI !== 'undefined') {
+      try {
+        const remoteTasks = await ValarHRTaskAPI.getTasks();
+        if (Array.isArray(remoteTasks) && remoteTasks.length > 0) {
+          tasks = remoteTasks;
+          saveTasksLocally();
+        }
+      } catch (err) {
+        console.warn('Error fetching tasks from ValarHR Task API:', err);
+      }
+    }
   }
 
   function renderTasks() {
@@ -361,19 +378,24 @@ document.addEventListener('DOMContentLoaded', () => {
     todoList.innerHTML = '';
 
     tasks.forEach(task => {
+      const taskId = task._id || task.taskId || task.id;
+      const titleText = task.title || task.text || 'Untitled Task';
+      const isDone = task.status === 'Completed' || task.done === true;
+      const rawPri = (task.priority || 'medium').toString().toLowerCase();
+      const normPri = rawPri.startsWith('h') ? 'high' : (rawPri.startsWith('l') ? 'low' : 'med');
+      const badgeClass = normPri === 'high' ? 'badge-high' : (normPri === 'low' ? 'badge-low' : 'badge-med');
+
       const item = document.createElement('div');
-      item.className = `todo-item ${task.done ? 'done' : ''}`;
-      
-      const badgeClass = task.priority === 'high' ? 'badge-high' : task.priority === 'med' ? 'badge-med' : 'badge-low';
-      
+      item.className = `todo-item ${isDone ? 'done' : ''}`;
+
       item.innerHTML = `
         <div style="display: flex; align-items: center; gap: 12px;">
-          <input type="checkbox" ${task.done ? 'checked' : ''} data-id="${task.id}" class="todo-check" style="cursor: pointer;">
-          <span>${escapeHtml(task.text)}</span>
+          <input type="checkbox" ${isDone ? 'checked' : ''} data-id="${taskId}" class="todo-check" style="cursor: pointer;">
+          <span>${escapeHtml(titleText)}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span class="badge-priority ${badgeClass}">${task.priority}</span>
-          <button data-id="${task.id}" class="todo-del-btn" style="background:none; border:none; color:var(--text-dim); cursor:pointer;">
+          <span class="badge-priority ${badgeClass}">${normPri}</span>
+          <button data-id="${taskId}" class="todo-del-btn" style="background:none; border:none; color:var(--text-dim); cursor:pointer;" title="Soft delete task">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         </div>
@@ -385,43 +407,102 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
     document.querySelectorAll('.todo-check').forEach(chk => {
-      chk.addEventListener('change', (e) => {
-        const id = parseInt(e.target.getAttribute('data-id'), 10);
-        const t = tasks.find(x => x.id === id);
+      chk.addEventListener('change', async (e) => {
+        const id = e.target.getAttribute('data-id');
+        const t = tasks.find(x => (x._id === id || x.taskId === id || String(x.id) === id));
         if (t) {
+          const newStatus = e.target.checked ? 'Completed' : 'Pending';
+          t.status = newStatus;
           t.done = e.target.checked;
-          saveTasks();
+          saveTasksLocally();
           renderTasks();
+
+          if (typeof ValarHRTaskAPI !== 'undefined' && (t._id || t.taskId)) {
+            try {
+              await ValarHRTaskAPI.updateTask({
+                _id: t._id || t.taskId,
+                taskId: t.taskId,
+                status: newStatus,
+                completionNotes: newStatus === 'Completed' ? 'Completed in RangerMate' : 'Reopened in RangerMate'
+              });
+            } catch (err) {
+              console.warn('Unable to sync task status with ValarHR Task API:', err);
+            }
+          }
         }
       });
     });
 
     document.querySelectorAll('.todo-del-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        tasks = tasks.filter(x => x.id !== id);
-        saveTasks();
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        const t = tasks.find(x => (x._id === id || x.taskId === id || String(x.id) === id));
+        const targetTaskId = (t && t.taskId) ? t.taskId : id;
+
+        tasks = tasks.filter(x => (x._id !== id && x.taskId !== id && String(x.id) !== id));
+        saveTasksLocally();
         renderTasks();
+
+        if (typeof ValarHRTaskAPI !== 'undefined' && targetTaskId) {
+          try {
+            await ValarHRTaskAPI.deleteTask(targetTaskId);
+          } catch (err) {
+            console.warn('Unable to soft delete task via ValarHR Task API:', err);
+          }
+        }
       });
     });
   }
 
   if (todoAddBtn) {
-    todoAddBtn.addEventListener('click', () => {
+    todoAddBtn.addEventListener('click', async () => {
       const val = todoInput.value.trim();
       if (!val) return;
-      tasks.push({
-        id: Date.now(),
-        text: val,
-        priority: todoPriority.value || 'med',
-        done: false
-      });
+
+      const priorityVal = todoPriority ? todoPriority.value : 'med';
+      const formattedPri = priorityVal === 'high' ? 'High' : (priorityVal === 'low' ? 'Low' : 'Medium');
       todoInput.value = '';
-      saveTasks();
+
+      const newLocalTask = {
+        _id: 'temp_' + Date.now(),
+        title: val,
+        priority: formattedPri,
+        status: 'Pending',
+        type: 'Standalone',
+        app: 'ProjectManagement'
+      };
+
+      tasks.unshift(newLocalTask);
+      saveTasksLocally();
       renderTasks();
+
+      if (typeof ValarHRTaskAPI !== 'undefined') {
+        try {
+          const res = await ValarHRTaskAPI.createTask({
+            title: val,
+            priority: formattedPri,
+            status: 'Pending'
+          });
+          if (res && res.data) {
+            // Replace local placeholder with server task object
+            const idx = tasks.findIndex(x => x._id === newLocalTask._id);
+            if (idx !== -1) {
+              tasks[idx] = res.data;
+              saveTasksLocally();
+              renderTasks();
+            }
+          }
+        } catch (err) {
+          console.warn('Unable to post task to ValarHR Task API:', err);
+        }
+      }
     });
   }
 
+  // Initial load
+  fetchRemoteTasks().then(() => {
+    renderTasks();
+  });
   renderTasks();
 
   // --------------------------------------------------------------------------

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../assets/css/theme.css">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/js/task_api.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
@@ -397,34 +398,48 @@ function setupGreeting(){
 }
 
 /* ─── TO-DO ─── */
-function loadTasks(){
-  const tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+async function loadTasks(){
+  let rmTasks = [], localTasks = [];
+  try { rmTasks = JSON.parse(localStorage.getItem('rangermate_tasks') || '[]'); } catch(e){}
+  try { localTasks = JSON.parse(localStorage.getItem('tasks') || '[]'); } catch(e){}
+  
+  let tasks = (Array.isArray(rmTasks) && rmTasks.length > 0) ? rmTasks : (Array.isArray(localTasks) ? localTasks : []);
+  
+  if (typeof ValarHRTaskAPI !== 'undefined') {
+    try {
+      const remote = await ValarHRTaskAPI.getTasks();
+      if (Array.isArray(remote) && remote.length > 0) {
+        tasks = remote;
+      }
+    } catch(e) {}
+  }
+
   const total  = tasks.length;
-  const done   = tasks.filter(t=>t.done).length;
+  const done   = tasks.filter(t=> (t.status === 'Completed' || t.done === true)).length;
   const active = total - done;
-  const high   = tasks.filter(t=>t.priority==='high').length;
-  const med    = tasks.filter(t=>t.priority==='medium').length;
+  const high   = tasks.filter(t=> (t.priority || '').toString().toLowerCase().includes('high')).length;
+  const med    = tasks.filter(t=> (t.priority || '').toString().toLowerCase().includes('med')).length;
   const pct    = total ? Math.round(done/total*100) : 0;
 
-  $('stat-tasks').textContent = active;
-  $('todo-done-label').textContent = `${done} done`;
-  $('td-total').textContent  = total;
-  $('td-active').textContent = active;
-  $('td-done').textContent   = done;
-  $('td-high').textContent   = high;
-  $('td-medium').textContent = med;
-  $('donut-pct').textContent = pct + '%';
+  if ($('stat-tasks')) $('stat-tasks').textContent = active;
+  if ($('todo-done-label')) $('todo-done-label').textContent = `${done} done`;
+  if ($('td-total')) $('td-total').textContent  = total;
+  if ($('td-active')) $('td-active').textContent = active;
+  if ($('td-done')) $('td-done').textContent   = done;
+  if ($('td-high')) $('td-high').textContent   = high;
+  if ($('td-medium')) $('td-medium').textContent = med;
+  if ($('donut-pct')) $('donut-pct').textContent = pct + '%';
 
   // donut
   const circ = 238.76;
   const offset = circ - (pct/100)*circ;
-  setTimeout(()=>{ $('donut-circle').style.strokeDashoffset = offset; }, 100);
+  setTimeout(()=>{ if ($('donut-circle')) $('donut-circle').style.strokeDashoffset = offset; }, 100);
 
   // priority bars
   const maxPri = Math.max(high, med, 1);
   setTimeout(()=>{
-    $('td-high-bar').style.width = (high/maxPri*100)+'%';
-    $('td-med-bar').style.width  = (med/maxPri*100)+'%';
+    if ($('td-high-bar')) $('td-high-bar').style.width = (high/maxPri*100)+'%';
+    if ($('td-med-bar')) $('td-med-bar').style.width  = (med/maxPri*100)+'%';
   }, 100);
 }
 
