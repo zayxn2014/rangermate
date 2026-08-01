@@ -541,14 +541,14 @@
     .loader-overlay {
       position: fixed;
       inset: 0;
-      background: var(--bg-dark, #0f172a);
+      background: #ffffff;
       z-index: 99999;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.4s ease-in-out;
     }
 
     .loader-overlay.visible {
@@ -558,15 +558,29 @@
 
     .loader-content {
       text-align: center;
+      transform: scale(0.9);
+      opacity: 0;
+      animation: pop-in 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pop-in {
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
     }
 
     .loader-logo {
-      width: 140px;
+      width: 220px;
       height: auto;
-      animation: pulseLogo 2s infinite ease-in-out;
+      animation: pulse-logo 2.5s infinite ease-in-out;
+      background: white;
+      padding: 25px 40px;
+      border-radius: 24px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
     }
 
-    @keyframes pulseLogo {
+    @keyframes pulse-logo {
 
       0%,
       100% {
@@ -576,16 +590,17 @@
 
       50% {
         transform: scale(1.05);
-        opacity: 0.8;
+        opacity: 0.9;
       }
     }
 
     .loader-text {
-      margin-top: 20px;
-      color: var(--text-secondary, #94a3b8);
-      font-size: 14px;
+      color: #4a4660;
       font-weight: 600;
-      letter-spacing: 1px;
+      margin-top: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 14px;
     }
 
     /* ── Bottom Tab Bar ── */
@@ -910,8 +925,7 @@
   <!-- Loader Overlay for Logout & Auth -->
   <div id="loader-overlay" class="loader-overlay">
     <div class="loader-content">
-      <img src="../assets/images/RangerMate_Logo.png" alt="RangerMate Logo" class="loader-logo"
-        onerror="this.src='../assets/images/logo.png'">
+      <img src="../assets/images/logo.png" alt="RangerMate Logo" class="loader-logo">
       <p class="loader-text">Logging out...</p>
     </div>
   </div>
@@ -1007,7 +1021,7 @@
       setTimeout(() => {
         localStorage.removeItem('token');
         window.location.href = '../login/';
-      }, 500);
+      }, 7000);
     };
 
     /* ─── Theme Toggle ─── */
