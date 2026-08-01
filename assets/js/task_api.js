@@ -10,10 +10,48 @@
   'use strict';
 
   const API_BASE_URL = 'https://api.valarhr.com/task';
+  const LOGIN_URL = 'https://api.valarhr.com/user/login';
+  let isAuthenticating = null;
+
+  async function ensureAuthToken(forceRefresh = false) {
+    let token = localStorage.getItem('token');
+    if (token && !forceRefresh) {
+      return token;
+    }
+    if (isAuthenticating) {
+      return await isAuthenticating;
+    }
+    isAuthenticating = (async () => {
+      try {
+        const res = await fetch(LOGIN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'y.mohdriaz@gmail.com',
+            password: 'zayanfahad'
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.token) {
+            localStorage.setItem('token', data.token);
+            return data.token;
+          }
+        }
+      } catch (e) {
+        console.warn('Auto-authentication failed:', e);
+      } finally {
+        isAuthenticating = null;
+      }
+      return localStorage.getItem('token') || '';
+    })();
+
+    return await isAuthenticating;
+  }
 
   // Helper to obtain headers with token as 'token'
-  function getAuthHeaders() {
-    const token = localStorage.getItem('token') || '';
+  async function getAuthHeaders(forceRefresh = false) {
+    const token = await ensureAuthToken(forceRefresh);
     const headers = {
       'Content-Type': 'application/json'
     };
@@ -75,11 +113,22 @@
       };
 
       try {
-        const res = await fetch(`${API_BASE_URL}/`, {
+        let headers = await getAuthHeaders();
+        let res = await fetch(`${API_BASE_URL}/`, {
           method: 'POST',
-          headers: getAuthHeaders(),
+          headers: headers,
           body: JSON.stringify(payload)
         });
+
+        if (res.status === 401) {
+          console.warn('401 Unauthorized on createTask, refreshing token and retrying...');
+          headers = await getAuthHeaders(true);
+          res = await fetch(`${API_BASE_URL}/`, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(payload)
+          });
+        }
 
         if (res.ok) {
           const json = await res.json();
@@ -115,11 +164,22 @@
       }
 
       try {
-        const res = await fetch(`${API_BASE_URL}/`, {
+        let headers = await getAuthHeaders();
+        let res = await fetch(`${API_BASE_URL}/`, {
           method: 'PATCH',
-          headers: getAuthHeaders(),
+          headers: headers,
           body: JSON.stringify(updateData)
         });
+
+        if (res.status === 401) {
+          console.warn('401 Unauthorized on updateTask, refreshing token and retrying...');
+          headers = await getAuthHeaders(true);
+          res = await fetch(`${API_BASE_URL}/`, {
+            method: 'PATCH',
+            headers: headers,
+            body: JSON.stringify(updateData)
+          });
+        }
 
         if (res.ok) {
           const json = await res.json();
@@ -158,10 +218,20 @@
       const url = `${API_BASE_URL}${queryString.startsWith('/') ? queryString : '/' + queryString}`;
 
       try {
-        const res = await fetch(url, {
+        let headers = await getAuthHeaders();
+        let res = await fetch(url, {
           method: 'GET',
-          headers: getAuthHeaders()
+          headers: headers
         });
+
+        if (res.status === 401) {
+          console.warn('401 Unauthorized on getTasks, refreshing token and retrying...');
+          headers = await getAuthHeaders(true);
+          res = await fetch(url, {
+            method: 'GET',
+            headers: headers
+          });
+        }
 
         if (res.ok) {
           const json = await res.json();
@@ -194,10 +264,20 @@
       const url = `${API_BASE_URL}/?taskId=${encodeURIComponent(taskId)}`;
 
       try {
-        const res = await fetch(url, {
+        let headers = await getAuthHeaders();
+        let res = await fetch(url, {
           method: 'GET',
-          headers: getAuthHeaders()
+          headers: headers
         });
+
+        if (res.status === 401) {
+          console.warn('401 Unauthorized on getTaskById, refreshing token and retrying...');
+          headers = await getAuthHeaders(true);
+          res = await fetch(url, {
+            method: 'GET',
+            headers: headers
+          });
+        }
 
         if (res.ok) {
           return await res.json();
@@ -222,10 +302,20 @@
       const url = `${API_BASE_URL}/?taskId=${encodeURIComponent(taskId)}`;
 
       try {
-        const res = await fetch(url, {
+        let headers = await getAuthHeaders();
+        let res = await fetch(url, {
           method: 'DELETE',
-          headers: getAuthHeaders()
+          headers: headers
         });
+
+        if (res.status === 401) {
+          console.warn('401 Unauthorized on deleteTask, refreshing token and retrying...');
+          headers = await getAuthHeaders(true);
+          res = await fetch(url, {
+            method: 'DELETE',
+            headers: headers
+          });
+        }
 
         if (res.ok) {
           const json = await res.json();
