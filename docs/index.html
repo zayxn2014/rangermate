@@ -431,10 +431,52 @@
                 <td>None</td>
               </tr>
               <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td><code>/task</code></td>
+                <td>Create a new task</td>
+                <td><code>{ title, description, type, status, priority, dueDate, assignedToId, assignees, app, estimatedTime }</code></td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-patch">PATCH</span></td>
+                <td><code>/task</code></td>
+                <td>Update task by <code>_id</code> or <code>taskId</code></td>
+                <td><code>{ _id, title, status, completionNotes, ... }</code></td>
+              </tr>
+              <tr>
                 <td><span class="method-badge method-get">GET</span></td>
-                <td><code>/api/notifications</code></td>
-                <td>Fetch all in-app notifications & unread count</td>
+                <td><code>/task</code></td>
+                <td>Get tasks (supports filters: <code>taskId</code>, <code>status</code>, <code>assignedToId</code>, <code>tableName</code>, <code>filterName</code>)</td>
                 <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-delete">DELETE</span></td>
+                <td><code>/task?taskId={id}</code></td>
+                <td>Soft delete task by <code>taskId</code></td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span></td>
+                <td><code>/employee/notification</code></td>
+                <td>Get user notifications (supports <code>limit</code>, <code>isRead</code> query params)</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-patch">PATCH</span></td>
+                <td><code>/employee/notification</code></td>
+                <td>Mark all notifications as read</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-patch">PATCH</span></td>
+                <td><code>/employee/notification/read</code></td>
+                <td>Mark single/bulk notifications as read or cleared</td>
+                <td><code>{ id, action: "read"|"clear"|"readAll"|"clearAll" }</code></td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-delete">DELETE</span></td>
+                <td><code>/employee/notification</code></td>
+                <td>Delete notifications by ID array</td>
+                <td><code>{ notificationId: ["id1", "id2"] }</code></td>
               </tr>
               <tr>
                 <td><span class="method-badge method-post">POST</span></td>
@@ -460,18 +502,6 @@
                 <td>Downloads mobile app package payload</td>
                 <td>None</td>
               </tr>
-              <tr>
-                <td><span class="method-badge method-post">POST</span></td>
-                <td><code>/api/notifications/read-all</code></td>
-                <td>Mark all notifications as read</td>
-                <td>None</td>
-              </tr>
-              <tr>
-                <td><span class="method-badge method-post">POST</span></td>
-                <td><code>/api/notifications/clear</code></td>
-                <td>Clear all notification history</td>
-                <td>None</td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -488,15 +518,17 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               <span>Live Endpoint Tester</span>
             </div>
-            <span style="font-size: 0.75rem; color: var(--text-dim);">Target: http://localhost:5050</span>
+            <span style="font-size: 0.75rem; color: var(--text-dim);">Target: https://api.valarhr.com</span>
           </div>
 
           <div class="playground-controls">
             <select class="select-method" id="apiMethodSelect">
-              <option value="POST">POST</option>
               <option value="GET">GET</option>
+              <option value="PATCH">PATCH</option>
+              <option value="DELETE">DELETE</option>
+              <option value="POST">POST</option>
             </select>
-            <input type="text" class="input-endpoint" id="apiEndpointInput" value="/api/notify">
+            <input type="text" class="input-endpoint" id="apiEndpointInput" value="/employee/notification">
             <button class="btn-send-api" id="btnSendApi">Send Request</button>
           </div>
 

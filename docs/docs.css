@@ -575,6 +575,7 @@ code, kbd, pre, samp {
 
 .method-get { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
 .method-post { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); }
+.method-patch { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
 .method-delete { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
 
 /* Interactive API Playground */

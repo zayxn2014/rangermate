@@ -22,13 +22,13 @@ body {
 /* Top bar */
 .topbar {
   height: 60px;
-  background: var(--bg-sidebar, #0f1729);
-  border-bottom: 1px solid #1e293b;
+  background: var(--bg-sidebar, #0c101d);
+  border-bottom: 1px solid var(--border-color, #1f273d);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  color: white;
+  color: var(--text-primary, white);
   position: relative;
 }
 
@@ -46,21 +46,21 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--bg-input, #0d1220);
+  border: 1px solid var(--border-color, #1f273d);
   border-radius: 20px;
   padding: 6px 14px;
   transition: all 0.2s ease;
 }
 
 .topbar-search-box:focus-within {
-  border-color: #6366f1;
-  background: #162032;
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+  border-color: var(--accent-primary, #6366f1);
+  background: var(--bg-card-hover, #171f33);
+  box-shadow: var(--shadow-glow, 0 0 16px rgba(99, 102, 241, 0.35));
 }
 
 .topbar-search-box i {
-  color: #64748b;
+  color: var(--text-dim, #64748b);
   font-size: 14px;
 }
 
@@ -68,23 +68,23 @@ body {
   background: transparent;
   border: none;
   outline: none;
-  color: #f1f5f9;
+  color: var(--text-primary, #f8fafc);
   font-size: 13px;
   font-family: inherit;
   width: 100%;
 }
 
 .topbar-search-box input::placeholder {
-  color: #64748b;
+  color: var(--text-dim, #64748b);
 }
 
 .topbar-search-box kbd {
-  background: #0f1729;
-  border: 1px solid #334155;
+  background: var(--bg-sidebar, #0b0f1b);
+  border: 1px solid var(--border-color, #1f273d);
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 10px;
-  color: #64748b;
+  color: var(--text-dim, #64748b);
   font-family: monospace;
 }
 
@@ -94,10 +94,10 @@ body {
   left: 0;
   right: 0;
   margin-top: 8px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--bg-card, #111726);
+  border: 1px solid var(--border-color, #1f273d);
   border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  box-shadow: var(--shadow-card, 0 14px 40px -10px rgba(0,0,0,0.7));
   max-height: 320px;
   overflow-y: auto;
   display: none;
@@ -916,7 +916,7 @@ function logout() {
   setTimeout(() => {
     localStorage.removeItem('token');
     window.location.href = '../login/';
-  }, 5000);
+  }, 500);
 };
 
 /* ─── Theme Toggle ─── */
@@ -1140,6 +1140,7 @@ function closeMoreSheet() {
   </button>
 </div>
 
+<script src="../assets/js/task_api.js"></script>
 <script src="../assets/js/functions.js"></script>
 <script src="../assets/js/web_notifications.js"></script>
 
