@@ -260,6 +260,33 @@ async function login(){
                 localStorage.setItem("token", data.token);
             }
 
+            // Save dynamic user profile info from login response or email
+            let userEmail = email;
+            let userName = '';
+            if (data.user) {
+                userName = data.user.name || data.user.fullName || data.user.username || '';
+                userEmail = data.user.email || email;
+            } else if (data.name || data.fullName) {
+                userName = data.name || data.fullName;
+            }
+
+            if (!userName && userEmail) {
+                const handle = userEmail.split('@')[0];
+                userName = handle.replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            }
+
+            const profileObj = {
+                name: userName || 'Student',
+                email: userEmail,
+                role: (data.user && data.user.role) || 'Student Member',
+                school: '',
+                avatar: '👨‍🎓'
+            };
+
+            localStorage.setItem('rangermate_user_profile', JSON.stringify(profileObj));
+            localStorage.setItem('user_name', userName || 'Student');
+            localStorage.setItem('user_email', userEmail);
+
             setTimeout(() => {
                 window.location.href = '../home/';
             }, 500);

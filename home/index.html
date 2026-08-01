@@ -862,7 +862,7 @@
         <button id="topbar-profile-btn" class="topbar-profile-btn" title="Profile Settings"
           onclick="loadPage('../features/settings.html')">
           <span id="topbar-avatar" class="topbar-avatar">👨‍🎓</span>
-          <span id="topbar-user-name" class="topbar-user-name">Zayan F</span>
+          <span id="topbar-user-name" class="topbar-user-name"></span>
         </button>
 
 
@@ -995,7 +995,7 @@
         } catch (e) { }
       }
 
-      if (!name) name = localStorage.getItem('user_name') || localStorage.getItem('username') || 'Zayan F';
+      if (!name) name = localStorage.getItem('user_name') || localStorage.getItem('username') || 'Student';
 
       const avatarEl = document.getElementById('topbar-avatar');
       const nameEl = document.getElementById('topbar-user-name');
