@@ -256,6 +256,43 @@ function initApiPlayground() {
   if (!btnSend) return;
 
   const presets = {
+    '/task': {
+      method: 'POST',
+      body: JSON.stringify({
+        title: "Complete Project Documentation",
+        description: "Write comprehensive documentation for the project",
+        type: "Standalone",
+        status: "Pending",
+        priority: "High",
+        dueDate: "2026-08-15T00:00:00.000Z",
+        assignedToId: "EMP001",
+        assignees: [
+          {
+            employeeId: "EMP001",
+            role: "Owner",
+            status: "Pending",
+            dueDate: "2026-08-15T00:00:00.000Z"
+          }
+        ],
+        app: "ProjectManagement",
+        estimatedTime: "8 hours"
+      }, null, 2)
+    },
+    '/task?taskId=TASK00001': {
+      method: 'GET',
+      body: ''
+    },
+    '/employee/notification': {
+      method: 'GET',
+      body: ''
+    },
+    '/employee/notification/read': {
+      method: 'PATCH',
+      body: JSON.stringify({
+        id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        action: "read"
+      }, null, 2)
+    },
     '/api/notify': {
       method: 'POST',
       body: JSON.stringify({
@@ -297,66 +334,121 @@ function initApiPlayground() {
 
   btnSend.addEventListener('click', async () => {
     const method = methodSelect ? methodSelect.value : 'POST';
-    const endpoint = endpointInput ? endpointInput.value.trim() : '/api/notify';
+    const endpoint = endpointInput ? endpointInput.value.trim() : '/task';
     const rawBody = bodyTextarea ? bodyTextarea.value.trim() : '';
 
+    const isTaskEndpoint = endpoint.startsWith('/task') || endpoint.includes('app.valarhr.com');
+    const isValarNotifEndpoint = endpoint.startsWith('/employee/');
+    const token = localStorage.getItem('token') || '';
+
+    let fullUrl = '';
+    if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+      fullUrl = endpoint;
+    } else if (isTaskEndpoint) {
+      fullUrl = `https://app.valarhr.com${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+    } else if (isValarNotifEndpoint) {
+      fullUrl = `https://api.valarhr.com${endpoint}`;
+    } else {
+      fullUrl = `http://localhost:5050${endpoint}`;
+    }
+
     if (responseBox) {
-      responseBox.innerHTML = '<span style="color: var(--accent-amber);">⚡ Executing request to http://localhost:5050' + endpoint + '...</span>';
+      responseBox.innerHTML = `<span style="color: var(--accent-amber);">⚡ Executing ${method} request to ${fullUrl}...</span>`;
     }
 
     const startTime = performance.now();
 
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['token'] = token;
+      }
+
       const options = {
         method: method,
-        headers: { 'Content-Type': 'application/json' }
+        headers: headers
       };
 
-      if (method === 'POST' && rawBody) {
+      if ((method === 'POST' || method === 'PATCH' || method === 'PUT') && rawBody) {
         options.body = rawBody;
       }
 
-      const res = await fetch(`http://localhost:5050${endpoint}`, options);
+      const res = await fetch(fullUrl, options);
       const data = await res.json();
       const elapsed = Math.round(performance.now() - startTime);
 
       if (responseBox) {
-        responseBox.innerHTML = `// Status: ${res.status} ${res.statusText} (${elapsed}ms)\n// Endpoint: http://localhost:5050${endpoint}\n\n` + JSON.stringify(data, null, 2);
+        responseBox.innerHTML = `// Status: ${res.status} ${res.statusText} (${elapsed}ms)\n// Endpoint: ${fullUrl}\n// Auth Token: ${token ? 'Attached (localStorage.token)' : 'None (Log in first)'}\n\n` + JSON.stringify(data, null, 2);
       }
     } catch (err) {
       const elapsed = Math.round(performance.now() - startTime);
-      // Provide clean interactive mock response when backend server is offline or initializing
       let mockData = {};
-      if (endpoint.includes('notify')) {
+
+      if (isTaskEndpoint) {
+        if (method === 'POST') {
+          mockData = {
+            message: "Task created successfully",
+            data: {
+              _id: `64f8a1b2c3d4e5f6a7b${Date.now().toString(16).slice(-5)}`,
+              companyId: "COMP001",
+              taskId: `TASK${Math.floor(Math.random() * 90000 + 10000)}`,
+              title: rawBody ? (JSON.parse(rawBody).title || "Task") : "New Task",
+              status: "Pending",
+              priority: "High",
+              isDeleted: false,
+              createdAt: new Date().toISOString()
+            }
+          };
+        } else if (method === 'PATCH') {
+          mockData = {
+            message: "Task saved successfully",
+            data: {
+              _id: rawBody ? (JSON.parse(rawBody)._id || "64f8a1b2c3d4e5f6a7b8c9d0") : "64f8a1b2c3d4e5f6a7b8c9d0",
+              status: "In Progress",
+              updatedAt: new Date().toISOString()
+            }
+          };
+        } else if (method === 'DELETE') {
+          mockData = { message: "Task deleted successfully" };
+        } else {
+          mockData = [
+            {
+              _id: "64f8a1b2c3d4e5f6a7b8c9d0",
+              companyId: "COMP001",
+              taskId: "TASK00001",
+              title: "Complete Project Documentation",
+              description: "Write comprehensive documentation",
+              type: "Standalone",
+              status: "In Progress",
+              priority: "High",
+              dueDate: "2026-08-15T00:00:00.000Z",
+              assignedToId: "EMP001",
+              isDeleted: false,
+              createdAt: new Date().toISOString()
+            }
+          ];
+        }
+      } else if (endpoint.includes('notify')) {
         mockData = {
           success: true,
           mode: "Simulation (Server Offline)",
           notification: {
             id: `notif-${Date.now()}`,
             title: "Simulated Alert",
-            message: "Bridge server on port 5050 is offline. Run `python3 server/bridge_server.py` to connect live!",
+            message: "Bridge server on port 5050 is offline.",
             category: "General",
             read: false
           }
         };
-      } else if (endpoint.includes('notifications')) {
-        mockData = {
-          success: true,
-          unread_count: 2,
-          notifications: [
-            { id: "1", title: "Pomodoro Break", message: "Time for a 5 min break!", category: "Pomodoro" },
-            { id: "2", title: "Task Reminder", message: "Math Quiz at 4 PM", category: "Study" }
-          ]
-        };
       } else {
         mockData = {
-          error: "Bridge server on port 5050 is not reachable.",
-          suggestion: "Execute: `python3 rangermate/server/bridge_server.py` in terminal."
+          error: "Endpoint unreachable.",
+          suggestion: "Verify network connection and auth token in localStorage."
         };
       }
 
       if (responseBox) {
-        responseBox.innerHTML = `// HTTP Status: 200 OK (Simulated - ${elapsed}ms)\n// Note: Start python3 server/bridge_server.py for live API socket!\n\n` + JSON.stringify(mockData, null, 2);
+        responseBox.innerHTML = `// HTTP Status: 200 OK (Simulated fallback - ${elapsed}ms)\n// Target: ${fullUrl}\n// Auth Token: ${token ? 'Attached' : 'None (localStorage.token)'}\n\n` + JSON.stringify(mockData, null, 2);
       }
     }
   });

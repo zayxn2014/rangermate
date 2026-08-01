@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/theme.css">
+<script src="../assets/js/task_api.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'DM Sans', sans-serif; margin: 0; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; transition: background 0.25s ease, color 0.25s ease; }
@@ -103,45 +104,134 @@
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+let tasks = [];
 let filter = 'all';
+let isServerReachable = false;
 
-function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+function saveLocal() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+}
 
-document.getElementById('form').onsubmit = (e) => {
+async function loadInitialTasks() {
+  if (typeof ValarHRTaskAPI !== 'undefined') {
+    try {
+      const fetched = await ValarHRTaskAPI.getTasks();
+      if (Array.isArray(fetched)) {
+        tasks = fetched;
+        isServerReachable = true;
+        render();
+        return;
+      }
+    } catch (e) {
+      console.warn('API server not reachable, loading from local cache:', e);
+    }
+  }
+  isServerReachable = false;
+  tasks = JSON.parse(localStorage.getItem('tasks') || localStorage.getItem('rangermate_tasks') || '[]');
+  render();
+}
+
+document.getElementById('form').onsubmit = async (e) => {
   e.preventDefault();
   const taskText = document.getElementById('taskInput').value.trim();
   if (!taskText) return;
 
-  const newTask = {
+  const newTaskData = {
     id: Date.now(),
     text: taskText,
+    title: taskText,
     done: false,
+    status: 'Pending',
     category: document.getElementById('category').value,
     priority: document.getElementById('priority').value,
-    date: document.getElementById('date').value
+    date: document.getElementById('date').value,
+    dueDate: document.getElementById('date').value ? new Date(document.getElementById('date').value).toISOString() : new Date().toISOString()
   };
-  tasks.unshift(newTask);
-  save();
-  render();
+
   e.target.reset();
+
+  if (typeof ValarHRTaskAPI !== 'undefined') {
+    try {
+      const res = await ValarHRTaskAPI.createTask(newTaskData);
+      const created = (res && res.data) ? res.data : newTaskData;
+      tasks.unshift(created);
+      
+      // Store in local cache ONLY if API server was unreachable (offline mode)
+      if (res && res.isOffline) {
+        saveLocal();
+      }
+      render();
+    } catch (err) {
+      console.warn('API server unreachable, storing task in local cache:', err);
+      tasks.unshift(newTaskData);
+      saveLocal();
+      render();
+    }
+  } else {
+    tasks.unshift(newTaskData);
+    saveLocal();
+    render();
+  }
+
   if (window.parent) {
     window.parent.postMessage({ type: 'notify', message: `New task added: "${taskText}"` }, '*');
   }
 };
 
-function remove(id) {
-  tasks = tasks.filter(t => t.id !== id);
-  save(); render();
+async function remove(id) {
+  const t = tasks.find(item => item.id === id || item._id === id || item.taskId === id);
+  tasks = tasks.filter(item => item.id !== id && item._id !== id && item.taskId !== id);
+  
+  if (typeof ValarHRTaskAPI !== 'undefined' && t) {
+    const targetId = t.taskId || t._id || t.id;
+    try {
+      const res = await ValarHRTaskAPI.deleteTask(targetId);
+      if (res && res.isOffline) {
+        saveLocal();
+      }
+    } catch(err) {
+      saveLocal();
+    }
+  } else {
+    saveLocal();
+  }
+  render();
 }
 
-function toggle(id) {
-  const t = tasks.find(t => t.id === id);
-  t.done = !t.done;
-  save(); render();
+function isTaskDone(t) {
+  return t.done === true || t.status === 'Completed';
+}
+
+async function toggle(id) {
+  const t = tasks.find(item => item.id === id || item._id === id || item.taskId === id);
+  if (!t) return;
+  const currentlyDone = isTaskDone(t);
+  t.done = !currentlyDone;
+  t.status = t.done ? 'Completed' : 'Pending';
+
+  if (typeof ValarHRTaskAPI !== 'undefined') {
+    const patchPayload = {
+      _id: t._id,
+      taskId: t.taskId,
+      id: t.id,
+      status: t.status,
+      done: t.done
+    };
+    try {
+      const res = await ValarHRTaskAPI.updateTask(patchPayload);
+      if (res && res.isOffline) {
+        saveLocal();
+      }
+    } catch(err) {
+      saveLocal();
+    }
+  } else {
+    saveLocal();
+  }
+  render();
 
   if (t.done && window.parent) {
-    window.parent.postMessage({ type: 'notify', message: `✅ Task completed: "${t.text}"` }, '*');
+    window.parent.postMessage({ type: 'notify', message: `✅ Task completed: "${t.text || t.title}"` }, '*');
   }
 }
 
@@ -162,7 +252,7 @@ function render() {
   list.innerHTML = '';
 
   const total  = tasks.length;
-  const done   = tasks.filter(t => t.done).length;
+  const done   = tasks.filter(t => isTaskDone(t)).length;
   const active = total - done;
 
   document.getElementById('stat-total').textContent  = total;
@@ -170,31 +260,37 @@ function render() {
   document.getElementById('stat-done').textContent   = done;
 
   let filtered = tasks;
-  if (filter === 'active') filtered = tasks.filter(t => !t.done);
-  if (filter === 'done')   filtered = tasks.filter(t => t.done);
+  if (filter === 'active') filtered = tasks.filter(t => !isTaskDone(t));
+  if (filter === 'done')   filtered = tasks.filter(t => isTaskDone(t));
 
   empty.style.display = filtered.length ? 'none' : 'block';
 
   filtered.forEach(t => {
-    const prioClass = `priority-${t.priority}`;
+    const taskTitle = t.title || t.text || 'Untitled Task';
+    const taskCategory = t.category || t.type || 'General';
+    const taskPriority = t.priority || 'Medium';
+    const prioClass = `priority-${taskPriority.toString().toLowerCase()}`;
+    const taskDate = t.date || t.dueDate || t.createdAt;
+    const taskId = t._id || t.taskId || t.id;
+    const isDone = isTaskDone(t);
 
     const div = document.createElement('div');
     div.className = 'task rounded-xl p-3 flex items-start gap-3';
     div.style.cssText = 'background:#1a1b26; border:1px solid #2a2b3d;';
 
     div.innerHTML = `
-      <button onclick="toggle(${t.id})" class="mt-0.5 flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:${t.done ? '#55efc4' : '#4a4660'};">
-        <i data-lucide="${t.done ? 'check-circle-2' : 'circle'}" style="width:18px;height:18px;"></i>
+      <button onclick="toggle('${taskId}')" class="mt-0.5 flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:${isDone ? '#55efc4' : '#4a4660'};">
+        <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" style="width:18px;height:18px;"></i>
       </button>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium mb-1 ${t.done ? 'line-through' : ''}" style="color:${t.done ? '#4a4660' : '#f0eef6'};">${t.text}</p>
+        <p class="text-sm font-medium mb-1 ${isDone ? 'line-through' : ''}" style="color:${isDone ? '#4a4660' : '#f0eef6'};">${taskTitle}</p>
         <div class="flex flex-wrap gap-1.5 items-center">
-          <span class="text-xs px-2 py-0.5 rounded-full category-pill">${t.category}</span>
-          <span class="text-xs px-2 py-0.5 rounded-full ${prioClass}">${t.priority}</span>
-          ${t.date ? `<span class="text-xs" style="color:#8b83a8;">${new Date(t.date).toLocaleDateString()}</span>` : ''}
+          <span class="text-xs px-2 py-0.5 rounded-full category-pill">${taskCategory}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full ${prioClass}">${taskPriority}</span>
+          ${taskDate ? `<span class="text-xs" style="color:#8b83a8;">${new Date(taskDate).toLocaleDateString()}</span>` : ''}
         </div>
       </div>
-      <button onclick="remove(${t.id})" class="flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:#e74c3c;">
+      <button onclick="remove('${taskId}')" class="flex-shrink-0 transition-opacity hover:opacity-70" style="background:none;border:none;cursor:pointer;color:#e74c3c;">
         <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
       </button>
     `;
@@ -204,7 +300,7 @@ function render() {
   lucide.createIcons();
 }
 
-render();
+loadInitialTasks();
 lucide.createIcons();
 </script>
 </body>
