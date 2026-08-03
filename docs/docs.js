@@ -118,6 +118,7 @@ function initSearchModal() {
   const searchInput = document.getElementById('searchInput');
   const searchResults = document.getElementById('searchResults');
 
+  if (searchTrigger) searchTrigger.style.margin = '0 1rem';
   if (!searchTrigger || !searchModalBackdrop) return;
 
   function openSearch() {

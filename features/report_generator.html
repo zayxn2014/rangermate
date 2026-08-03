@@ -264,6 +264,28 @@
           </div>
         </div>
 
+        <!-- Subject Mastery & Calculated Tool Levels -->
+        <div class="border-t pt-6 print-border" style="border-color: var(--border-color);">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">
+                Subject Mastery & Calculated Tool Levels
+              </h3>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+                Calculated dynamically from activity across all RangerMate tools (Study Timer, Tasks, Notes, Flashcards & Quizzes).
+              </p>
+            </div>
+            <div id="report-overall-level-badge" class="px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5" style="background: rgba(108, 92, 231, 0.2); color: #a29bfe; border: 1px solid rgba(108, 92, 231, 0.4);">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              <span id="report-overall-level-text">Level 1 • Novice Scholar</span>
+            </div>
+          </div>
+
+          <div id="subject-levels-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Dynamic Subject Level Cards rendered via JS -->
+          </div>
+        </div>
+
         <!-- Study Habits & Efficiency Insights -->
         <div class="border-t pt-6 print-border" style="border-color: var(--border-color);">
           <h3 class="text-xs font-bold uppercase tracking-wider mb-4" style="color: var(--text-secondary);">
@@ -491,11 +513,100 @@
       // Subject Distribution Bars
       renderSubjectBars(sessions);
 
+      // Render Subject Mastery & Calculated Tool Levels
+      renderCalculatedLevels();
+
       // Render Pattern Insights
       renderInsights(sessions, avgSessionMin);
 
       // Render Recommendations
       renderRecommendations(sessions, totalHours, taskRate);
+    }
+
+    function renderCalculatedLevels() {
+      const rawSessions = JSON.parse(localStorage.getItem('studyData') || '[]');
+      const rawTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const rawFlashcards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+      const rawNotes = JSON.parse(localStorage.getItem('topic-notes') || '[]');
+      const rawQuizHistory = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+
+      const subjects = ['English', 'Maths', 'Science', 'General Knowledge', 'Technology', 'Riddles & Logic'];
+      const grid = document.getElementById('subject-levels-grid');
+      const overallBadgeText = document.getElementById('report-overall-level-text');
+
+      if (!grid) return;
+
+      let totalXP = 0;
+
+      const htmlArray = subjects.map(subj => {
+        const subjLower = subj.toLowerCase();
+
+        const mins = rawSessions
+          .filter(s => s.subject && s.subject.toLowerCase() === subjLower)
+          .reduce((acc, s) => acc + (parseInt(s.minutes) || 0), 0);
+
+        const taskCount = rawTasks.filter(t => t.completed && t.subject && t.subject.toLowerCase() === subjLower).length;
+        const noteCount = Array.isArray(rawNotes) ? rawNotes.filter(n => n.subject && n.subject.toLowerCase() === subjLower).length : 0;
+        const fcCount = rawFlashcards.filter(f => f.subject && f.subject.toLowerCase() === subjLower).length;
+        const quizScore = rawQuizHistory
+          .filter(q => q.category && q.category.toLowerCase() === subjLower)
+          .reduce((acc, q) => acc + (q.score || 0), 0);
+
+        const xp = Math.round((mins * 1.5) + (taskCount * 25) + (noteCount * 15) + (fcCount * 10) + (quizScore * 20));
+        totalXP += xp;
+
+        let level = 1;
+        let title = "Level 1 (Easy / Beginner)";
+        let badgeColor = "#34d399";
+        let badgeBg = "rgba(52, 211, 153, 0.15)";
+        let pct = Math.min(100, Math.round((xp / 100) * 100));
+
+        if (xp >= 300) {
+          level = 3;
+          title = "Level 3 (Hard / Advanced)";
+          badgeColor = "#f43f5e";
+          badgeBg = "rgba(244, 63, 94, 0.15)";
+          pct = 100;
+        } else if (xp >= 100) {
+          level = 2;
+          title = "Level 2 (Medium / Intermediate)";
+          badgeColor = "#fbbf24";
+          badgeBg = "rgba(251, 191, 36, 0.15)";
+          pct = Math.min(100, Math.round(((xp - 100) / 200) * 100));
+        }
+
+        return `
+          <div class="p-3.5 rounded-xl border" style="background: rgba(255, 255, 255, 0.02); border-color: var(--border-color);">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-bold text-xs" style="color: var(--text-primary);">${subj}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-bold" style="background: ${badgeBg}; color: ${badgeColor}; flex-shrink: 0;">
+                Level ${level}
+              </span>
+            </div>
+            <p class="text-xs mb-2" style="color: var(--text-secondary); font-size: 0.7rem;">${title} • ${xp} XP</p>
+            
+            <div class="w-full rounded-full h-1.5 mb-2 overflow-hidden" style="background: rgba(255, 255, 255, 0.06);">
+              <div class="h-1.5 rounded-full" style="width: ${pct}%; background: ${badgeColor};"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 text-xs" style="color: var(--text-secondary); font-size: 0.68rem;">
+              <span>⏱️ ${mins} mins</span>
+              <span>✅ ${taskCount} tasks</span>
+              <span>📝 ${noteCount} notes</span>
+              <span>🎯 ${quizScore} pts</span>
+            </div>
+          </div>`;
+      });
+
+      grid.innerHTML = htmlArray.join('');
+
+      let overallLevel = "Level 1 • Novice Scholar";
+      if (totalXP >= 800) overallLevel = "Level 3 • Grandmaster Scholar";
+      else if (totalXP >= 300) overallLevel = "Level 2 • Active Ranger";
+
+      if (overallBadgeText) {
+        overallBadgeText.textContent = `${overallLevel} (${totalXP} Total XP)`;
+      }
     }
 
     function renderSubjectBars(sessions) {

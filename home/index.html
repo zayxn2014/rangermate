@@ -31,6 +31,8 @@
       padding: 0 24px;
       color: var(--text-primary, white);
       position: relative;
+      z-index: 500;
+      overflow: visible !important;
     }
 
     /* Middle Search Bar */
@@ -38,9 +40,9 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      width: 360px;
-      max-width: 40vw;
-      z-index: 80;
+      width: 380px;
+      max-width: 45vw;
+      z-index: 1000;
     }
 
     .topbar-search-box {
@@ -95,13 +97,14 @@
       left: 0;
       right: 0;
       margin-top: 8px;
-      background: var(--bg-card, #111726);
-      border: 1px solid var(--border-color, #1f273d);
+      background: #111728;
+      border: 1px solid #3b82f6;
       border-radius: 14px;
-      box-shadow: var(--shadow-card, 0 14px 40px -10px rgba(0, 0, 0, 0.7));
-      max-height: 320px;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(59, 130, 246, 0.25);
+      max-height: 380px;
       overflow-y: auto;
       display: none;
+      z-index: 1001;
     }
 
     .topbar-search-results.active {
@@ -195,6 +198,29 @@
         padding: 4px;
         border-radius: 50%;
       }
+    }
+
+    .topbar-level-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108, 92, 231, 0.15);
+      border: 1px solid rgba(108, 92, 231, 0.35);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a29bfe;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .topbar-level-badge:hover {
+      background: rgba(108, 92, 231, 0.25);
+      border-color: #6366f1;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
     }
 
     .topbar-actions {
@@ -858,6 +884,13 @@
       </div>
 
       <div class="topbar-actions">
+        <!-- Level Badge -->
+        <button id="topbar-level-btn" class="topbar-level-badge" title="RangerMate Calculated Scholar Level (Click for Report)"
+          onclick="loadPage('../features/report_generator.html')">
+          <i class="fa-solid fa-bolt" style="color:#fdcb6e;font-size:12px;"></i>
+          <span id="topbar-level-text">Lvl 1 • Novice</span>
+        </button>
+
         <!-- Profile Button -->
         <button id="topbar-profile-btn" class="topbar-profile-btn" title="Profile Settings"
           onclick="loadPage('../features/settings.html')">
@@ -1010,9 +1043,33 @@
       }
     }
 
-    window.addEventListener('storage', updateTopbarProfile);
-    document.addEventListener('DOMContentLoaded', updateTopbarProfile);
+    function updateTopbarLevel() {
+      const studySessions = JSON.parse(localStorage.getItem('studyData') || '[]');
+      const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const flashcards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+      const notes = JSON.parse(localStorage.getItem('topic-notes') || '[]');
+      const quizHistory = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+
+      const minutes = studySessions.reduce((acc, s) => acc + (parseInt(s.minutes) || 0), 0);
+      const completedTasks = tasks.filter(t => t.completed).length;
+      const noteCount = Array.isArray(notes) ? notes.length : 0;
+      const fcCount = flashcards.length;
+      const quizScore = quizHistory.reduce((acc, q) => acc + (q.score || 0), 0);
+
+      const xp = Math.round((minutes * 1.5) + (completedTasks * 25) + (noteCount * 15) + (fcCount * 10) + (quizScore * 20));
+
+      let levelText = "Lvl 1 • Novice";
+      if (xp >= 800) levelText = "Lvl 3 • Grandmaster";
+      else if (xp >= 300) levelText = "Lvl 2 • Active Ranger";
+
+      const el = document.getElementById('topbar-level-text');
+      if (el) el.textContent = `${levelText} (${xp} XP)`;
+    }
+
+    window.addEventListener('storage', () => { updateTopbarProfile(); updateTopbarLevel(); });
+    document.addEventListener('DOMContentLoaded', () => { updateTopbarProfile(); updateTopbarLevel(); });
     updateTopbarProfile();
+    updateTopbarLevel();
 
     /* ─── Logout Feature ─── */
     function logout() {
@@ -1048,7 +1105,7 @@
       { name: 'Progress Tracker', page: '../features/progress_tracker.html', icon: 'fa-chart-line', category: 'Analytics', keywords: 'stats charts progress report study hours' },
       { name: 'Report Generator', page: '../features/report_generator.html', icon: 'fa-file-contract', category: 'Analytics', keywords: 'pdf report summary export metrics' },
       { name: 'Notes', page: '../features/notes.html', icon: 'fa-note-sticky', category: 'Study', keywords: 'lecture notes write memo text markdown' },
-      { name: 'Quiz', page: '../features/quiz.html', icon: 'fa-circle-question', category: 'Practice', keywords: 'test questions practice examination exam' },
+      { name: 'Quiz', page: '../features/quiz.html', icon: 'fa-circle-question', category: 'Practice', keywords: 'test questions practice examination exam english maths science' },
       { name: 'Flashcards', page: '../features/flashcards.html', icon: 'fa-layer-group', category: 'Practice', keywords: 'decks active recall flip cards study' },
       { name: 'AI Study Assistant', page: '../features/ai/ai-assistant.html', icon: 'fa-robot', category: 'AI', keywords: 'gemini chatbot tutor help ask solve' },
       { name: 'Study Resources', page: '../features/resources.html', icon: 'fa-book-open', category: 'Vault', keywords: 'books links documents uploads' },
@@ -1063,24 +1120,32 @@
     let searchMatches = [];
     let selectedSearchIndex = 0;
 
+    function escapeHtmlStr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function renderSearchMatches() {
       if (!searchResults) return;
 
       if (searchMatches.length === 0) {
-        searchResults.innerHTML = '<div class="search-result-item" style="color:#64748b;cursor:default;">No features found</div>';
+        searchResults.innerHTML = '<div class="search-result-item" style="color:#64748b;cursor:default;">No features or items found</div>';
         searchResults.classList.add('active');
         return;
       }
 
       searchResults.innerHTML = searchMatches.map((item, idx) => `
-    <div class="search-result-item ${idx === selectedSearchIndex ? 'selected' : ''}" 
-         onmouseenter="selectedSearchIndex = ${idx}; renderSearchMatches();"
-         onclick="onSearchResultClick('${item.page}')">
-      <i class="fas ${item.icon}"></i>
-      <span>${item.name}</span>
-      <span class="search-result-cat">${item.category}</span>
-    </div>
-  `).join('');
+        <div class="search-result-item ${idx === selectedSearchIndex ? 'selected' : ''}" 
+             onmouseenter="selectedSearchIndex = ${idx}; renderSearchMatches();"
+             onclick="onSearchResultClick(${idx})">
+          <i class="fas ${item.icon || 'fa-magnifying-glass'}"></i>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">${escapeHtmlStr(item.name)}</span>
+          <span class="search-result-cat">${escapeHtmlStr(item.category)}</span>
+        </div>
+      `).join('');
 
       searchResults.classList.add('active');
 
@@ -1091,6 +1156,7 @@
     }
 
     function filterSearch() {
+      if (!searchInput) return;
       const query = searchInput.value.trim().toLowerCase();
       if (!query) {
         searchResults.classList.remove('active');
@@ -1100,20 +1166,72 @@
         return;
       }
 
-      searchMatches = SEARCH_ITEMS.filter(item =>
+      // 1. Search Predefined Features
+      const featureMatches = SEARCH_ITEMS.filter(item =>
         item.name.toLowerCase().includes(query) ||
         item.category.toLowerCase().includes(query) ||
         (item.keywords && item.keywords.toLowerCase().includes(query))
       );
 
+      // 2. Search Academic Subjects
+      const subjects = ['English', 'Maths', 'Science', 'General Knowledge', 'Technology', 'Riddles & Logic'];
+      const subjectMatches = subjects
+        .filter(s => s.toLowerCase().includes(query))
+        .map(s => ({
+          name: `${s} Quiz & Study`,
+          page: '../features/quiz.html',
+          icon: 'fa-graduation-cap',
+          category: 'SUBJECT'
+        }));
+
+      // 3. Search Saved Notes
+      const notes = JSON.parse(localStorage.getItem('topic-notes') || '[]');
+      const noteMatches = Array.isArray(notes) ? notes
+        .filter(n => (n.topic && n.topic.toLowerCase().includes(query)) || (n.subject && n.subject.toLowerCase().includes(query)) || (n.content && n.content.toLowerCase().includes(query)))
+        .slice(0, 4)
+        .map(n => ({
+          name: n.topic || 'Untitled Note',
+          page: '../features/notes.html',
+          icon: 'fa-note-sticky',
+          category: `NOTE (${n.subject || 'General'})`
+        })) : [];
+
+      // 4. Search Tasks
+      const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const taskMatches = Array.isArray(tasks) ? tasks
+        .filter(t => (t.title && t.title.toLowerCase().includes(query)) || (t.subject && t.subject.toLowerCase().includes(query)))
+        .slice(0, 4)
+        .map(t => ({
+          name: t.title || 'Task Item',
+          page: '../features/to-do.html',
+          icon: 'fa-list-check',
+          category: `TASK (${t.subject || 'General'})`
+        })) : [];
+
+      // 5. Search Flashcards
+      const flashcards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+      const flashcardMatches = Array.isArray(flashcards) ? flashcards
+        .filter(f => (f.question && f.question.toLowerCase().includes(query)) || (f.answer && f.answer.toLowerCase().includes(query)))
+        .slice(0, 4)
+        .map(f => ({
+          name: f.question || 'Flashcard',
+          page: '../features/flashcards.html',
+          icon: 'fa-layer-group',
+          category: `FLASHCARD`
+        })) : [];
+
+      searchMatches = [...featureMatches, ...subjectMatches, ...noteMatches, ...taskMatches, ...flashcardMatches];
       selectedSearchIndex = 0;
       renderSearchMatches();
     }
 
-    function onSearchResultClick(page) {
-      loadPage(page);
+    function onSearchResultClick(index) {
+      const item = searchMatches[index];
+      if (item && item.page) {
+        loadPage(item.page);
+      }
       searchInput.value = '';
-      searchResults.classList.remove('active');
+      if (searchResults) searchResults.classList.remove('active');
       searchInput.blur();
     }
 
@@ -1141,7 +1259,7 @@
         } else if (e.key === 'Enter') {
           e.preventDefault();
           if (searchMatches[selectedSearchIndex]) {
-            onSearchResultClick(searchMatches[selectedSearchIndex].page);
+            onSearchResultClick(selectedSearchIndex);
           }
         } else if (e.key === 'Escape') {
           searchResults.classList.remove('active');

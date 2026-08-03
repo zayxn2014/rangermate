@@ -1,0 +1,64 @@
+{
+  "profile": {
+    "name": "Zayan F",
+    "email": "zayan@ranger.com",
+    "school": "Oxford University",
+    "academicLevel": "Undergraduate",
+    "targetHours": "4",
+    "preferredSessionMins": "25",
+    "bio": "Consistency over intensity. Conquering goals one Pomodoro at a time! \ud83c\udfaf",
+    "avatar": "\ud83d\udc68\u200d\ud83c\udf93",
+    "language": "en",
+    "timezone": "UTC"
+  },
+  "theme": {
+    "currentTheme": "emerald",
+    "accentColor": "#6366f1",
+    "fontSize": "medium",
+    "compactView": false
+  },
+  "timer": {
+    "focus": 25,
+    "shortBreak": 5,
+    "longBreak": 15,
+    "autostart": true,
+    "reminder": true,
+    "quietHoursEnabled": false,
+    "quietHoursStart": "22:00",
+    "quietHoursEnd": "07:00"
+  },
+  "preferences": {
+    "sounds": true,
+    "volume": 80,
+    "defaultPage": "features/study_planner.html",
+    "autoSaveNotes": true,
+    "serverSync": true,
+    "offlineMode": false
+  },
+  "notifications": {
+    "masterEnabled": true,
+    "desktopPopups": true,
+    "soundType": "Glass",
+    "studyReminders": true,
+    "taskDeadlineAlerts": true,
+    "breakReminders": true
+  },
+  "ai": {
+    "model": "gpt-4o-mini",
+    "temperature": 0.7,
+    "tutorPersona": "Friendly Mentor",
+    "systemPrompt": "You are RangerMate AI (RM AI), an intelligent study assistant created by Ranger Technologies.",
+    "maxTokens": 1000,
+    "streamResponses": true
+  },
+  "security": {
+    "twoFactorEnabled": false,
+    "twoFactorSecret": "RM-8F9A-3D2C-7E1B",
+    "sessionTimeoutMins": 60,
+    "lastPasswordChange": "2026-08-01T10:00:00Z"
+  },
+  "system": {
+    "lastUpdated": "2026-08-02T16:50:24Z",
+    "version": "1.0.0"
+  }
+}

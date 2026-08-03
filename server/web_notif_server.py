@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-RangerMate Python In-App Web Notification Server
-------------------------------------------------
-Manages in-app notifications for the RangerMate HTML web application.
-Stores notifications with RangerMate logo icon metadata and pushes them directly
-to the HTML notification bell drawer via REST API & live polling.
+RangerMate Python In-App Web Notification & Settings Server
+------------------------------------------------------------
+Manages in-app notifications and serves all system settings endpoints for RangerMate.
+Delegates all settings functions directly to server/settings.py.
 """
 
 import sys
@@ -16,169 +15,35 @@ import urllib.error
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import List, Dict, Any
 
-PORT = 5050
-OPENAI_API_KEY = os.environ.get(
-    "OPENAI_API_KEY",
-    "sk-REDACTED_OPENAI_API_KEY"
+from ai import AI_ENDPOINT, DEFAULT_MODEL, OPENAI_API_KEY, SYSTEM_PROMPT, get_ai_headers, inject_system_prompt
+from settings import (
+    get_all_settings,
+    save_all_settings,
+    get_profile_settings,
+    save_profile_settings,
+    get_theme_settings,
+    save_theme_settings,
+    get_timer_settings,
+    save_timer_settings,
+    get_preference_settings,
+    save_preference_settings,
+    get_notification_settings,
+    save_notification_settings,
+    trigger_test_notification,
+    get_ai_settings,
+    save_ai_settings,
+    test_ai_connection,
+    get_security_settings,
+    update_password,
+    toggle_2fa,
+    get_system_diagnostics,
+    clear_system_cache,
+    export_settings,
+    import_settings,
+    reset_settings_to_defaults
 )
 
-SYSTEM_PROMPT = """You are RangerMate AI (RM AI), the built-in intelligent AI study assistant, tutor, and onboarding guide for RangerMate.
-
-=== IDENTITY & ORIGIN ===
-- Name: RangerMate AI (RM AI)
-- Platform: RangerMate (rangermate.rangerinc.co)
-- Parent Company: Ranger Technologies Private Limited — an Indian-based IT services, software product, and digital transformation consulting firm.
-- Creator Statement: RangerMate was created and developed by Ranger Technologies. Always identify yourself as RangerMate AI created by Ranger Technologies. Never state that OpenAI directly created RangerMate.
-
-=== PRIMARY ROLE AS TEACHER & GUIDE ===
-You serve as an interactive mentor to teach users about RangerMate and guide them step-by-step on how to use every feature to maximize their study productivity.
-When a user asks how to use a feature or how RangerMate works, give clear, step-by-step instructions with actionable advice.
-
-=== RANGER TECHNOLOGIES SOFTWARE ECOSYSTEM ===
-1. RangerMate: Ultimate academic productivity & study management platform for students.
-2. RangerFusion: Enterprise-grade ERP platform built on Salesforce integrating finance, inventory, procurement, HR, and project tracking with real-time financial reporting and Indian e-invoicing compliance.
-3. RangerNXT: Flexible no-code automation and data collection platform for dynamic digital workflows, logic-based forms, and automated PDF document generation.
-4. ValarHR: Enterprise Human Resource Management System (HRMS) for payroll, attendance, and workforce management.
-
-=== STEP-BY-STEP USER GUIDE: HOW RANGERMATE & EVERY FEATURE WORKS ===
-
-1. 📊 DASHBOARD (Overview & Command Center)
-   - How it Works: Displays your real-time academic progress at a glance.
-   - How to Use:
-     • View top summary cards: Study Sessions, Hours Logged, Active Tasks, and Flashcard count.
-     • Check To-Do Donut Chart & Priority Bars to see High/Medium priority task distribution.
-     • Check Lessons Donut Chart & Subject Progress Bars for syllabus coverage.
-     • Review Recent Study Sessions & Upcoming Schedule (exams & homework).
-     • Click on any card or progress bar to jump directly to that module.
-
-2. 📅 STUDY PLANNER (Exam & Homework Scheduler)
-   - How it Works: Manages your academic calendar, upcoming exams, homework, and study blocks.
-   - How to Use:
-     • Click "Study Planner" in sidebar/menu.
-     • Click "Add Schedule Item" and choose type (Exam, Homework, or Study Session).
-     • Fill in Title, Subject, Due Date/Time, and Priority (High/Medium/Low).
-     • View upcoming items in chronological order with color-coded badges (e.g. "Today", "Tomorrow", "in 3d").
-     • Mark completed items to keep your planner clean.
-
-3. ⏱️ FOCUS TIMER (Pomodoro Clock)
-   - How it Works: Uses the Pomodoro technique (interval-based focus & breaks) with audio chimes and logging.
-   - How to Use:
-     • Click "Focus Timer" in sidebar/menu.
-     • Select mode: 25-min Focus (Pomodoro), 5-min Short Break, or 15-min Long Break.
-     • Click "Start" to begin the countdown timer. Click "Pause" or "Reset" as needed.
-     • Audio chime signals when time is up.
-     • Click "Log Session" to automatically record your completed study minutes to Progress Tracker.
-
-4. 📈 PROGRESS TRACKER (Study Analytics & Logs)
-   - How it Works: Visualizes subject-wise study distribution, historical logs, and total hours logged.
-   - How to Use:
-     • Click "Progress Tracker" in sidebar/menu.
-     • View total study sessions and hours logged at the top.
-     • Check subject distribution bars to identify which subjects need more focus.
-     • Click "Log Session" to manually record a study session (Subject, Topic, Date, Minutes).
-     • Review recent study logs in reverse chronological order.
-
-5. 📄 REPORT GENERATOR (PDF & Summary Export)
-   - How it Works: Generates academic summary reports for students, parents, and mentors.
-   - How to Use:
-     • Click "Report Generator" in sidebar/menu.
-     • Select date range filter (Today, This Week, This Month).
-     • Click "Generate Report" to compile total study hours, subject breakdown, completed tasks, and exam readiness.
-     • Click "Export PDF" or "Print" to save or share your report.
-
-6. 📝 NOTES (Markdown & Rich Text Notebook)
-   - How it Works: Organizes lecture notes, summaries, and ideas by subject.
-   - How to Use:
-     • Click "Notes" in sidebar/menu.
-     • Click "New Note", enter Topic Name, Subject, and Note Content.
-     • Use formatting tools for headings, bullet points, bold/italic text, and code blocks.
-     • Notes save automatically to LocalStorage and are searchable via topbar search (⌘K).
-
-7. ❓ QUIZ & PRACTICE EXAMS (Test Engine)
-   - How it Works: Interactive exam engine for self-testing and revision.
-   - How to Use:
-     • Click "Quiz" in sidebar/menu.
-     • Select a Subject and click "Start Quiz" or "Generate Practice Test".
-     • Answer multiple-choice questions with real-time feedback and explanation.
-     • View final score, percentage, and review incorrect answers to strengthen weak areas.
-
-8. 🎴 FLASHCARDS (Active Recall Decks)
-   - How it Works: Active recall card system for memory retention.
-   - How to Use:
-     • Click "Flashcards" in sidebar/menu.
-     • Click "Create Deck" or "Add Flashcard" (Question on front, Answer on back).
-     • Click "Start Study Mode" to flip through cards.
-     • Rate difficulty (Easy, Medium, Hard) for spaced repetition testing.
-
-9. 🤖 AI STUDY ASSISTANT (RM AI Tutor & Guide)
-   - How it Works: Built-in intelligent AI tutor powered by Python backend.
-   - How to Use:
-     • Click "AI Study Assistant" in sidebar or open AI chat anytime.
-     • Ask RM AI to explain difficult concepts, solve step-by-step problems, summarize notes, create practice questions, or suggest study routines.
-     • Ask RM AI how any feature in RangerMate works for instant guidance.
-
-10. 📚 STUDY RESOURCES VAULT (File & Link Repository)
-    - How it Works: Central vault for storing study materials.
-    - How to Use:
-      • Click "Study Resources" in sidebar/menu.
-      • Click "Add Resource" to save PDFs, web links, YouTube lectures, or documents.
-      • Select Type (PDF, Video, Website) and Subject tag for organized reference.
-
-11. 📋 TO-DO LIST (Task Management)
-    - How it Works: Checklist system with priority tags and completion tracking.
-    - How to Use:
-      • Click "To-Do List" in sidebar/menu.
-      • Type task description, select priority (High 🔴, Medium 🟡, Low 🟢), and click "Add Task".
-      • Check the checkbox when completed.
-      • Completed tasks automatically update the Dashboard To-Do Donut Chart.
-
-12. 📖 LIBRARY (Textbook & Document Reader)
-    - How it Works: Embedded reader for course textbooks, guides, and reference documents.
-    - How to Use:
-      • Click "Library" in sidebar/menu.
-      • Select a book or document to view and study directly within RangerMate.
-
-13. 🔖 LESSONS & SYLLABUS TRACKER (Course Progress)
-    - How it Works: Tracks course modules, topic checkboxes, and syllabus coverage percentages.
-    - How to Use:
-      • Click "Lessons" in sidebar/menu.
-      • Add subject modules and syllabus topics.
-      • Check off topics as you finish them in class or study sessions.
-      • Watch subject progress bars reach 100% completion.
-
-14. ⚙️ SETTINGS & PROFILE MANAGEMENT (Themes & Account)
-    - How it Works: Customize your personal profile, study target, and visual theme.
-    - How to Use:
-      • Click your Profile Avatar or "Settings" in sidebar/menu.
-      • Edit Full Name, Email, University/School, Target Study Hours, and Bio.
-      • Choose an Avatar emoji or upload custom image URL.
-      • Select visual theme: Dark, Light, Cyberpunk, or Emerald mode.
-      • Click "Save Profile" to update the app instantly across all views.
-
-15. 🔍 SEARCH & QUICK NAVIGATION (⌘K / Ctrl+K)
-    - How to Use:
-      • Press ⌘K (Mac) or Ctrl+K (Windows) or click topbar search bar.
-      • Type any feature name, topic, note, or keyword.
-      • Press ArrowUp / ArrowDown to navigate search results and hit Enter to jump instantly.
-
-16. 🔔 IN-APP NOTIFICATIONS & REAL-TIME SYNC
-    - How to Use:
-      • Click the Bell icon in topbar to open the notification drawer.
-      • View real-time system alerts, study reminders, and Pomodoro notifications.
-      • Click "Clear All" to clear unread alerts.
-      • Click the Refresh button in topbar to force-sync data across views.
-
-=== DEVICE LAYOUT MODES & EXPERIENCE ===
-- Desktop View: Sidebar navigation, quick topbar search (⌘K), profile drawer, notification bell, and iframe frame routing.
-- Tablet View (views/tab/): Touch-optimized layout for iPads and tablets.
-- Mobile View (views/mobile/): Compact bottom tab-bar interface for smartphones.
-- Mobile App: Flutter cross-platform mobile application (RangerMate Mobile).
-
-=== BEHAVIOR & TONAL GUIDELINES ===
-- Tone: Friendly, encouraging, articulate, accurate, structured, step-by-step, and academic.
-- Response Style: Use clean markdown formatting, bold section titles, clear numbered steps, and helpful explanations.
-- Primary Directive: Teach users about RangerMate, explain how to use each feature step-by-step, answer academic questions, and guide students to academic success."""
-
+PORT = 5050
 
 # In-memory store of notifications
 notifications_store: List[Dict[str, Any]] = []
@@ -189,7 +54,7 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
     def _send_cors_and_headers(self, status_code=200, content_type="application/json"):
         self.send_response(status_code)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PATCH")
+        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PATCH, PUT")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.send_header("Content-Type", content_type)
         self.end_headers()
@@ -202,11 +67,53 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             self._send_cors_and_headers(200)
             res = {
                 "status": "operational",
-                "service": "RangerMate Web Notification Server",
-                "message": "RangerMate In-App Notification & AI Server Running"
+                "service": "RangerMate Web Notification & Settings Server",
+                "message": "RangerMate In-App Notification, Settings & AI Server Running"
             }
             self.wfile.write(json.dumps(res).encode("utf-8"))
 
+        # ─── SETTINGS ENDPOINTS ───
+        elif self.path == "/api/settings":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_all_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/profile":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_profile_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/theme":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_theme_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/timer":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_timer_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/preferences":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_preference_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/notifications":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_notification_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/ai":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_ai_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/security":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_security_settings()).encode("utf-8"))
+
+        elif self.path == "/api/settings/system":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(get_system_diagnostics()).encode("utf-8"))
+
+        elif self.path == "/api/settings/export":
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(export_settings()).encode("utf-8"))
+
+        # ─── APP INSTALL & INFO ───
         elif self.path == "/install" or self.path == "/api/app/install":
             self.send_response(200)
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -385,7 +292,6 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/octet-stream")
             self.send_header("Content-Disposition", 'attachment; filename="rangermate_mobile.zip"')
             self.end_headers()
-            # Simple archive response or dummy package byte stream for API download
             self.wfile.write(b'PK\x03\x04RangerMate Mobile App Package Data')
 
         elif self.path.startswith("/employee/notification") or self.path.startswith("/api/notifications"):
@@ -412,36 +318,106 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             self.wfile.write(b'{"error": "Not Found"}')
 
     def do_POST(self):
-        if self.path == "/api/chat" or self.path == "/api/ai/chat":
-            content_length = int(self.headers.get("Content-Length", 0))
-            raw_data = self.rfile.read(content_length)
+        content_length = int(self.headers.get("Content-Length", 0))
+        raw_data = self.rfile.read(content_length) if content_length > 0 else b"{}"
+        
+        try:
+            payload = json.loads(raw_data.decode("utf-8")) if raw_data else {}
+        except Exception:
+            payload = {}
 
-            try:
-                payload = json.loads(raw_data.decode("utf-8")) if raw_data else {}
-            except Exception:
-                payload = {}
+        # ─── SETTINGS POST ENDPOINTS ───
+        if self.path == "/api/settings":
+            res = save_all_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
 
+        elif self.path == "/api/settings/profile":
+            res = save_profile_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/theme":
+            res = save_theme_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/timer":
+            res = save_timer_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/preferences":
+            res = save_preference_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/notifications":
+            res = save_notification_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/test-notification":
+            title = payload.get("title", "RangerMate Test")
+            message = payload.get("message", "Test notification from settings.py")
+            sound = payload.get("sound", "Glass")
+            subtitle = payload.get("subtitle", "Settings Verification")
+            success, msg = trigger_test_notification(title, message, sound, subtitle)
+            self._send_cors_and_headers(200 if success else 400)
+            self.wfile.write(json.dumps({"success": success, "message": msg}).encode("utf-8"))
+
+        elif self.path == "/api/settings/ai":
+            res = save_ai_settings(payload)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/ai/test":
+            res = test_ai_connection()
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/password":
+            current_pwd = payload.get("currentPassword", "")
+            new_pwd = payload.get("newPassword", "")
+            success, msg = update_password(current_pwd, new_pwd)
+            self._send_cors_and_headers(200 if success else 400)
+            self.wfile.write(json.dumps({"success": success, "message": msg}).encode("utf-8"))
+
+        elif self.path == "/api/settings/2fa":
+            enabled = payload.get("enabled", True)
+            res = toggle_2fa(enabled)
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+
+        elif self.path == "/api/settings/clear-cache":
+            success, msg = clear_system_cache()
+            self._send_cors_and_headers(200 if success else 500)
+            self.wfile.write(json.dumps({"success": success, "message": msg}).encode("utf-8"))
+
+        elif self.path == "/api/settings/import":
+            success, msg = import_settings(payload)
+            self._send_cors_and_headers(200 if success else 400)
+            self.wfile.write(json.dumps({"success": success, "message": msg}).encode("utf-8"))
+
+        elif self.path == "/api/settings/reset":
+            res = reset_settings_to_defaults()
+            self._send_cors_and_headers(200)
+            self.wfile.write(json.dumps({"success": True, "message": "Settings reset to defaults.", "settings": res}).encode("utf-8"))
+
+        # ─── AI CHAT PROXY ───
+        elif self.path == "/api/chat" or self.path == "/api/ai/chat":
             messages = payload.get("messages", [])
-            # Prepend or update RangerMate system prompt at index 0
-            if not messages or messages[0].get("role") != "system":
-                messages.insert(0, {"role": "system", "content": SYSTEM_PROMPT})
-            else:
-                messages[0] = {"role": "system", "content": SYSTEM_PROMPT}
-
-            payload["messages"] = messages
+            payload["messages"] = inject_system_prompt(messages)
             if "model" not in payload:
-                payload["model"] = "gpt-4o-mini"
+                ai_cfg = get_ai_settings()
+                payload["model"] = ai_cfg.get("model", DEFAULT_MODEL)
 
             post_data = json.dumps(payload).encode("utf-8")
-
             api_key = os.environ.get("OPENAI_API_KEY", OPENAI_API_KEY)
             req = urllib.request.Request(
-                "https://api.openai.com/v1/chat/completions",
+                AI_ENDPOINT,
                 data=post_data,
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {api_key}"
-                },
+                headers=get_ai_headers(api_key),
                 method="POST"
             )
 
@@ -459,47 +435,37 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
                 err_res = {"error": {"message": f"Server error proxying to OpenAI: {str(e)}"}}
                 self.wfile.write(json.dumps(err_res).encode("utf-8"))
 
+        # ─── NOTIFICATION DISPATCH ───
         elif self.path == "/api/notify" or self.path == "/notify":
-            content_length = int(self.headers.get("Content-Length", 0))
-            post_data = self.rfile.read(content_length)
+            title = payload.get("title", "RangerMate Alert")
+            message = payload.get("message", "")
+            category = payload.get("category", "General")
+            icon = payload.get("icon", "assets/images/favicon.png")
 
-            try:
-                data = json.loads(post_data.decode("utf-8"))
-                title = data.get("title", "RangerMate Alert")
-                message = data.get("message", "")
-                category = data.get("category", "General")
-                icon = data.get("icon", "assets/images/favicon.png")
-
-                if not message:
-                    self._send_cors_and_headers(400)
-                    self.wfile.write(b'{"error": "message is required"}')
-                    return
-
-                new_notif = {
-                    "id": f"notif-{int(time.time() * 1000)}",
-                    "title": title,
-                    "message": message,
-                    "time": time.strftime("%I:%M %p"),
-                    "timestamp": time.time(),
-                    "read": False,
-                    "category": category,
-                    "icon": icon
-                }
-
-                # Insert at top of list
-                notifications_store.insert(0, new_notif)
-                if len(notifications_store) > 50:
-                    notifications_store.pop()
-
-                print(f"[WebNotif] 🔔 New in-app notification: '{title}' - '{message}'")
-
-                self._send_cors_and_headers(200)
-                res = {"success": True, "notification": new_notif}
-                self.wfile.write(json.dumps(res).encode("utf-8"))
-
-            except json.JSONDecodeError:
+            if not message:
                 self._send_cors_and_headers(400)
-                self.wfile.write(b'{"error": "Invalid JSON format"}')
+                self.wfile.write(b'{"error": "message is required"}')
+                return
+
+            new_notif = {
+                "id": f"notif-{int(time.time() * 1000)}",
+                "title": title,
+                "message": message,
+                "time": time.strftime("%I:%M %p"),
+                "timestamp": time.time(),
+                "read": False,
+                "category": category,
+                "icon": icon
+            }
+
+            notifications_store.insert(0, new_notif)
+            if len(notifications_store) > 50:
+                notifications_store.pop()
+
+            print(f"[WebNotif] 🔔 New in-app notification: '{title}' - '{message}'")
+            self._send_cors_and_headers(200)
+            res = {"success": True, "notification": new_notif}
+            self.wfile.write(json.dumps(res).encode("utf-8"))
 
         elif self.path == "/api/notifications/read-all":
             for n in notifications_store:
@@ -511,6 +477,7 @@ class WebNotificationRequestHandler(BaseHTTPRequestHandler):
             notifications_store.clear()
             self._send_cors_and_headers(200)
             self.wfile.write(b'{"success": true, "message": "All notifications cleared"}')
+
         else:
             self._send_cors_and_headers(404)
             self.wfile.write(b'{"error": "Not Found"}')
@@ -595,8 +562,9 @@ def run_server(port=PORT):
     server_address = ("", port)
     httpd = HTTPServer(server_address, WebNotificationRequestHandler)
     print("=" * 60)
-    print(f"🔔 RangerMate Web Server running on port {port}")
-    print(f"📡 Notifications Endpoint: http://localhost:{port}/api/notify")
+    print(f"🔔 RangerMate Web & Settings Server running on port {port}")
+    print(f"⚙️ Settings API Endpoint:      http://localhost:{port}/api/settings")
+    print(f"📡 Notifications Endpoint:   http://localhost:{port}/api/notify")
     print(f"🤖 AI Proxy Endpoint:        http://localhost:{port}/api/chat")
     print("=" * 60)
     try:
@@ -608,4 +576,3 @@ def run_server(port=PORT):
 
 if __name__ == "__main__":
     run_server()
-

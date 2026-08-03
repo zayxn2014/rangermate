@@ -223,6 +223,48 @@ async function sendMessage() {
   if (!limitReached()) input.focus();
 }
 
+/**
+ * Generates a quiz from a given block of text content.
+ * This function is designed to be called from other parts of the app, like the Notes feature.
+ * @param {string} noteContent The text from the user's note.
+ * @returns {Promise<Array<Object>>} A promise that resolves to an array of question objects.
+ */
+async function generateQuizFromNote(noteContent) {
+  if (!noteContent || noteContent.trim().length < 50) {
+    throw new Error("Note content is too short to generate a meaningful quiz.");
+  }
+
+  // We don't want to affect the user's active chat session for this background task.
+  const quizGenerationMessage = `GENERATE_QUIZ_FROM_TEXT: ${noteContent}`;
+
+  try {
+    const response = await fetch(BACKEND_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: quizGenerationMessage }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error(errData.error?.message || 'API request failed');
+    }
+
+    const data = await response.json();
+    const replyContent = data.choices[0].message.content;
+    const quizData = JSON.parse(replyContent); // The AI should return a JSON string
+    return quizData.questions || [];
+  } catch (err) {
+    console.error("Error generating quiz:", err);
+    throw new Error("Failed to generate quiz from note. The AI might be offline or the note content could not be processed.");
+  }
+}
+
 // ── CHAT MANAGEMENT ──────────────────────────────────────
 function newChat() {
   if (limitReached()) {

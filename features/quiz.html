@@ -16,25 +16,133 @@
   .stagger-1 { animation-delay: 0.05s; }
   .stagger-2 { animation-delay: 0.1s; }
   .stagger-3 { animation-delay: 0.15s; }
-  input:focus { outline: none; border-color: var(--accent-primary) !important; }
   .hidden { display: none !important; }
+
+  .subject-card {
+    background: #1a1b26;
+    border: 1px solid #2a2b3d;
+    border-radius: 0.875rem;
+    padding: 1rem;
+    width: 100%;
+    text-align: left;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .subject-card:hover {
+    border-color: #4a4d6b;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .option-btn {
+    width: 100%;
+    border-radius: 0.75rem;
+    padding: 0.875rem 1rem;
+    text-align: left;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #0f1117;
+    border: 1px solid #2a2b3d;
+    color: #f0eef6;
+    cursor: pointer;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #1a1b26;
+    border-color: #4a4d6b;
+    transform: translateY(-1px);
+  }
+  .option-btn.selected {
+    border-color: var(--theme-color, #6c5ce7) !important;
+    background: var(--theme-bg, rgba(108, 92, 231, 0.15)) !important;
+    box-shadow: 0 0 12px var(--theme-bg, rgba(108, 92, 231, 0.25));
+  }
+  .option-badge {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #1a1b26;
+    color: #8b83a8;
+    border: 1px solid #2a2b3d;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  .option-btn.selected .option-badge {
+    background: var(--theme-color, #6c5ce7) !important;
+    color: #ffffff !important;
+    border-color: var(--theme-color, #6c5ce7) !important;
+  }
 </style>
 </head>
 
 <body style="background:var(--bg-main);">
-<div class="max-w-md mx-auto px-5 py-8">
+<div class="max-w-md mx-auto px-5 py-6">
 
-  <!-- Header -->
-  <div class="mb-6 fade-in">
-    <h1 class="text-xl font-bold mb-1" style="font-family:'Fraunces',serif; color:#f0eef6;">Quiz</h1>
-    <p class="text-xs" style="color:#8b83a8;">Test your knowledge!</p>
+  <!-- Topbar Header -->
+  <div class="mb-5 fade-in flex justify-between items-center pb-4 border-b border-slate-800">
+    <div>
+      <h1 class="text-xl font-bold mb-0.5" style="font-family:'Fraunces',serif; color:#f0eef6;">Quiz</h1>
+      <p class="text-xs" style="color:#8b83a8;">Test your knowledge!</p>
+    </div>
+    <!-- Topbar Calculated Level Badge -->
+    <div id="topbar-level-badge" class="rounded-full px-3 py-1 text-xs font-extrabold flex items-center gap-1.5" style="background:rgba(108, 92, 231, 0.2); color:#a29bfe; border:1px solid rgba(108, 92, 231, 0.4);">
+      <i data-lucide="zap" style="width:14px;height:14px;color:#fdcb6e;"></i>
+      <span id="topbar-level-text">Lvl 1 • Novice Scholar</span>
+    </div>
   </div>
 
-  <!-- Start Screen -->
+  <!-- Start Screen: Subject Categories -->
   <div id="start-screen" class="fade-in stagger-1">
-    <p class="text-sm mb-4" style="color:#8b83a8;">Choose a category to begin:</p>
+    <p class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:#8b83a8;">Choose a subject to begin:</p>
     <div class="space-y-3">
-      <button onclick="startGame('General Knowledge')" class="w-full rounded-xl p-4 text-left transition-all hover:opacity-90 fade-in stagger-1" style="background:#1a1b26;border:1px solid #2a2b3d;">
+
+      <!-- English -->
+      <button onclick="startGame('English')" class="subject-card fade-in stagger-1">
+        <div class="flex items-center gap-3">
+          <div class="rounded-lg p-2" style="background:#e8439322;">
+            <i data-lucide="book" style="width:18px;height:18px;color:#e84393;"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold" style="color:#f0eef6;">English</p>
+            <p class="text-xs" style="color:#8b83a8;">Grammar, vocabulary & literary terms</p>
+          </div>
+        </div>
+      </button>
+
+      <!-- Maths -->
+      <button onclick="startGame('Maths')" class="subject-card fade-in stagger-2">
+        <div class="flex items-center gap-3">
+          <div class="rounded-lg p-2" style="background:#0984e322;">
+            <i data-lucide="binary" style="width:18px;height:18px;color:#0984e3;"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold" style="color:#f0eef6;">Maths</p>
+            <p class="text-xs" style="color:#8b83a8;">Arithmetic, algebra & geometry</p>
+          </div>
+        </div>
+      </button>
+
+      <!-- Science -->
+      <button onclick="startGame('Science')" class="subject-card fade-in stagger-3">
+        <div class="flex items-center gap-3">
+          <div class="rounded-lg p-2" style="background:#00b89422;">
+            <i data-lucide="flask-conical" style="width:18px;height:18px;color:#00b894;"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold" style="color:#f0eef6;">Science</p>
+            <p class="text-xs" style="color:#8b83a8;">Physics, chemistry & biology</p>
+          </div>
+        </div>
+      </button>
+
+      <!-- General Knowledge -->
+      <button onclick="startGame('General Knowledge')" class="subject-card fade-in">
         <div class="flex items-center gap-3">
           <div class="rounded-lg p-2" style="background:#6c5ce722;">
             <i data-lucide="globe" style="width:18px;height:18px;color:#6c5ce7;"></i>
@@ -46,26 +154,28 @@
         </div>
       </button>
 
-      <button onclick="startGame('Technology')" class="w-full rounded-xl p-4 text-left transition-all hover:opacity-90 fade-in stagger-2" style="background:#1a1b26;border:1px solid #2a2b3d;">
+      <!-- Technology -->
+      <button onclick="startGame('Technology')" class="subject-card fade-in">
         <div class="flex items-center gap-3">
           <div class="rounded-lg p-2" style="background:#00cec922;">
             <i data-lucide="cpu" style="width:18px;height:18px;color:#00cec9;"></i>
           </div>
           <div>
             <p class="text-sm font-semibold" style="color:#f0eef6;">Technology</p>
-            <p class="text-xs" style="color:#8b83a8;">Computers, internet & tech</p>
+            <p class="text-xs" style="color:#8b83a8;">Computers, code & internet</p>
           </div>
         </div>
       </button>
 
-      <button onclick="startGame('Riddles & Logic')" class="w-full rounded-xl p-4 text-left transition-all hover:opacity-90 fade-in stagger-3" style="background:#1a1b26;border:1px solid #2a2b3d;">
+      <!-- Riddles & Logic -->
+      <button onclick="startGame('Riddles & Logic')" class="subject-card fade-in">
         <div class="flex items-center gap-3">
           <div class="rounded-lg p-2" style="background:#fdcb6e22;">
             <i data-lucide="lightbulb" style="width:18px;height:18px;color:#fdcb6e;"></i>
           </div>
           <div>
             <p class="text-sm font-semibold" style="color:#f0eef6;">Riddles & Logic</p>
-            <p class="text-xs" style="color:#8b83a8;">Tricky puzzles & brain teasers</p>
+            <p class="text-xs" style="color:#8b83a8;">Brain teasers & puzzles</p>
           </div>
         </div>
       </button>
@@ -77,7 +187,7 @@
     <!-- Progress -->
     <div class="mb-4">
       <div class="flex justify-between items-center mb-2">
-        <span id="category-label" class="text-xs font-semibold px-2 py-1 rounded-full" style="background:#6c5ce722;color:#6c5ce7;"></span>
+        <span id="category-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background:#6c5ce722;color:#6c5ce7;"></span>
         <span id="question-count" class="text-xs" style="color:#8b83a8;"></span>
       </div>
       <div class="rounded-full h-1.5" style="background:#2a2b3d;">
@@ -91,15 +201,16 @@
         <div class="rounded-lg p-2 mt-0.5" style="background:#6c5ce722; flex-shrink:0;">
           <i data-lucide="help-circle" style="width:16px;height:16px;color:#6c5ce7;"></i>
         </div>
-        <p id="question" class="text-sm leading-relaxed" style="color:#f0eef6;"></p>
+        <p id="question" class="text-sm leading-relaxed font-semibold" style="color:#f0eef6;"></p>
       </div>
-      <input type="text" id="answer" placeholder="Type your answer here…"
-        class="w-full rounded-lg px-3 py-2.5 text-sm"
-        style="background:#0f1117;color:#f0eef6;border:1px solid #2a2b3d;"
-        onkeydown="if(event.key==='Enter') submitAnswer()">
+
+      <!-- Multiple Choice Options -->
+      <div id="options-container" class="space-y-2.5">
+        <!-- Rendered dynamically -->
+      </div>
     </div>
 
-    <button onclick="submitAnswer()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80" style="background:#6c5ce7;color:#fff;">
+    <button id="submit-btn" onclick="submitAnswer()" class="w-full rounded-lg py-2.5 text-sm font-semibold transition-opacity hover:opacity-80" style="background:#6c5ce7;color:#fff;">
       Submit Answer
     </button>
   </div>
@@ -121,9 +232,17 @@
     <div class="rounded-xl p-6 mb-4" style="background:#1a1b26;border:1px solid #2a2b3d;">
       <div class="text-4xl mb-3">🎉</div>
       <p class="text-base font-bold mb-1" style="font-family:'Fraunces',serif;color:#f0eef6;">Quiz Complete!</p>
-      <p class="text-sm mb-3" style="color:#8b83a8;">You finished all 5 questions.</p>
-      <div class="rounded-lg p-3" style="background:#6c5ce722;">
-        <p class="text-xs" style="color:#6c5ce7;">Score: <span id="final-score" class="font-bold"></span></p>
+      <p class="text-sm mb-2" style="color:#8b83a8;">You finished 5 questions in <span id="summary-subject" class="font-bold text-white"></span>.</p>
+      
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <div class="rounded-lg p-3 text-center" style="background:#6c5ce722;">
+          <p class="text-xs text-gray-400">Score</p>
+          <p id="final-score" class="text-lg font-bold" style="color:#6c5ce7;"></p>
+        </div>
+        <div class="rounded-lg p-3 text-center" style="background:#00cec922;">
+          <p class="text-xs text-gray-400">XP Gained</p>
+          <p id="final-xp" class="text-lg font-bold" style="color:#00cec9;">+0 XP</p>
+        </div>
       </div>
     </div>
     <div class="flex gap-3">
@@ -139,36 +258,168 @@
 </div>
 
 <script>
-const questions = {
+const rawQuestions = {
+  "English": [
+    {"hint":"What is a word that describes a noun called?","word":"Adjective","options":["Adjective","Verb","Adverb","Pronoun"]},
+    {"hint":"What is the past tense of 'run'?","word":"Ran","options":["Ran","Runned","Running","Runs"]},
+    {"hint":"What is the opposite of 'Ancient'?","word":"Modern","options":["Modern","Old","Historic","Antique"]},
+    {"hint":"Which word is a synonym for 'Happy'?","word":"Joyful","options":["Joyful","Gloomy","Angry","Silent"]},
+    {"hint":"Identify the figure of speech: 'The wind whispered through the trees.'","word":"Personification","options":["Personification","Simile","Metaphor","Hyperbole"]},
+    {"hint":"Which prefix means 'under' or 'below'?","word":"Sub-","options":["Sub-","Trans-","Pre-","Inter-"]},
+    {"hint":"What is an antonym for 'Benevolent'?","word":"Malevolent","options":["Malevolent","Kind","Generous","Helpful"]},
+    {"hint":"What literary term describes an incongruity between expectations and reality?","word":"Irony","options":["Irony","Paradox","Allegory","Oxymoron"]},
+    {"hint":"What is the meaning of the word 'Ephemeral'?","word":"Short-lived","options":["Short-lived","Eternal","Mysterious","Powerful"]},
+    {"hint":"What is a 14-line poem with a formal rhyme scheme called?","word":"Sonnet","options":["Sonnet","Haiku","Ballad","Limerick"]}
+  ],
+  "Maths": [
+    {"hint":"What is 15 + 27?","word":"42","options":["42","32","52","44"]},
+    {"hint":"What is the square root of 64?","word":"8","options":["8","6","7","9"]},
+    {"hint":"How many sides does a hexagon have?","word":"6","options":["6","5","7","8"]},
+    {"hint":"What is 12 multiplied by 8?","word":"96","options":["96","84","108","92"]},
+    {"hint":"Solve for x: 3x - 7 = 14","word":"7","options":["7","5","6","8"]},
+    {"hint":"What is 15% of 200?","word":"30","options":["30","20","25","35"]},
+    {"hint":"If a right triangle has legs of length 3 and 4, what is the hypotenuse?","word":"5","options":["5","6","7","8"]},
+    {"hint":"What is the derivative of f(x) = 3x² + 5x - 4?","word":"6x + 5","options":["6x + 5","3x + 5","6x","3x²"]},
+    {"hint":"What is the value of log₁₀(1000)?","word":"3","options":["3","2","4","10"]},
+    {"hint":"What is the sum of interior angles of an octagon?","word":"1080°","options":["1080°","720°","900°","1260°"]}
+  ],
+  "Science": [
+    {"hint":"Which planet is known as the Red Planet?","word":"Mars","options":["Mars","Venus","Jupiter","Saturn"]},
+    {"hint":"What force pulls objects toward the Earth?","word":"Gravity","options":["Gravity","Magnetism","Friction","Tension"]},
+    {"hint":"What process do plants use to make food using sunlight?","word":"Photosynthesis","options":["Photosynthesis","Respiration","Digestion","Evaporation"]},
+    {"hint":"What is the state of matter of ice?","word":"Solid","options":["Solid","Liquid","Gas","Plasma"]},
+    {"hint":"What is the chemical symbol for Gold?","word":"Au","options":["Au","Ag","Fe","Go"]},
+    {"hint":"Which cell organelle is known as the powerhouse of the cell?","word":"Mitochondria","options":["Mitochondria","Nucleus","Ribosome","Golgi Apparatus"]},
+    {"hint":"What is Newton's Second Law of Motion formula?","word":"F = ma","options":["F = ma","E = mc²","V = IR","P = IV"]},
+    {"hint":"What particle has a negative charge and orbits the nucleus?","word":"Electron","options":["Electron","Proton","Neutron","Positron"]},
+    {"hint":"What is the speed of light in a vacuum?","word":"299,792,458 m/s","options":["299,792,458 m/s","300,000 km/h","150,000,000 m/s","1,080,000 m/s"]},
+    {"hint":"Which law states energy cannot be created or destroyed?","word":"First Law of Thermodynamics","options":["First Law of Thermodynamics","Second Law of Thermodynamics","Hooke's Law","Boyle's Law"]}
+  ],
   "General Knowledge": [
-    {"hint":"What is the capital of France?","word":"Paris"},{"hint":"Who wrote Romeo and Juliet?","word":"Shakespeare"},{"hint":"What is the currency of Japan?","word":"Yen"},{"hint":"What is the tallest mountain?","word":"Everest"},{"hint":"What is H2O?","word":"Water"},{"hint":"Which continent is Egypt in?","word":"Africa"},{"hint":"What is the longest river?","word":"Nile"},{"hint":"What is the largest ocean?","word":"Pacific"},{"hint":"What is the currency of India?","word":"Rupee"},{"hint":"Who painted Mona Lisa?","word":"Da Vinci"},{"hint":"What gas do we breathe in?","word":"Oxygen"},{"hint":"Which country is called the Land of Rising Sun?","word":"Japan"},{"hint":"What is the largest desert?","word":"Sahara"},{"hint":"What is the fastest animal on land?","word":"Cheetah"},{"hint":"Who discovered gravity?","word":"Newton"},{"hint":"Which planet is closest to the Sun?","word":"Mercury"},{"hint":"Who invented the telephone?","word":"Bell"},{"hint":"What is the largest island?","word":"Greenland"},{"hint":"Which is the smallest continent?","word":"Australia"},{"hint":"How many continents are there?","word":"Seven"},{"hint":"What is the largest mammal?","word":"Blue Whale"},{"hint":"What is the largest continent?","word":"Asia"},{"hint":"What is the currency of USA?","word":"Dollar"},{"hint":"Which metal is liquid at room temp?","word":"Mercury"},{"hint":"What is Earth's satellite?","word":"Moon"},{"hint":"Who is known as Father of Computers?","word":"Charles Babbage"},{"hint":"What is the boiling point of water?","word":"100°C"},{"hint":"What is the red planet?","word":"Mars"},{"hint":"Which is the longest bone in human body?","word":"Femur"},{"hint":"Who wrote Harry Potter?","word":"J.K. Rowling"},{"hint":"Which planet has rings?","word":"Saturn"},{"hint":"Who discovered America?","word":"Columbus"},{"hint":"What is the smallest prime number?","word":"2"},{"hint":"What is the hardest natural substance?","word":"Diamond"},{"hint":"What do bees produce?","word":"Honey"},{"hint":"Which animal is called king of jungle?","word":"Lion"},{"hint":"What is the tallest animal?","word":"Giraffe"},{"hint":"What is the national flower of India?","word":"Lotus"},{"hint":"Which bird cannot fly?","word":"Penguin"},{"hint":"What is the human body's largest organ?","word":"Skin"}
+    {"hint":"What is the capital of France?","word":"Paris","options":["Paris","Rome","Berlin","Madrid"]},
+    {"hint":"Who wrote Romeo and Juliet?","word":"Shakespeare","options":["Shakespeare","Charles Dickens","Mark Twain","Jane Austen"]},
+    {"hint":"What is the currency of Japan?","word":"Yen","options":["Yen","Yuan","Won","Dollar"]},
+    {"hint":"What is the tallest mountain?","word":"Everest","options":["Everest","K2","Kilimanjaro","Mount Fuji"]},
+    {"hint":"What is H2O?","word":"Water","options":["Water","Hydrogen","Oxygen","Carbon Dioxide"]},
+    {"hint":"Which continent is Egypt in?","word":"Africa","options":["Africa","Asia","Europe","South America"]},
+    {"hint":"What is the longest river?","word":"Nile","options":["Nile","Amazon","Mississippi","Yangtze"]},
+    {"hint":"What is the largest ocean?","word":"Pacific","options":["Pacific","Atlantic","Indian","Arctic"]},
+    {"hint":"Who painted Mona Lisa?","word":"Da Vinci","options":["Da Vinci","Picasso","Van Gogh","Monet"]},
+    {"hint":"Which metal is liquid at room temp?","word":"Mercury","options":["Mercury","Gallium","Lead","Aluminum"]}
   ],
   "Technology": [
-    {"hint":"What does CPU stand for?","word":"Central Processing Unit"},{"hint":"What does RAM stand for?","word":"Random Access Memory"},{"hint":"What is the brain of the computer?","word":"CPU"},{"hint":"What does HTML stand for?","word":"HyperText Markup Language"},{"hint":"What does URL stand for?","word":"Uniform Resource Locator"},{"hint":"What is the full form of Wi-Fi?","word":"Wireless Fidelity"},{"hint":"Which company makes iPhones?","word":"Apple"},{"hint":"Who founded Microsoft?","word":"Bill Gates"},{"hint":"Who invented World Wide Web?","word":"Tim Berners-Lee"},{"hint":"What is Google's email service?","word":"Gmail"},{"hint":"What does USB stand for?","word":"Universal Serial Bus"},{"hint":"What is the shortcut for copy?","word":"Ctrl+C"},{"hint":"What is a computer virus?","word":"Malicious program"},{"hint":"What is cloud storage?","word":"Online storage"},{"hint":"What is Google's browser?","word":"Chrome"},{"hint":"What does PDF stand for?","word":"Portable Document Format"},{"hint":"What is AI?","word":"Artificial Intelligence"},{"hint":"What is IoT?","word":"Internet of Things"},{"hint":"What is LAN?","word":"Local Area Network"},{"hint":"What is VPN?","word":"Virtual Private Network"},{"hint":"What is GPS?","word":"Global Positioning System"},{"hint":"What is CSS?","word":"Cascading Style Sheets"},{"hint":"What is SQL?","word":"Structured Query Language"},{"hint":"What is a bug?","word":"Program error"},{"hint":"What is encryption?","word":"Data protection"},{"hint":"What is bandwidth?","word":"Data transfer rate"},{"hint":"What is pixel?","word":"Picture element"},{"hint":"What is ROM?","word":"Read Only Memory"},{"hint":"What is GUI?","word":"Graphical User Interface"},{"hint":"What is an algorithm?","word":"Step by step process"}
+    {"hint":"What does CPU stand for?","word":"Central Processing Unit","options":["Central Processing Unit","Core Power Unit","Computer Processing User","Central Performance Unit"]},
+    {"hint":"What does RAM stand for?","word":"Random Access Memory","options":["Random Access Memory","Read Access Memory","Rapid Application Module","Run Auto Memory"]},
+    {"hint":"What is the brain of the computer?","word":"CPU","options":["CPU","RAM","Hard Drive","GPU"]},
+    {"hint":"What does HTML stand for?","word":"HyperText Markup Language","options":["HyperText Markup Language","High Tech Machine Language","Hyperlink Text Mode Logic","Home Tool Markup Language"]},
+    {"hint":"Which company makes iPhones?","word":"Apple","options":["Apple","Samsung","Google","Microsoft"]},
+    {"hint":"Who founded Microsoft?","word":"Bill Gates","options":["Bill Gates","Steve Jobs","Mark Zuckerberg","Jeff Bezos"]},
+    {"hint":"Who invented the World Wide Web?","word":"Tim Berners-Lee","options":["Tim Berners-Lee","Alan Turing","Vint Cerf","Steve Wozniak"]},
+    {"hint":"What is Google's email service?","word":"Gmail","options":["Gmail","Outlook","Yahoo Mail","iCloud Mail"]},
+    {"hint":"What is Google's web browser?","word":"Chrome","options":["Chrome","Safari","Firefox","Edge"]},
+    {"hint":"What does PDF stand for?","word":"Portable Document Format","options":["Portable Document Format","Printable Data File","Public Document Folder","Personal Desktop File"]}
   ],
   "Riddles & Logic": [
-    {"hint":"I speak without a mouth and hear without ears. What am I?","word":"Echo"},{"hint":"I follow you but vanish in the dark. What am I?","word":"Shadow"},{"hint":"What has keys but no locks?","word":"Keyboard"},{"hint":"The more you take, the more you leave behind. What is it?","word":"Footsteps"},{"hint":"What has to be broken before you can use it?","word":"Egg"},{"hint":"What goes up but never comes down?","word":"Age"},{"hint":"What can travel around the world while staying in a corner?","word":"Stamp"},{"hint":"What has hands but cannot clap?","word":"Clock"},{"hint":"What has a head and a tail but no body?","word":"Coin"},{"hint":"What has many teeth but can't bite?","word":"Comb"},{"hint":"What runs without legs?","word":"Water"},{"hint":"What has an eye but can't see?","word":"Needle"},{"hint":"What gets wetter the more it dries?","word":"Towel"},{"hint":"What can you catch but not throw?","word":"Cold"},{"hint":"What has a neck but no head?","word":"Bottle"},{"hint":"What is always in front of you but can't be seen?","word":"Future"},{"hint":"What has cities, but no houses; forests, but no trees; and rivers, but no water?","word":"Map"},{"hint":"What gets bigger the more you take away?","word":"Hole"},{"hint":"What can fill a room but takes up no space?","word":"Light"},{"hint":"What has legs but doesn't walk?","word":"Table"},{"hint":"What has words but never speaks?","word":"Book"},{"hint":"What has a bed but doesn't sleep?","word":"River"},{"hint":"What has ears but cannot hear?","word":"Corn"},{"hint":"What has a spine but no bones?","word":"Book"},{"hint":"What is so fragile even saying its name breaks it?","word":"Silence"},{"hint":"What gets sharper the more you use it?","word":"Brain"},{"hint":"What has 88 keys but cannot open a door?","word":"Piano"},{"hint":"What kind of table doesn't have legs?","word":"Periodic table"},{"hint":"What flies without wings?","word":"Time"},{"hint":"What gets smaller as you use it?","word":"Pencil"}
+    {"hint":"I speak without a mouth and hear without ears. What am I?","word":"Echo","options":["Echo","Shadow","Wind","Whistle"]},
+    {"hint":"I follow you but vanish in the dark. What am I?","word":"Shadow","options":["Shadow","Reflection","Memory","Footsteps"]},
+    {"hint":"What has keys but no locks?","word":"Keyboard","options":["Keyboard","Piano","Map","Treasure chest"]},
+    {"hint":"The more you take, the more you leave behind. What is it?","word":"Footsteps","options":["Footsteps","Photos","Time","Memories"]},
+    {"hint":"What has to be broken before you can use it?","word":"Egg","options":["Egg","Coconut","Promise","Glowstick"]},
+    {"hint":"What goes up but never comes down?","word":"Age","options":["Age","Balloon","Smoke","Temperature"]},
+    {"hint":"What can travel around the world while staying in a corner?","word":"Stamp","options":["Stamp","Envelope","Postcard","Compass"]},
+    {"hint":"What has hands but cannot clap?","word":"Clock","options":["Clock","Robot","Shadow","Doll"]},
+    {"hint":"What runs without legs?","word":"Water","options":["Water","Time","Engine","Wind"]},
+    {"hint":"What gets wetter the more it dries?","word":"Towel","options":["Towel","Sponge","Cloud","Raincoat"]}
   ]
 };
 
 const CATEGORY_COLORS = {
-  "General Knowledge": { color: '#6c5ce7', bg: '#6c5ce722' },
-  "Technology":        { color: '#00cec9', bg: '#00cec922' },
-  "Riddles & Logic":   { color: '#fdcb6e', bg: '#fdcb6e22' }
+  "English":           { color: '#e84393', bg: 'rgba(232, 67, 147, 0.15)' },
+  "Maths":             { color: '#0984e3', bg: 'rgba(9, 132, 227, 0.15)' },
+  "Science":           { color: '#00b894', bg: 'rgba(0, 184, 148, 0.15)' },
+  "General Knowledge": { color: '#6c5ce7', bg: 'rgba(108, 92, 231, 0.15)' },
+  "Technology":        { color: '#00cec9', bg: 'rgba(0, 206, 201, 0.15)' },
+  "Riddles & Logic":   { color: '#fdcb6e', bg: 'rgba(253, 203, 110, 0.15)' }
 };
 
 let currentCategory = '';
 let questionPool = [];
 let currentQuestionIndex = 0;
 let currentQuestion = null;
+let currentOptions = [];
+let selectedOptionIndex = null;
+let submitTimeout = null;
 let score = 0;
+
+// Real task completion check used by the app (matches to-do.html's isTaskDone)
+function isTaskDone(t) {
+  if (!t) return false;
+  if (t.done === true || t.done === 'true') return true;
+  const status = String(t.status || '').toLowerCase();
+  if (status === 'completed' || status === 'complete' || status === 'done') return true;
+  if (Array.isArray(t.assignees)) {
+    return t.assignees.some(a => {
+      const s = String((a && a.status) || '').toLowerCase();
+      return s === 'completed' || s === 'complete' || s === 'done';
+    });
+  }
+  return false;
+}
+
+// Reads tasks from both the to-do offline key and the API offline cache key
+function getAllTasks() {
+  const localTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  const apiTasks = JSON.parse(localStorage.getItem('rangermate_tasks') || '[]');
+  const seen = new Set();
+  const merged = [];
+  [...apiTasks, ...localTasks].forEach(t => {
+    const id = t._id || t.taskId || t.id;
+    if (id && seen.has(id)) return;
+    if (id) seen.add(id);
+    merged.push(t);
+  });
+  return merged;
+}
+
+// Dynamic Level Calculator across all RangerMate tools for Topbar.
+// Mirrors the exact formula & thresholds used in report_generator.html and quiz.py.
+function calculateRangerMateLevels() {
+  const studySessions = JSON.parse(localStorage.getItem('studyData') || '[]');
+  const tasks = getAllTasks();
+  const flashcards = JSON.parse(localStorage.getItem('flashcards') || '[]');
+  const notes = JSON.parse(localStorage.getItem('topic-notes') || '[]');
+  const quizHistory = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+
+  const minutes = studySessions.reduce((acc, s) => acc + (parseInt(s.minutes) || 0), 0);
+  const completedTasks = tasks.filter(t => isTaskDone(t)).length;
+  const noteCount = Array.isArray(notes) ? notes.length : 0;
+  const fcCount = flashcards.length;
+  const quizScore = quizHistory.reduce((acc, q) => acc + (q.score || 0), 0);
+
+  const xp = Math.round((minutes * 1.5) + (completedTasks * 25) + (noteCount * 15) + (fcCount * 10) + (quizScore * 20));
+
+  // Overall thresholds shared with report_generator.html and quiz.py:
+  // Lvl 1 = 0-299, Lvl 2 = 300-799, Lvl 3 = 800+
+  let level = 1;
+  let levelText = "Lvl 1 • Novice Scholar";
+  if (xp >= 800) { level = 3; levelText = "Lvl 3 • Grandmaster Scholar"; }
+  else if (xp >= 300) { level = 2; levelText = "Lvl 2 • Active Ranger"; }
+
+  const topbarText = document.getElementById('topbar-level-text');
+  if (topbarText) {
+    topbarText.textContent = `${levelText} (${xp} XP)`;
+  }
+
+  return { level: level, xp: xp, label: levelText };
+}
 
 function startGame(category) {
   currentCategory = category;
-  questionPool = [...questions[category]];
+  questionPool = [...(rawQuestions[category] || [])];
   shuffle(questionPool);
   currentQuestionIndex = 0;
   score = 0;
+
   show('question-box');
   hide('start-screen');
   updateCategoryLabel();
@@ -177,40 +428,115 @@ function startGame(category) {
 
 function updateCategoryLabel() {
   const lbl = document.getElementById('category-label');
-  const c = CATEGORY_COLORS[currentCategory];
+  const c = CATEGORY_COLORS[currentCategory] || CATEGORY_COLORS["General Knowledge"];
+
   lbl.textContent = currentCategory;
   lbl.style.background = c.bg;
   lbl.style.color = c.color;
+
   document.getElementById('progress-bar').style.background = c.color;
+  const submitBtn = document.getElementById('submit-btn');
+  if (submitBtn) {
+    submitBtn.style.background = c.color;
+  }
+}
+
+function generateOptionsForQuestion(q) {
+  let opts = [];
+  if (q.options && Array.isArray(q.options) && q.options.length >= 2) {
+    opts = [...q.options];
+  } else {
+    opts = [q.word, "Option 2", "Option 3", "Option 4"];
+  }
+  shuffle(opts);
+  return opts;
 }
 
 function showQuestion() {
   if (currentQuestionIndex >= 5) {
-    hide('question-box');
-    document.getElementById('final-score').textContent = `${score} / 5`;
-    show('play-again');
-    if (window.parent) {
-      window.parent.postMessage({
-        type: 'notify',
-        message: `🎯 Quiz completed (${currentCategory})! Score: ${score}/5`,
-        category: 'Study'
-      }, '*');
-    }
+    finishQuiz();
     return;
   }
+
   currentQuestion = questionPool[currentQuestionIndex];
+  selectedOptionIndex = null;
+  if (submitTimeout) {
+    clearTimeout(submitTimeout);
+    submitTimeout = null;
+  }
+
   document.getElementById('question-count').textContent = `Question ${currentQuestionIndex + 1} of 5`;
   document.getElementById('question').textContent = currentQuestion.hint;
-  document.getElementById('answer').value = '';
   document.getElementById('progress-bar').style.width = (currentQuestionIndex / 5 * 100) + '%';
-  setTimeout(() => document.getElementById('answer').focus(), 100);
+
+  currentOptions = generateOptionsForQuestion(currentQuestion);
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const prefixes = ['A', 'B', 'C', 'D'];
+  const theme = CATEGORY_COLORS[currentCategory] || CATEGORY_COLORS["General Knowledge"];
+
+  currentOptions.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn fade-in';
+    btn.style.animationDelay = `${idx * 0.05}s`;
+    btn.style.setProperty('--theme-color', theme.color);
+    btn.style.setProperty('--theme-bg', theme.bg);
+    btn.onclick = () => selectOption(idx);
+
+    btn.innerHTML = `
+      <span class="option-badge">${prefixes[idx]}</span>
+      <span class="text-sm font-medium leading-snug flex-1">${escapeHtml(opt)}</span>
+    `;
+    container.appendChild(btn);
+  });
+
+  const submitBtn = document.getElementById('submit-btn');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.5';
+    submitBtn.style.cursor = 'not-allowed';
+  }
+
   lucide.createIcons();
 }
 
+function selectOption(idx) {
+  selectedOptionIndex = idx;
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach((btn, i) => {
+    if (i === idx) {
+      btn.classList.add('selected');
+    } else {
+      btn.classList.remove('selected');
+    }
+  });
+
+  const submitBtn = document.getElementById('submit-btn');
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = '1';
+    submitBtn.style.cursor = 'pointer';
+  }
+
+  if (submitTimeout) clearTimeout(submitTimeout);
+  submitTimeout = setTimeout(() => {
+    submitAnswer();
+  }, 250);
+}
+
 function submitAnswer() {
-  const userAnswer = document.getElementById('answer').value.trim().toLowerCase();
-  const correctAnswer = currentQuestion.word.toLowerCase();
+  if (submitTimeout) {
+    clearTimeout(submitTimeout);
+    submitTimeout = null;
+  }
+  if (selectedOptionIndex === null || !currentOptions[selectedOptionIndex]) return;
+
+  const userAnswer = currentOptions[selectedOptionIndex].trim().toLowerCase();
+  const correctAnswer = currentQuestion.word.trim().toLowerCase();
   const isCorrect = userAnswer === correctAnswer;
+
   if (isCorrect) score++;
 
   document.getElementById('result-icon').textContent = isCorrect ? '✅' : '❌';
@@ -232,6 +558,38 @@ function nextQuestion() {
   show('question-box');
   document.getElementById('result-card').style.borderColor = '#2a2b3d';
   showQuestion();
+}
+
+function finishQuiz() {
+  hide('question-box');
+  
+  const xpGained = score * 20;
+
+  const history = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+  history.push({
+    category: currentCategory,
+    score: score,
+    total: 5,
+    xpGained: xpGained,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('quiz_history', JSON.stringify(history));
+
+  calculateRangerMateLevels();
+
+  document.getElementById('summary-subject').textContent = currentCategory;
+  document.getElementById('final-score').textContent = `${score} / 5`;
+  document.getElementById('final-xp').textContent = `+${xpGained} XP`;
+
+  show('play-again');
+
+  if (window.parent) {
+    window.parent.postMessage({
+      type: 'notify',
+      message: `🎯 Quiz completed (${currentCategory})! Score: ${score}/5 (+${xpGained} XP)`,
+      category: 'Study'
+    }, '*');
+  }
 }
 
 function restartGame() {
@@ -257,9 +615,37 @@ function shuffle(arr) {
   }
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function show(id) { document.getElementById(id).classList.remove('hidden'); }
 function hide(id) { document.getElementById(id).classList.add('hidden'); }
 
+document.addEventListener('keydown', (e) => {
+  const qBox = document.getElementById('question-box');
+  if (!qBox || qBox.classList.contains('hidden')) return;
+  const key = e.key.toUpperCase();
+  if (['A', 'B', 'C', 'D'].includes(key)) {
+    const idx = ['A', 'B', 'C', 'D'].indexOf(key);
+    if (currentOptions[idx]) {
+      selectOption(idx);
+    }
+  } else if (['1', '2', '3', '4'].includes(e.key)) {
+    const idx = parseInt(e.key, 10) - 1;
+    if (currentOptions[idx]) {
+      selectOption(idx);
+    }
+  } else if (e.key === 'Enter' && selectedOptionIndex !== null) {
+    submitAnswer();
+  }
+});
+
+calculateRangerMateLevels();
 lucide.createIcons();
 </script>
 </body>
