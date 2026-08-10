@@ -247,25 +247,36 @@
 
         let PROD_DOMAIN = "https://rangermate.rangerinc.co";
 
-        async function getActiveStudentUsersApiUrl() {
+        async function getActiveBaseUrl() {
+            if (window.location.origin && window.location.origin.startsWith('http')) {
+                try {
+                    const testRes = await fetch('/api/users');
+                    if (testRes.ok) return '';
+                } catch (e) {}
+            }
+
             const candidateHosts = [
-                PROD_DOMAIN,
-                window.location.origin,
                 `http://127.0.0.1:5060`, `http://localhost:5060`,
                 `http://127.0.0.1:5061`, `http://localhost:5061`,
-                `http://127.0.0.1:3000`, `http://localhost:3000`
+                `http://127.0.0.1:5062`, `http://localhost:5062`,
+                `http://127.0.0.1:3000`, `http://localhost:3000`,
+                PROD_DOMAIN
             ];
 
-            for (const host of candidateHosts) {
-                if (!host || !host.startsWith('http')) continue;
+            const probeHost = async (host) => {
                 try {
-                    const res = await fetch(`${host.replace(/\/$/, '')}/api/users`);
-                    if (res.ok) {
-                        return `${host.replace(/\/$/, '')}/api/users`;
-                    }
-                } catch (e) { }
-            }
-            return `${PROD_DOMAIN}/api/users`;
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 1000);
+                    const res = await fetch(`${host}/api/users`, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (res.ok) return host;
+                } catch (e) {}
+                return null;
+            };
+
+            const results = await Promise.all(candidateHosts.map(probeHost));
+            const found = results.find(h => h !== null);
+            return found || PROD_DOMAIN;
         }
 
         document.addEventListener("keydown", function (e) {
@@ -275,14 +286,14 @@
         });
 
         function parsePythonUsersCode(pyText) {
-    try {
-        const match = pyText.match(/STUDENT_USERS\s*=\s*(\[[\s\S]*?\])/);
-        if (match && match[1]) {
-            return JSON.parse(match[1].replace(/'/g, '"'));
+            try {
+                const match = pyText.match(/STUDENT_USERS\s*=\s*(\[[\s\S]*?\])/);
+                if (match && match[1]) {
+                    return JSON.parse(match[1].replace(/'/g, '"'));
+                }
+            } catch (e) {}
+            return null;
         }
-    } catch (e) {}
-    return null;
-}
 
         async function login() {
             const emailInput = document.getElementById("email").value.trim();
@@ -301,25 +312,11 @@
             loader.classList.add('visible');
             loginBtn.disabled = true;
 
-            let usersList = [];
-            const activeBase = await getActiveBaseUrl();
-
-            // 1. Read directly from the Python code file (admin/users_db.py)
             try {
-                const pyCodeRes = await fetch(`${activeBase}/admin/users_db.py`);
-                if (pyCodeRes.ok) {
-                    const pyCodeText = await pyCodeRes.text();
-                    const parsedFromCode = parsePythonUsersCode(pyCodeText);
-                    if (parsedFromCode && Array.isArray(parsedFromCode)) {
-                        usersList = parsedFromCode;
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not read raw Python code file, trying API...");
-            }
+                let usersList = [];
+                const activeBase = await getActiveBaseUrl();
 
-            // 2. API fallback
-            if (!usersList || usersList.length === 0) {
+                // 1. Fetch student users from API
                 try {
                     const res = await fetch(`${activeBase}/api/users`);
                     if (res.ok) {
@@ -331,39 +328,54 @@
                 } catch (e) {
                     console.warn("Could not fetch users list from API.");
                 }
-            }
 
-            // 3. Check credentials directly against users
-            const matchedUser = usersList.find(u => {
-                const uUser = (u.username || '').toLowerCase();
-                const uName = (u.name || '').toLowerCase();
-                const inputLower = emailInput.toLowerCase();
-                const uPass = u.password || '';
+                // 2. Read directly from raw Python code file if API empty
+                if (!usersList || usersList.length === 0) {
+                    try {
+                        const pyCodeRes = await fetch(`${activeBase}/admin/users_db.py`);
+                        if (pyCodeRes.ok) {
+                            const pyCodeText = await pyCodeRes.text();
+                            const parsedFromCode = parsePythonUsersCode(pyCodeText);
+                            if (parsedFromCode && Array.isArray(parsedFromCode)) {
+                                usersList = parsedFromCode;
+                            }
+                        }
+                    } catch (e) {}
+                }
 
-                return (inputLower === uUser || inputLower === uName || inputLower.split('@')[0] === uUser) && password === uPass;
-            });
+                // 3. Match credentials
+                const matchedUser = usersList.find(u => {
+                    const uUser = (u.username || '').toLowerCase();
+                    const uName = (u.name || '').toLowerCase();
+                    const inputLower = emailInput.toLowerCase();
+                    const uPass = u.password || '';
 
-            if (matchedUser) {
-                // User exists! Save profile and open dashboard home
-                const profileObj = {
-                    name: matchedUser.name || matchedUser.username,
-                    email: `${matchedUser.username}@student.rangermate.edu`,
-                    role: matchedUser.role || 'Student Member',
-                    school: '',
-                    avatar: '👨‍🎓'
-                };
+                    return (inputLower === uUser || inputLower === uName || inputLower.split('@')[0] === uUser) && password === uPass;
+                });
 
-                localStorage.setItem('rangermate_user_profile', JSON.stringify(profileObj));
-                localStorage.setItem('user_name', profileObj.name);
-                localStorage.setItem('user_email', profileObj.email);
+                if (matchedUser) {
+                    const profileObj = {
+                        name: matchedUser.name || matchedUser.username,
+                        email: `${matchedUser.username}@student.rangermate.edu`,
+                        role: matchedUser.role || 'Student Member',
+                        school: '',
+                        memberId: 'RM-' + Math.floor(100000 + Math.random() * 900000)
+                    };
+                    localStorage.setItem('rangermate_current_user', JSON.stringify(profileObj));
 
-                setTimeout(() => {
-                    window.location.href = '../home/';
-                }, 500);
-            } else {
-                loginBtn.disabled = false;
+                    setTimeout(() => {
+                        window.location.href = '../home/';
+                    }, 400);
+                    return;
+                } else {
+                    error.textContent = "Invalid username or password.";
+                }
+            } catch (err) {
+                console.error("Login Error:", err);
+                error.textContent = "Login system error. Please try again.";
+            } finally {
                 loader.classList.remove('visible');
-                error.textContent = "Invalid username or password. User not found in Admin Portal.";
+                loginBtn.disabled = false;
             }
         }
     </script>
