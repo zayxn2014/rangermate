@@ -396,17 +396,13 @@ function calculateRangerMateLevels() {
   const fcCount = flashcards.length;
   const quizScore = quizHistory.reduce((acc, q) => acc + (q.score || 0), 0);
 
-  const xp = Math.round((minutes * 1.5) + (completedTasks * 25) + (noteCount * 15) + (fcCount * 10) + (quizScore * 20));
+  const verifiedCount = Array.isArray(studySessions) ? studySessions.filter(s => s && (s.verified || parseInt(s.minutes) >= 1)).length : 0;
+  const additionalPoints = (completedTasks * 25) + (noteCount * 15) + (fcCount * 10) + (quizScore * 20);
+  const bonusLevels = Math.floor(additionalPoints / 300);
 
-  // Overall thresholds shared with report_generator.html and quiz.py:
-  // Lvl 1 = 0-299, Lvl 2 = 300-799, Lvl 3 = 800+
-  let level = 1;
-  if (xp >= 3000) level = 5 + Math.floor((xp - 3000) / 2000);
-  else if (xp >= 1500) level = 4;
-  else if (xp >= 800) level = 3;
-  else if (xp >= 300) level = 2;
-  
-  const levelText = `Lvl ${level}`;
+  const MAX_LEVEL = 15000;
+  const level = Math.min(MAX_LEVEL, 1 + verifiedCount + bonusLevels);
+  const levelText = (level >= MAX_LEVEL) ? "Lvl 15000 (MAX)" : `Lvl ${level}`;
 
   const topbarText = document.getElementById('topbar-level-text');
   if (topbarText) {

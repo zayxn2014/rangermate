@@ -600,14 +600,12 @@
 
       grid.innerHTML = htmlArray.join('');
 
-      let lvlNum = 1;
-      if (totalXP >= 3000) lvlNum = 5 + Math.floor((totalXP - 3000) / 2000);
-      else if (totalXP >= 1500) lvlNum = 4;
-      else if (totalXP >= 800) lvlNum = 3;
-      else if (totalXP >= 300) lvlNum = 2;
+      const verifiedCount = Array.isArray(rawSessions) ? rawSessions.filter(s => s && (s.verified || parseInt(s.minutes) >= 1)).length : 0;
+      const lvlNum = Math.min(15000, 1 + verifiedCount + Math.floor(totalXP / 300));
+      const lvlStr = (lvlNum >= 15000) ? "Lvl 15000 (MAX)" : `Lvl ${lvlNum}`;
 
       if (overallBadgeText) {
-        overallBadgeText.textContent = `Lvl ${lvlNum} (${totalXP} Total XP)`;
+        overallBadgeText.textContent = `${lvlStr} (${verifiedCount} Verified Sessions)`;
       }
     }
 

@@ -132,6 +132,21 @@ const ring = document.getElementById('timer-ring');
 const beep = document.getElementById('beep');
 const music = document.getElementById('music');
 
+let sessionStartTime = 0;
+let focusSeconds = 0;
+let idleSeconds = 0;
+
+// Anti-Cheat Focus Tracker (tracks tab visibility and active screen focus)
+setInterval(() => {
+  if (isRunning && isFocus) {
+    if (document.hasFocus() && !document.hidden) {
+      focusSeconds++;
+    } else {
+      idleSeconds++;
+    }
+  }
+}, 1000);
+
 function updateDisplay() {
   const m = Math.floor(timeLeft / 60);
   const s = timeLeft % 60;
@@ -151,6 +166,7 @@ function toggleTimer() {
 function startTimer() {
   if (isRunning) return;
   isRunning = true;
+  if (sessionStartTime === 0) sessionStartTime = Date.now();
   ring.classList.add('pulse');
   playIcon.setAttribute('data-lucide', 'pause');
   playLabel.textContent = 'Pause';
@@ -165,13 +181,36 @@ function startTimer() {
       clearInterval(timerInterval);
       isRunning = false;
 
-      if (isFocus) sessionCount++;
-      document.getElementById('session-count').textContent = sessionCount;
+      if (isFocus) {
+        const wallSeconds = Math.round((Date.now() - sessionStartTime) / 1000);
+        const focusRatio = focusSeconds / Math.max(1, (focusSeconds + idleSeconds));
 
-      const notifMsg = isFocus ? '☕ Focus session finished! Take a 5-minute break.' : '⚡ Break time finished! Ready to start focus session.';
-      if (window.parent) {
-        window.parent.postMessage({ type: 'notify', message: notifMsg }, '*');
+        // Anti-Cheat verification checks
+        if (focusRatio >= 0.50 && wallSeconds >= (focusMinutes * 60 * 0.70)) {
+          sessionCount++;
+          document.getElementById('session-count').textContent = sessionCount;
+
+          const studySessions = JSON.parse(localStorage.getItem('studyData') || '[]');
+          studySessions.push({
+            subject: "Focus Study",
+            minutes: focusMinutes,
+            topic: "Verified Pomodoro Session",
+            verified: true,
+            timestamp: Date.now()
+          });
+          localStorage.setItem('studyData', JSON.stringify(studySessions));
+
+          if (window.parent) {
+            window.parent.postMessage({ type: 'notify', message: `🎉 Verified Study Session Complete! +1 Level Earned! (${focusMinutes} mins)` }, '*');
+          }
+        } else {
+          alert(`⚠️ Anti-Cheat Warning: Session failed study verification! Active screen focus was only ${Math.round(focusRatio * 100)}%. Level up was not awarded.`);
+        }
       }
+
+      sessionStartTime = 0;
+      focusSeconds = 0;
+      idleSeconds = 0;
 
       isFocus = !isFocus;
       totalSeconds = (isFocus ? focusMinutes : breakMinutes) * 60;

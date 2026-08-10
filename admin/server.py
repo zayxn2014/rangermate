@@ -26,6 +26,18 @@ LOGIN_DIR = os.path.join(PROJECT_ROOT, "login")
 ADMIN_USERS_PY_FILE = os.path.join(ADMIN_DIR, "admin_users_db.py")
 STUDENT_USERS_PY_FILE = os.path.join(ADMIN_DIR, "users_db.py")
 
+# Add project root to sys.path for Levels module
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+try:
+    from Levels.levels import get_leaderboard, calculate_user_level, MAX_XP, MAX_LEVEL
+except Exception as _err:
+    print(f"[WARN] Could not import Levels.levels: {_err}")
+    get_leaderboard = None
+    MAX_XP = 15000
+    MAX_LEVEL = 15
+
 
 # --- ADMIN USERS DB HELPERS ---
 def load_admin_users():
@@ -252,6 +264,16 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
             students = load_student_users()
             self._send_json(200, {"success": True, "profile": students[0] if students else {}})
             return
+        elif path in ["/api/levels/leaderboard", "/api/leaderboard"]:
+            students = load_student_users()
+            board = get_leaderboard(students) if callable(get_leaderboard) else []
+            self._send_json(200, {
+                "success": True,
+                "leaderboard": board,
+                "max_xp": MAX_XP,
+                "max_level": MAX_LEVEL
+            })
+            return
 
         super().do_GET()
 
@@ -260,7 +282,16 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
         path = parsed.path.rstrip('/')
         data = self._read_body_json()
 
-        if path in ["/api/admin/merge-master", "/api/admin/merge"]:
+        if path in ["/api/levels/verify-session", "/api/verify-study"]:
+            try:
+                from Levels.levels import verify_study_session
+                res = verify_study_session(data)
+                self._send_json(200, res)
+            except Exception as e:
+                self._send_json(400, {"is_valid": False, "level_increment": 0, "reason": str(e)})
+            return
+
+        elif path in ["/api/admin/merge-master", "/api/admin/merge"]:
             ok, msg = merge_to_master()
             if ok:
                 self._send_json(200, {"success": True, "message": msg})
