@@ -306,8 +306,8 @@
       </div>
 
       <div class="pt-3 border-t flex justify-end" style="border-color:var(--border-color);">
-        <button onclick="saveProfile()" class="px-6 py-2.5 rounded-xl font-semibold text-sm transition-all hover:opacity-90 flex items-center gap-2" style="background:var(--accent-primary); color:#fff;">
-          <i data-lucide="save" class="w-4 h-4"></i> Save Profile Changes
+        <button id="btnSaveProfile" onclick="saveProfile()" class="px-6 py-2.5 rounded-xl font-semibold text-sm transition-all hover:opacity-90 flex items-center gap-2" style="background:var(--accent-primary); color:#fff;">
+          <i data-lucide="save" class="w-4 h-4"></i> Save
         </button>
       </div>
     </div>
@@ -910,8 +910,42 @@ function loadAllSettings() {
     });
 }
 
-function loadSavedProfile() {
-  const saved = localStorage.getItem('rangermate_user_profile');
+let PROD_DOMAIN = 'https://rangermate.rangerinc.co';
+let API_BASE = PROD_DOMAIN;
+
+async function discoverApiBase() {
+    if (window.location.origin && window.location.origin.startsWith('http')) {
+        try {
+            const testRes = await fetch('/api/users');
+            if (testRes.ok) return '';
+        } catch (e) {}
+    }
+
+    const candidateHosts = [
+        `http://127.0.0.1:5060`, `http://localhost:5060`,
+        `http://127.0.0.1:5061`, `http://localhost:5061`,
+        `http://127.0.0.1:3000`, `http://localhost:3000`,
+        PROD_DOMAIN
+    ];
+
+    const probeHost = async (host) => {
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 1000);
+            const res = await fetch(`${host}/api/users`, { signal: controller.signal });
+            clearTimeout(timer);
+            if (res.ok) return host;
+        } catch (e) {}
+        return null;
+    };
+
+    const results = await Promise.all(candidateHosts.map(probeHost));
+    const found = results.find(h => h !== null);
+    return found || PROD_DOMAIN;
+}
+
+async function loadSavedProfile() {
+  const saved = localStorage.getItem('rangermate_user_profile') || localStorage.getItem('rangermate_current_user');
   let profile = {};
   if (saved) {
     try { profile = JSON.parse(saved); } catch(e) {}
@@ -932,13 +966,41 @@ function loadSavedProfile() {
     renderAvatar(profile.avatar, document.getElementById('profile-preview-avatar'));
   }
   updatePreviewHeader(nameVal, profile.school);
+
+  // Load profile directly from Python code file (admin/users_db.py)
+  try {
+    const activeBase = await discoverApiBase();
+    const res = await fetch(`${activeBase}/api/users`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.users && data.users.length > 0) {
+        const matched = data.users.find(u => u.name === nameVal || u.username === profile.email) || data.users[0];
+        if (matched) {
+          if (matched.name) document.getElementById('input-name').value = matched.name;
+          if (matched.username) document.getElementById('input-email').value = matched.username;
+          updatePreviewHeader(matched.name, profile.school);
+        }
+      }
+    }
+  } catch (e) {}
 }
 
-function saveProfile() {
+async function saveProfile() {
+  const btn = document.getElementById('btnSaveProfile');
+  const oldName = document.getElementById('input-name').defaultValue || '';
   const profileName = document.getElementById('input-name').value.trim() || 'Student';
+  const emailVal = document.getElementById('input-email').value.trim();
+
+  if (!profileName) return;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Saving to Master...';
+  }
+
   const profile = {
     name: profileName,
-    email: document.getElementById('input-email').value.trim(),
+    email: emailVal,
     school: document.getElementById('input-school').value.trim(),
     academicLevel: document.getElementById('select-academic-level').value,
     targetHours: document.getElementById('input-target-hours').value || 4,
@@ -951,16 +1013,31 @@ function saveProfile() {
 
   localStorage.setItem('rangermate_user_profile', JSON.stringify(profile));
   localStorage.setItem('user_name', profileName);
-  updatePreviewHeader(profile.name, profile.school);
+  localStorage.setItem('user_email', emailVal);
+  updatePreviewHeader(profileName, profile.school);
 
-  // Sync to Python server/settings.py
-  fetch('http://localhost:5050/api/settings/profile', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(profile)
-  }).catch(() => {});
+  try {
+    const activeBase = await discoverApiBase();
+    const res = await fetch(`${activeBase}/api/user/profile/update`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: profileName, email: emailVal, oldName: oldName })
+    });
+    const data = await res.json();
 
-  showToast('Profile settings saved & synced!');
+    if (res.ok && data.success) {
+      showToast('✅ Profile saved into Python code & merged directly to master code!');
+    } else {
+      showToast('❌ ' + (data.message || 'Failed to save to master code.'));
+    }
+  } catch (e) {
+    showToast('Profile saved locally.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Save';
+    }
+  }
 }
 
 function updatePreviewHeader(name, school) {

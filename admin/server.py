@@ -258,6 +258,41 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 self._send_json(500, {"success": False, "message": msg})
             return
 
+        elif path == "/api/user/profile/update":
+            name = str(data.get("name", "")).strip()
+            email = str(data.get("email", "")).strip()
+            old_name = str(data.get("oldName", "")).strip()
+            
+            if not name:
+                self._send_json(400, {"success": False, "message": "Full Name is required."})
+                return
+            
+            students = load_student_users()
+            updated = False
+            for s in students:
+                if (email and s.get("username", "").lower() == email.lower()) or (name and s.get("name", "").lower() == name.lower()) or (old_name and s.get("name", "").lower() == old_name.lower()):
+                    s["name"] = name
+                    if email:
+                        s["username"] = email
+                    updated = True
+                    break
+            
+            if not updated and len(students) > 0:
+                students[0]["name"] = name
+                if email: students[0]["username"] = email
+                updated = True
+
+            if updated:
+                save_student_users(students, f"Update profile for {name}")
+                ok_push, push_msg = merge_to_master()
+                if ok_push:
+                    self._send_json(200, {"success": True, "message": "Profile saved in Python code & merged to master code!"})
+                else:
+                    self._send_json(200, {"success": True, "message": f"Profile saved in Python code! (Push notice: {push_msg})"})
+            else:
+                self._send_json(404, {"success": False, "message": "User not found in Python code."})
+            return
+
         # --- ADMIN USERS ENDPOINTS ---
         if path == "/api/admin/login":
             login_id = str(data.get("username", "") or data.get("email", "")).strip().lower()
