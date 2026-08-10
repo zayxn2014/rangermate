@@ -274,45 +274,15 @@
             }
         });
 
-        function findUserInCodeOrStorage(loginInput, passInput) {
-            const inputLower = (loginInput || '').trim().toLowerCase();
-            const pass = (passInput || '').trim();
-
-            let allUsers = [];
-
-            // 1. Load from users.js code file (window.RANGERMATE_USERS)
-            if (window.RANGERMATE_USERS && Array.isArray(window.RANGERMATE_USERS)) {
-                allUsers.push(...window.RANGERMATE_USERS);
-            }
-
-            // 2. Load from localStorage cache
-            const localDbStr = localStorage.getItem('rangermate_users_db');
-            if (localDbStr) {
-                try {
-                    const parsed = JSON.parse(localDbStr);
-                    if (Array.isArray(parsed)) allUsers.push(...parsed);
-                } catch (e) { }
-            }
-
-            // Find matching user credential
-            for (const u of allUsers) {
-                if (!u || !u.username || u.password !== pass) continue;
-
-                const username = u.username.toLowerCase();
-                const name = (u.name || '').toLowerCase();
-                const email = (u.email || `${username}@student.rangermate.edu`).toLowerCase();
-
-                if (inputLower === username ||
-                    inputLower === name ||
-                    inputLower === email ||
-                    inputLower === username.replace('_', '') ||
-                    inputLower.split('@')[0] === username ||
-                    name.includes(inputLower)) {
-                    return u;
-                }
-            }
-            return null;
+        function parsePythonUsersCode(pyText) {
+    try {
+        const match = pyText.match(/STUDENT_USERS\s*=\s*(\[[\s\S]*?\])/);
+        if (match && match[1]) {
+            return JSON.parse(match[1].replace(/'/g, '"'));
         }
+    } catch (e) {}
+    return null;
+}
 
         async function login() {
             const emailInput = document.getElementById("email").value.trim();
@@ -332,22 +302,38 @@
             loginBtn.disabled = true;
 
             let usersList = [];
+            const activeBase = await getActiveBaseUrl();
 
-            // 1. Fetch current student users from Admin Portal Users API
+            // 1. Read directly from the Python code file (admin/users_db.py)
             try {
-                const apiUsersUrl = await getActiveStudentUsersApiUrl();
-                const res = await fetch(apiUsersUrl);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.users && Array.isArray(data.users)) {
-                        usersList = data.users;
+                const pyCodeRes = await fetch(`${activeBase}/admin/users_db.py`);
+                if (pyCodeRes.ok) {
+                    const pyCodeText = await pyCodeRes.text();
+                    const parsedFromCode = parsePythonUsersCode(pyCodeText);
+                    if (parsedFromCode && Array.isArray(parsedFromCode)) {
+                        usersList = parsedFromCode;
                     }
                 }
             } catch (e) {
-                console.warn("Could not fetch student users from API, falling back to local cache...");
+                console.warn("Could not read raw Python code file, trying API...");
             }
 
-            // 2. Check if user exists in Student Users database (admin/users_db.py)
+            // 2. API fallback
+            if (!usersList || usersList.length === 0) {
+                try {
+                    const res = await fetch(`${activeBase}/api/users`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.users && Array.isArray(data.users)) {
+                            usersList = data.users;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Could not fetch users list from API.");
+                }
+            }
+
+            // 3. Check credentials directly against users
             const matchedUser = usersList.find(u => {
                 const uUser = (u.username || '').toLowerCase();
                 const uName = (u.name || '').toLowerCase();
