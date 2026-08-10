@@ -242,8 +242,6 @@ async function getActiveLoginApiUrl() {
     return "http://127.0.0.1:5060/api/login";
 }
 
-const FALLBACK_REMOTE_API_URL = "https://api.valarhr.com/user/login";
-
 document.addEventListener("keydown", function(e){
     if(e.key === "Enter"){
         login();
