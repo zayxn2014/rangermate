@@ -178,10 +178,10 @@ body{
 
     <div class="input-group">
         <input
-            type="email"
+            type="text"
             id="email"
-            placeholder="Email Address"
-            autocomplete="email">
+            placeholder="Username or Email Address"
+            autocomplete="username">
     </div>
 
     <div class="input-group">
@@ -201,6 +201,12 @@ body{
 
     <p id="error"></p>
 
+    <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
+        <a href="../admin/" style="color: #6c5ce7; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            ⚙️ Go to Admin Portal
+        </a>
+    </div>
+
 </div>
 
 <!-- Loader -->
@@ -213,8 +219,30 @@ body{
 
 <script>
 
-const API_URL =
-"https://api.valarhr.com/user/login";
+let LOCAL_API_URL = "http://localhost:5060/api/login";
+
+async function getActiveLoginApiUrl() {
+    if (window.location.origin.includes('http')) {
+        return `${window.location.origin}/api/login`;
+    }
+    const candidateHosts = [
+        `http://127.0.0.1:5060`, `http://localhost:5060`,
+        `http://127.0.0.1:5000`, `http://localhost:5000`,
+        `http://127.0.0.1:3000`, `http://localhost:3000`,
+        `http://127.0.0.1:8080`, `http://localhost:8080`
+    ];
+    for (const host of candidateHosts) {
+        try {
+            const res = await fetch(`${host}/api/users`);
+            if (res.ok) {
+                return `${host}/api/login`;
+            }
+        } catch (e) {}
+    }
+    return "http://127.0.0.1:5060/api/login";
+}
+
+const FALLBACK_REMOTE_API_URL = "https://api.valarhr.com/user/login";
 
 document.addEventListener("keydown", function(e){
     if(e.key === "Enter"){
@@ -222,84 +250,118 @@ document.addEventListener("keydown", function(e){
     }
 });
 
+function findUserInCodeOrStorage(loginInput, passInput) {
+    const inputLower = (loginInput || '').trim().toLowerCase();
+    const pass = (passInput || '').trim();
+
+    let allUsers = [];
+
+    // 1. Load from users.js code file (window.RANGERMATE_USERS)
+    if (window.RANGERMATE_USERS && Array.isArray(window.RANGERMATE_USERS)) {
+        allUsers.push(...window.RANGERMATE_USERS);
+    }
+
+    // 2. Load from localStorage cache
+    const localDbStr = localStorage.getItem('rangermate_users_db');
+    if (localDbStr) {
+        try {
+            const parsed = JSON.parse(localDbStr);
+            if (Array.isArray(parsed)) allUsers.push(...parsed);
+        } catch (e) {}
+    }
+
+    // Find matching user credential
+    for (const u of allUsers) {
+        if (!u || !u.username || u.password !== pass) continue;
+
+        const username = u.username.toLowerCase();
+        const name = (u.name || '').toLowerCase();
+        const email = (u.email || `${username}@student.rangermate.edu`).toLowerCase();
+
+        if (inputLower === username ||
+            inputLower === name ||
+            inputLower === email ||
+            inputLower === username.replace('_', '') ||
+            inputLower.split('@')[0] === username ||
+            name.includes(inputLower)) {
+            return u;
+        }
+    }
+    return null;
+}
+
 async function login(){
-    const email = document.getElementById("email").value.trim();
+    const emailInput = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const error = document.getElementById("error");
     const loginBtn = document.getElementById("loginBtn");
     const loader = document.getElementById('loader-overlay');
-    loader.classList.add('visible');
 
     error.textContent = "";
 
-    if(!email || !password){
+    if(!emailInput || !password){
         error.textContent = "Please fill in all fields.";
-        loader.classList.remove('visible');
         return;
     }
 
+    loader.classList.add('visible');
     loginBtn.disabled = true;
 
-    try{
-        const response = await fetch(API_URL,{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json"
-            },
-            body:JSON.stringify({
-                email:email,
-                password:password
-            })
-        });
+    let usersList = [];
 
-        const data = await response.json();
-        loginBtn.disabled = false;
-
-        if(response.ok){
-            if(data.token){
-                localStorage.setItem("token", data.token);
+    // 1. Fetch current users from Admin Portal API
+    try {
+        const apiLoginUrl = await getActiveLoginApiUrl();
+        const apiUsersUrl = apiLoginUrl.replace('/api/login', '/api/users');
+        const res = await fetch(apiUsersUrl);
+        if (res.ok) {
+            const data = await res.json();
+            if (data.users && Array.isArray(data.users)) {
+                usersList = data.users;
             }
-
-            // Save dynamic user profile info from login response or email
-            let userEmail = email;
-            let userName = '';
-            if (data.user) {
-                userName = data.user.name || data.user.fullName || data.user.username || '';
-                userEmail = data.user.email || email;
-            } else if (data.name || data.fullName) {
-                userName = data.name || data.fullName;
-            }
-
-            if (!userName && userEmail) {
-                const handle = userEmail.split('@')[0];
-                userName = handle.replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-            }
-
-            const profileObj = {
-                name: userName || 'Student',
-                email: userEmail,
-                role: (data.user && data.user.role) || 'Student Member',
-                school: '',
-                avatar: '👨‍🎓'
-            };
-
-            localStorage.setItem('rangermate_user_profile', JSON.stringify(profileObj));
-            localStorage.setItem('user_name', userName || 'Student');
-            localStorage.setItem('user_email', userEmail);
-
-            setTimeout(() => {
-                window.location.href = '../home/';
-            }, 500);
-
-        }else{
-            error.textContent = data.message || "Invalid email or password.";
-            loader.classList.remove('visible');
         }
+    } catch (e) {
+        console.warn("Could not fetch live API, checking local code files...");
+    }
 
-    }catch(err){
+    // Fallback: load users directly from users.js code file
+    if (!usersList || usersList.length === 0) {
+        if (window.RANGERMATE_USERS && Array.isArray(window.RANGERMATE_USERS)) {
+            usersList = window.RANGERMATE_USERS;
+        }
+    }
+
+    // 2. Check if user exists in Admin Portal database
+    const matchedUser = usersList.find(u => {
+        const uUser = (u.username || '').toLowerCase();
+        const uName = (u.name || '').toLowerCase();
+        const inputLower = emailInput.toLowerCase();
+        const uPass = u.password || '';
+
+        return (inputLower === uUser || inputLower === uName || inputLower.split('@')[0] === uUser) && password === uPass;
+    });
+
+    if (matchedUser) {
+        // User exists! Save profile and open dashboard home
+        const profileObj = {
+            name: matchedUser.name || matchedUser.username,
+            email: `${matchedUser.username}@student.rangermate.edu`,
+            role: matchedUser.role || 'Student Member',
+            school: '',
+            avatar: '👨‍🎓'
+        };
+
+        localStorage.setItem('rangermate_user_profile', JSON.stringify(profileObj));
+        localStorage.setItem('user_name', profileObj.name);
+        localStorage.setItem('user_email', profileObj.email);
+
+        setTimeout(() => {
+            window.location.href = '../home/';
+        }, 500);
+    } else {
         loginBtn.disabled = false;
         loader.classList.remove('visible');
-        error.textContent = "Unable to connect to server.";
+        error.textContent = "Invalid username or password. User not found in Admin Portal.";
     }
 }
 </script>

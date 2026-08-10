@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | RangerMate</title>
+<link rel="icon" type="image/png" href="../assets/images/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #0f1117;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120, 119, 198, 0.3), transparent),
+        radial-gradient(ellipse 80% 50% at 50% 120%, rgba(99, 102, 241, 0.3), transparent);
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    animation: fade-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.brand-header {
+    margin-bottom: 28px;
+}
+
+.brand-logo {
+    width: 170px;
+    margin-bottom: 14px;
+}
+
+.admin-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 5px 14px;
+    border-radius: 20px;
+}
+
+.login-card h2 {
+    color: #ffffff;
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper i.field-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 15px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 14px 14px 14px 42px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.form-control:focus {
+    border-color: #6c5ce7;
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.25);
+    background: rgba(15, 23, 42, 0.9);
+}
+
+.toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    cursor: pointer;
+    font-size: 14px;
+    transition: color 0.2s;
+}
+
+.toggle-password:hover {
+    color: #a29bfe;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6c5ce7, #574b90);
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
+    background: linear-gradient(135deg, #7d6dfa, #6456a3);
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.alert-box {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    display: none;
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+}
+
+.alert-success {
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+}
+
+.footer-link {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-link a {
+    color: #94a3b8;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.footer-link a:hover {
+    color: #ffffff;
+}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="brand-header">
+        <img src="../assets/images/logo.png" alt="RangerMate Logo" class="brand-logo"><br>
+        <span class="admin-badge">Admin Portal</span>
+    </div>
+
+    <h2>Administrator Sign In</h2>
+    <p class="subtitle">Enter your admin credentials to access management portal</p>
+
+    <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+            <label for="adminUsername">Admin Username / Email</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-user-shield field-icon"></i>
+                <input 
+                    type="text" 
+                    id="adminUsername" 
+                    class="form-control" 
+                    placeholder="e.g. admin or zayan_admin"
+                    required
+                    autocomplete="username">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock field-icon"></i>
+                <input 
+                    type="password" 
+                    id="adminPassword" 
+                    class="form-control" 
+                    placeholder="Enter admin password"
+                    required
+                    autocomplete="current-password">
+                <i class="fa-solid fa-eye toggle-password" id="togglePasswordBtn" onclick="togglePasswordVisibility()"></i>
+            </div>
+        </div>
+
+        <button type="submit" id="loginBtn" class="login-btn">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin Portal
+        </button>
+
+        <div id="alertBox" class="alert-box"></div>
+    </form>
+
+    <div class="footer-link">
+        <a href="../login/index.html"><i class="fa-solid fa-graduation-cap"></i> Student Member Login</a>
+    </div>
+</div>
+
+<script>
+let API_BASE = 'http://localhost:5060';
+
+async function discoverApiBase() {
+    if (window.location.origin.includes('http')) {
+        try {
+            const res = await fetch(`${window.location.origin}/api/admin/users`);
+            if (res.ok) {
+                API_BASE = window.location.origin;
+                return;
+            }
+        } catch (e) {}
+    }
+
+    const candidateHosts = [
+        `http://127.0.0.1:5060`, `http://localhost:5060`,
+        `http://127.0.0.1:5061`, `http://localhost:5061`,
+        `http://127.0.0.1:5062`, `http://localhost:5062`,
+        `http://127.0.0.1:5063`, `http://localhost:5063`,
+        `http://127.0.0.1:5050`, `http://localhost:5050`,
+        `http://127.0.0.1:3000`, `http://localhost:3000`,
+        `http://127.0.0.1:8080`, `http://localhost:8080`
+    ];
+
+    for (const host of candidateHosts) {
+        try {
+            const res = await fetch(`${host}/api/admin/users`);
+            if (res.ok) {
+                API_BASE = host;
+                return;
+            }
+        } catch (e) {}
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    discoverApiBase();
+    // Redirect if already logged in as admin
+    const session = localStorage.getItem('rangermate_admin_session');
+    if (session) {
+        window.location.href = "index.html";
+    }
+});
+
+function togglePasswordVisibility() {
+    const input = document.getElementById("adminPassword");
+    const icon = document.getElementById("togglePasswordBtn");
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+}
+
+async function handleAdminLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById("adminUsername").value.trim();
+    const password = document.getElementById("adminPassword").value.trim();
+    const loginBtn = document.getElementById("loginBtn");
+
+    if (!username || !password) {
+        showAlert("Please enter both username and password.", "error");
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...';
+
+    try {
+        await discoverApiBase();
+        const res = await fetch(`${API_BASE}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            showAlert("Login successful! Opening Admin Portal...", "success");
+            const adminUser = data.user || { name: username, username: username, role: "Administrator" };
+            localStorage.setItem('rangermate_admin_session', JSON.stringify({
+                token: data.token || 'admin-session-token',
+                admin: adminUser,
+                loggedInAt: new Date().toISOString()
+            }));
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 600);
+            return;
+        } else {
+            showAlert(data.message || "Invalid Admin username or password.", "error");
+        }
+    } catch (err) {
+        showAlert("Unable to connect to Admin Server. Please run 'python3 admin/server.py' in terminal.", "error");
+    }
+
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin Portal';
+}
+
+function showAlert(msg, type) {
+    const box = document.getElementById("alertBox");
+    box.className = `alert-box alert-${type}`;
+    box.textContent = msg;
+    box.style.display = "block";
+}
+</script>
+
+</body>
+</html>
