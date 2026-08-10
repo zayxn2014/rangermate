@@ -275,9 +275,9 @@
                 Calculated dynamically from activity across all RangerMate tools (Study Timer, Tasks, Notes, Flashcards & Quizzes).
               </p>
             </div>
-            <div id="report-overall-level-badge" class="px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5" style="background: rgba(108, 92, 231, 0.2); color: #a29bfe; border: 1px solid rgba(108, 92, 231, 0.4);">
+            <div id="report-overall-level-badge" onclick="if(window.parent && window.parent.openLevelModal) window.parent.openLevelModal()" class="px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition-opacity" style="background: rgba(108, 92, 231, 0.2); color: #a29bfe; border: 1px solid rgba(108, 92, 231, 0.4);" title="RangerMate Level Guide (Click for details)">
               <i data-lucide="award" class="w-3.5 h-3.5"></i>
-              <span id="report-overall-level-text">Level 1 • Novice Scholar</span>
+              <span id="report-overall-level-text">Lvl 1</span>
             </div>
           </div>
 
@@ -600,12 +600,14 @@
 
       grid.innerHTML = htmlArray.join('');
 
-      let overallLevel = "Level 1 • Novice Scholar";
-      if (totalXP >= 800) overallLevel = "Level 3 • Grandmaster Scholar";
-      else if (totalXP >= 300) overallLevel = "Level 2 • Active Ranger";
+      let lvlNum = 1;
+      if (totalXP >= 3000) lvlNum = 5 + Math.floor((totalXP - 3000) / 2000);
+      else if (totalXP >= 1500) lvlNum = 4;
+      else if (totalXP >= 800) lvlNum = 3;
+      else if (totalXP >= 300) lvlNum = 2;
 
       if (overallBadgeText) {
-        overallBadgeText.textContent = `${overallLevel} (${totalXP} Total XP)`;
+        overallBadgeText.textContent = `Lvl ${lvlNum} (${totalXP} Total XP)`;
       }
     }
 
