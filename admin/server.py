@@ -15,6 +15,7 @@ import sys
 import json
 import datetime
 import urllib.parse
+import subprocess
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 PORT = 5060
@@ -60,7 +61,19 @@ def load_admin_users():
         return []
 
 
-def save_admin_users(users_data):
+def git_auto_sync(file_path, action_desc="Update user database"):
+    try:
+        rel_file = os.path.relpath(file_path, PROJECT_ROOT)
+        subprocess.run(["git", "add", rel_file], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "commit", "-m", f"Auto-sync DB: {action_desc}"], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=PROJECT_ROOT, text=True).strip()
+        subprocess.run(["git", "push", "origin", branch], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(f"[GIT AUTO-SYNC] Pushed {rel_file} ({action_desc}) to origin/{branch}")
+    except Exception as e:
+        print(f"[GIT AUTO-SYNC NOTE] Local save completed. Git sync note: {e}")
+
+
+def save_admin_users(users_data, action_desc="Updated admin database"):
     try:
         py_content = (
             '"""\n'
@@ -73,6 +86,7 @@ def save_admin_users(users_data):
         )
         with open(ADMIN_USERS_PY_FILE, "w", encoding="utf-8") as f:
             f.write(py_content)
+        git_auto_sync(ADMIN_USERS_PY_FILE, action_desc)
         return True
     except Exception as e:
         print(f"[ERROR] Writing admin/admin_users_db.py: {e}")
@@ -98,7 +112,7 @@ def load_student_users():
                 "createdAt": "2026-08-10T12:30:00.000Z"
             }
         ]
-        save_student_users(default_students)
+        save_student_users(default_students, "Initial default students")
         return default_students
 
     try:
@@ -113,7 +127,7 @@ def load_student_users():
         return []
 
 
-def save_student_users(users_data):
+def save_student_users(users_data, action_desc="Updated student database"):
     try:
         py_content = (
             '"""\n'
@@ -126,6 +140,7 @@ def save_student_users(users_data):
         )
         with open(STUDENT_USERS_PY_FILE, "w", encoding="utf-8") as f:
             f.write(py_content)
+        git_auto_sync(STUDENT_USERS_PY_FILE, action_desc)
         return True
     except Exception as e:
         print(f"[ERROR] Writing admin/users_db.py: {e}")
@@ -265,7 +280,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 "createdAt": datetime.datetime.utcnow().isoformat() + "Z"
             }
             admins.append(new_admin)
-            if save_admin_users(admins):
+            if save_admin_users(admins, f"Added admin user '{username}'"):
                 print(f"[ADMIN SERVER] Added Admin: {username} ({name}) -> admin/admin_users_db.py")
                 self._send_json(201, {"success": True, "message": "Admin user added successfully to admin/admin_users_db.py!", "user": new_admin, "users": admins})
             else:
@@ -284,7 +299,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 self._send_json(404, {"success": False, "message": f"Admin user '{username}' not found."})
                 return
 
-            save_admin_users(filtered)
+            save_admin_users(filtered, f"Deleted admin user '{username}'")
             self._send_json(200, {"success": True, "message": f"Admin user '{username}' deleted.", "users": filtered})
             return
 
@@ -312,7 +327,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 "createdAt": datetime.datetime.utcnow().isoformat() + "Z"
             }
             students.append(new_student)
-            if save_student_users(students):
+            if save_student_users(students, f"Added student user '{username}'"):
                 print(f"[ADMIN SERVER] Added Student: {username} ({name}) -> admin/users_db.py")
                 self._send_json(201, {"success": True, "message": "Student user added successfully to admin/users_db.py!", "user": new_student, "users": students})
             else:
@@ -331,7 +346,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 self._send_json(404, {"success": False, "message": f"Student user '{username}' not found."})
                 return
 
-            save_student_users(filtered)
+            save_student_users(filtered, f"Deleted student user '{username}'")
             self._send_json(200, {"success": True, "message": f"Student user '{username}' deleted.", "users": filtered})
             return
 
