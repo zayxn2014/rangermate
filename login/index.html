@@ -1,360 +1,387 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login | RangerMate</title>
-<link rel="icon" type="image/png" href="../assets/images/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
-<style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'DM Sans', sans-serif;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | RangerMate</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', sans-serif;
+        }
 
-body{
-    min-height:100vh;
-    background:#0f1117;
-    display:flex;
-    align-items: center;
-    justify-content: center;
-    overflow:hidden;
-    background-image:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120, 119, 198, 0.3), transparent),
-        radial-gradient(ellipse 80% 50% at 50% 120%, rgba(99, 102, 241, 0.3), transparent);
-}
+        body {
+            min-height: 100vh;
+            background: #0f1117;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120, 119, 198, 0.3), transparent),
+                radial-gradient(ellipse 80% 50% at 50% 120%, rgba(99, 102, 241, 0.3), transparent);
+        }
 
-.login-box {
-    width: 100%;
-    max-width: 400px;
-    padding: 40px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    text-align: center;
-    animation: fade-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes fade-in {
-    from { opacity: 0; transform: translateY(20px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            text-align: center;
+            animation: fade-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-.logo {
-    width: 180px;
-    margin: 0 auto 24px;
-}
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
 
-.login-box h2{
-    color:#1e293b;
-    font-family: 'Fraunces', serif;
-    font-size: 28px;
-    margin-bottom:10px;
-}
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
 
-.subtitle{
-    color:#64748b;
-    margin-bottom:35px;
-    font-size: 15px;
-}
+        .logo {
+            width: 180px;
+            margin: 0 auto 24px;
+        }
 
-.input-group{
-    margin-bottom:20px;
-    text-align: left;
-    position: relative;
-}
+        .login-box h2 {
+            color: #1e293b;
+            font-family: 'Fraunces', serif;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
 
-.input-group input{
-    width:100%;
-    padding:14px;
-    border:none;
-    border-radius:12px;
-    font-size:16px;
-    outline:none;
-    background: #f1f5f9;
-    color: #1e293b;
-    border: 1px solid #e2e8f0;
-    transition: border-color 0.2s;
-}
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
 
-.input-group input:focus {
-    border-color: #6c5ce7;
-}
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
 
-.login-btn{
-    width:100%;
-    padding:16px;
-    border:none;
-    border-radius:12px;
-    background:#6c5ce7;
-    color:white;
-    font-weight:700;
-    font-size:17px;
-    cursor:pointer;
-    transition: all 0.2s;
-}
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            transition: border-color 0.2s;
+        }
 
-.login-btn:hover{
-    transform:translateY(-2px);
-    opacity: 0.9;
-    box-shadow: 0 8px 20px rgba(108, 92, 231, 0.25);
-}
+        .input-group input:focus {
+            border-color: #6c5ce7;
+        }
 
-.login-btn:disabled{
-    opacity:0.7;
-    cursor:not-allowed;
-}
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: #6c5ce7;
+            color: white;
+            font-weight: 700;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
 
-#error{
-    color:#e74c3c;
-    text-align:center;
-    margin-top:15px;
-    font-size: 14px;
-    min-height: 20px;
-}
+        .login-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.25);
+        }
 
-/* Loader Styling */
-.loader-overlay {
-    position: fixed;
-    inset: 0;
-    background: #ffffff;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s ease-in-out;
-}
-.loader-overlay.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-.loader-content {
-    text-align: center;
-    transform: scale(0.9);
-    opacity: 0;
-    animation: pop-in 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes pop-in {
-    to { transform: scale(1); opacity: 1; }
-}
-.loader-logo {
-    width: 220px;
-    height: auto;
-    animation: pulse-logo 2.5s infinite ease-in-out;
-    background: white;
-    padding: 25px 40px;
-    border-radius: 24px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-}
-@keyframes pulse-logo {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.05); opacity: 0.9; }
-}
-.loader-text {
-    color: #4a4660; font-weight: 600; margin-top: 20px; letter-spacing: 2px; text-transform: uppercase; font-size: 14px;
-}
-@media(max-width:1000px){
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
 
-    body{
-        padding: 20px;
-    }
+        #error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+        }
 
-    .login-box {
-        padding: 30px;
-    }
+        /* Loader Styling */
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+        }
 
-}
-</style>
+        .loader-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .loader-content {
+            text-align: center;
+            transform: scale(0.9);
+            opacity: 0;
+            animation: pop-in 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pop-in {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .loader-logo {
+            width: 220px;
+            height: auto;
+            animation: pulse-logo 2.5s infinite ease-in-out;
+            background: white;
+            padding: 25px 40px;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes pulse-logo {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.9;
+            }
+        }
+
+        .loader-text {
+            color: #4a4660;
+            font-weight: 600;
+            margin-top: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        @media(max-width:1000px) {
+
+            body {
+                padding: 20px;
+            }
+
+            .login-box {
+                padding: 30px;
+            }
+
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="login-box">
-    <img src="../assets/images/logo.png" alt="RangerMate Logo" class="logo">
-    <h2>Welcome Back</h2>
-    <p class="subtitle">Sign in to your account</p>
+    <div class="login-box">
+        <img src="../assets/images/logo.png" alt="RangerMate Logo" class="logo">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to your account</p>
 
-    <div class="input-group">
-        <input
-            type="text"
-            id="email"
-            placeholder="Username or Email Address"
-            autocomplete="username">
+        <div class="input-group">
+            <input type="text" id="email" placeholder="Username or Email Address" autocomplete="username">
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+        </div>
+
+        <button id="loginBtn" class="login-btn" onclick="login()">
+            Login
+        </button>
+
+        <p id="error"></p>
+
+        <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
+            <a href="../admin/"
+                style="color: #6c5ce7; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                ⚙️ Go to Admin Portal
+            </a>
+        </div>
+
     </div>
 
-    <div class="input-group">
-        <input
-            type="password"
-            id="password"
-            placeholder="Password"
-            autocomplete="current-password">
+    <!-- Loader -->
+    <div id="loader-overlay" class="loader-overlay">
+        <div class="loader-content">
+            <img src="../assets/images/logo.png" alt="RangerMate Logo" class="loader-logo">
+            <p class="loader-text">Authenticating...</p>
+        </div>
     </div>
 
-    <button
-        id="loginBtn"
-        class="login-btn"
-        onclick="login()">
-        Login
-    </button>
+    <script>
 
-    <p id="error"></p>
+        let PROD_DOMAIN = "https://rangermate.rangerinc.co";
 
-    <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-        <a href="../admin/" style="color: #6c5ce7; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-            ⚙️ Go to Admin Portal
-        </a>
-    </div>
+        async function getActiveStudentUsersApiUrl() {
+            const candidateHosts = [
+                PROD_DOMAIN,
+                window.location.origin,
+                `http://127.0.0.1:5060`, `http://localhost:5060`,
+                `http://127.0.0.1:5061`, `http://localhost:5061`,
+                `http://127.0.0.1:3000`, `http://localhost:3000`
+            ];
 
-</div>
-
-<!-- Loader -->
-<div id="loader-overlay" class="loader-overlay">
-    <div class="loader-content">
-        <img src="../assets/images/logo.png" alt="RangerMate Logo" class="loader-logo">
-        <p class="loader-text">Authenticating...</p>
-    </div>
-</div>
-
-<script>
-
-let PROD_DOMAIN = "https://rangermate.rangerinc.co";
-
-async function getActiveStudentUsersApiUrl() {
-    const candidateHosts = [
-        PROD_DOMAIN,
-        window.location.origin,
-        `http://127.0.0.1:5060`, `http://localhost:5060`,
-        `http://127.0.0.1:5061`, `http://localhost:5061`,
-        `http://127.0.0.1:3000`, `http://localhost:3000`
-    ];
-
-    for (const host of candidateHosts) {
-        if (!host || !host.startsWith('http')) continue;
-        try {
-            const res = await fetch(`${host.replace(/\/$/, '')}/api/users`);
-            if (res.ok) {
-                return `${host.replace(/\/$/, '')}/api/users`;
+            for (const host of candidateHosts) {
+                if (!host || !host.startsWith('http')) continue;
+                try {
+                    const res = await fetch(`${host.replace(/\/$/, '')}/api/users`);
+                    if (res.ok) {
+                        return `${host.replace(/\/$/, '')}/api/users`;
+                    }
+                } catch (e) { }
             }
-        } catch (e) {}
-    }
-    return `${PROD_DOMAIN}/api/users`;
-}
-
-document.addEventListener("keydown", function(e){
-    if(e.key === "Enter"){
-        login();
-    }
-});
-
-function findUserInCodeOrStorage(loginInput, passInput) {
-    const inputLower = (loginInput || '').trim().toLowerCase();
-    const pass = (passInput || '').trim();
-
-    let allUsers = [];
-
-    // 1. Load from users.js code file (window.RANGERMATE_USERS)
-    if (window.RANGERMATE_USERS && Array.isArray(window.RANGERMATE_USERS)) {
-        allUsers.push(...window.RANGERMATE_USERS);
-    }
-
-    // 2. Load from localStorage cache
-    const localDbStr = localStorage.getItem('rangermate_users_db');
-    if (localDbStr) {
-        try {
-            const parsed = JSON.parse(localDbStr);
-            if (Array.isArray(parsed)) allUsers.push(...parsed);
-        } catch (e) {}
-    }
-
-    // Find matching user credential
-    for (const u of allUsers) {
-        if (!u || !u.username || u.password !== pass) continue;
-
-        const username = u.username.toLowerCase();
-        const name = (u.name || '').toLowerCase();
-        const email = (u.email || `${username}@student.rangermate.edu`).toLowerCase();
-
-        if (inputLower === username ||
-            inputLower === name ||
-            inputLower === email ||
-            inputLower === username.replace('_', '') ||
-            inputLower.split('@')[0] === username ||
-            name.includes(inputLower)) {
-            return u;
+            return `${PROD_DOMAIN}/api/users`;
         }
-    }
-    return null;
-}
 
-async function login(){
-    const emailInput = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const error = document.getElementById("error");
-    const loginBtn = document.getElementById("loginBtn");
-    const loader = document.getElementById('loader-overlay');
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                login();
+            }
+        });
 
-    error.textContent = "";
+        function findUserInCodeOrStorage(loginInput, passInput) {
+            const inputLower = (loginInput || '').trim().toLowerCase();
+            const pass = (passInput || '').trim();
 
-    if(!emailInput || !password){
-        error.textContent = "Please fill in all fields.";
-        return;
-    }
+            let allUsers = [];
 
-    loader.classList.add('visible');
-    loginBtn.disabled = true;
+            // 1. Load from users.js code file (window.RANGERMATE_USERS)
+            if (window.RANGERMATE_USERS && Array.isArray(window.RANGERMATE_USERS)) {
+                allUsers.push(...window.RANGERMATE_USERS);
+            }
 
-    let usersList = [];
+            // 2. Load from localStorage cache
+            const localDbStr = localStorage.getItem('rangermate_users_db');
+            if (localDbStr) {
+                try {
+                    const parsed = JSON.parse(localDbStr);
+                    if (Array.isArray(parsed)) allUsers.push(...parsed);
+                } catch (e) { }
+            }
 
-    // 1. Fetch current student users from Admin Portal Users API
-    try {
-        const apiUsersUrl = await getActiveStudentUsersApiUrl();
-        const res = await fetch(apiUsersUrl);
-        if (res.ok) {
-            const data = await res.json();
-            if (data.users && Array.isArray(data.users)) {
-                usersList = data.users;
+            // Find matching user credential
+            for (const u of allUsers) {
+                if (!u || !u.username || u.password !== pass) continue;
+
+                const username = u.username.toLowerCase();
+                const name = (u.name || '').toLowerCase();
+                const email = (u.email || `${username}@student.rangermate.edu`).toLowerCase();
+
+                if (inputLower === username ||
+                    inputLower === name ||
+                    inputLower === email ||
+                    inputLower === username.replace('_', '') ||
+                    inputLower.split('@')[0] === username ||
+                    name.includes(inputLower)) {
+                    return u;
+                }
+            }
+            return null;
+        }
+
+        async function login() {
+            const emailInput = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const error = document.getElementById("error");
+            const loginBtn = document.getElementById("loginBtn");
+            const loader = document.getElementById('loader-overlay');
+
+            error.textContent = "";
+
+            if (!emailInput || !password) {
+                error.textContent = "Please fill in all fields.";
+                return;
+            }
+
+            loader.classList.add('visible');
+            loginBtn.disabled = true;
+
+            let usersList = [];
+
+            // 1. Fetch current student users from Admin Portal Users API
+            try {
+                const apiUsersUrl = await getActiveStudentUsersApiUrl();
+                const res = await fetch(apiUsersUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.users && Array.isArray(data.users)) {
+                        usersList = data.users;
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not fetch student users from API, falling back to local cache...");
+            }
+
+            // 2. Check if user exists in Student Users database (admin/users_db.py)
+            const matchedUser = usersList.find(u => {
+                const uUser = (u.username || '').toLowerCase();
+                const uName = (u.name || '').toLowerCase();
+                const inputLower = emailInput.toLowerCase();
+                const uPass = u.password || '';
+
+                return (inputLower === uUser || inputLower === uName || inputLower.split('@')[0] === uUser) && password === uPass;
+            });
+
+            if (matchedUser) {
+                // User exists! Save profile and open dashboard home
+                const profileObj = {
+                    name: matchedUser.name || matchedUser.username,
+                    email: `${matchedUser.username}@student.rangermate.edu`,
+                    role: matchedUser.role || 'Student Member',
+                    school: '',
+                    avatar: '👨‍🎓'
+                };
+
+                localStorage.setItem('rangermate_user_profile', JSON.stringify(profileObj));
+                localStorage.setItem('user_name', profileObj.name);
+                localStorage.setItem('user_email', profileObj.email);
+
+                setTimeout(() => {
+                    window.location.href = '../home/';
+                }, 500);
+            } else {
+                loginBtn.disabled = false;
+                loader.classList.remove('visible');
+                error.textContent = "Invalid username or password. User not found in Admin Portal.";
             }
         }
-    } catch (e) {
-        console.warn("Could not fetch student users from API, falling back to local cache...");
-    }
-
-    // 2. Check if user exists in Student Users database (admin/users_db.py)
-    const matchedUser = usersList.find(u => {
-        const uUser = (u.username || '').toLowerCase();
-        const uName = (u.name || '').toLowerCase();
-        const inputLower = emailInput.toLowerCase();
-        const uPass = u.password || '';
-
-        return (inputLower === uUser || inputLower === uName || inputLower.split('@')[0] === uUser) && password === uPass;
-    });
-
-    if (matchedUser) {
-        // User exists! Save profile and open dashboard home
-        const profileObj = {
-            name: matchedUser.name || matchedUser.username,
-            email: `${matchedUser.username}@student.rangermate.edu`,
-            role: matchedUser.role || 'Student Member',
-            school: '',
-            avatar: '👨‍🎓'
-        };
-
-        localStorage.setItem('rangermate_user_profile', JSON.stringify(profileObj));
-        localStorage.setItem('user_name', profileObj.name);
-        localStorage.setItem('user_email', profileObj.email);
-
-        setTimeout(() => {
-            window.location.href = '../home/';
-        }, 500);
-    } else {
-        loginBtn.disabled = false;
-        loader.classList.remove('visible');
-        error.textContent = "Invalid username or password. User not found in Admin Portal.";
-    }
-}
-</script>
+    </script>
 
 </body>
+
 </html>
