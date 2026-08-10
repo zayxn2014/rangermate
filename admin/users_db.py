@@ -8,7 +8,7 @@ When a user is added on the Admin page, this Python file is updated directly.
 STUDENT_USERS = [
   {
     "username": "zayan@admin.com",
-    "name": "Zayan Fahadudeen",
+    "name": "Zayan Fahadudeen Updated",
     "password": "rangermate",
     "role": "Student",
     "createdAt": "2026-08-10T12:40:47.940091Z"
