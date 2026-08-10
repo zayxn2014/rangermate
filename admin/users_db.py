@@ -19,5 +19,12 @@ STUDENT_USERS = [
     "password": "zayanfahad",
     "role": "Student",
     "createdAt": "2026-08-10T12:41:23.249850Z"
+  },
+  {
+    "username": "prod_student",
+    "name": "Prod Student",
+    "password": "studentpass123",
+    "role": "Student",
+    "createdAt": "2026-08-10T12:51:18.277191Z"
   }
 ]
