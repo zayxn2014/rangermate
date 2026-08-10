@@ -7,24 +7,17 @@ When an Admin user is added on the Admin Portal, this Python file is updated dir
 
 ADMIN_USERS = [
   {
-    "username": "admin",
-    "name": "Super Admin",
-    "password": "adminpassword123",
+    "username": "zayan@admin.com",
+    "name": "Zayan Fahadudeen",
+    "password": "rangermate",
     "role": "Administrator",
-    "createdAt": "2026-08-10T12:00:00.000Z"
+    "createdAt": "2026-08-10T12:41:52.723471Z"
   },
   {
-    "username": "zayan_admin",
-    "name": "Zayan Admin",
-    "password": "rangermate123",
+    "username": "y.mohdriaz@gmail.com",
+    "name": "Riyaz Mohamed",
+    "password": "zayanfahad",
     "role": "Administrator",
-    "createdAt": "2026-08-10T12:10:00.000Z"
-  },
-  {
-    "username": "zayan@rangermate.admin",
-    "name": "Rangermate Admin",
-    "password": "study_rangermate",
-    "role": "Administrator",
-    "createdAt": "2026-08-10T12:17:33.180169Z"
+    "createdAt": "2026-08-10T12:42:15.788464Z"
   }
 ]
