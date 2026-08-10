@@ -219,27 +219,27 @@ body{
 
 <script>
 
-let LOCAL_API_URL = "http://localhost:5060/api/login";
+let PROD_DOMAIN = "https://rangermate.rangerinc.co";
 
-async function getActiveLoginApiUrl() {
-    if (window.location.origin.includes('http')) {
-        return `${window.location.origin}/api/login`;
-    }
+async function getActiveStudentUsersApiUrl() {
     const candidateHosts = [
+        PROD_DOMAIN,
+        window.location.origin,
         `http://127.0.0.1:5060`, `http://localhost:5060`,
-        `http://127.0.0.1:5000`, `http://localhost:5000`,
-        `http://127.0.0.1:3000`, `http://localhost:3000`,
-        `http://127.0.0.1:8080`, `http://localhost:8080`
+        `http://127.0.0.1:5061`, `http://localhost:5061`,
+        `http://127.0.0.1:3000`, `http://localhost:3000`
     ];
+
     for (const host of candidateHosts) {
+        if (!host || !host.startsWith('http')) continue;
         try {
-            const res = await fetch(`${host}/api/users`);
+            const res = await fetch(`${host.replace(/\/$/, '')}/api/users`);
             if (res.ok) {
-                return `${host}/api/login`;
+                return `${host.replace(/\/$/, '')}/api/users`;
             }
         } catch (e) {}
     }
-    return "http://127.0.0.1:5060/api/login";
+    return `${PROD_DOMAIN}/api/users`;
 }
 
 document.addEventListener("keydown", function(e){
@@ -307,10 +307,9 @@ async function login(){
 
     let usersList = [];
 
-    // 1. Fetch current users from Admin Portal API
+    // 1. Fetch current student users from Admin Portal Users API
     try {
-        const apiLoginUrl = await getActiveLoginApiUrl();
-        const apiUsersUrl = apiLoginUrl.replace('/api/login', '/api/users');
+        const apiUsersUrl = await getActiveStudentUsersApiUrl();
         const res = await fetch(apiUsersUrl);
         if (res.ok) {
             const data = await res.json();
@@ -319,17 +318,10 @@ async function login(){
             }
         }
     } catch (e) {
-        console.warn("Could not fetch live API, checking local code files...");
+        console.warn("Could not fetch student users from API, falling back to local cache...");
     }
 
-    // Fallback: load users directly from users.js code file
-    if (!usersList || usersList.length === 0) {
-        if (window.RANGERMATE_USERS && Array.isArray(window.RANGERMATE_USERS)) {
-            usersList = window.RANGERMATE_USERS;
-        }
-    }
-
-    // 2. Check if user exists in Admin Portal database
+    // 2. Check if user exists in Student Users database (admin/users_db.py)
     const matchedUser = usersList.find(u => {
         const uUser = (u.username || '').toLowerCase();
         const uName = (u.name || '').toLowerCase();
