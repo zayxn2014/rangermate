@@ -654,23 +654,52 @@ let PROD_DOMAIN = 'https://rangermate.rangerinc.co';
 let API_BASE = PROD_DOMAIN;
 
 async function discoverApiBase() {
-    const candidateHosts = [
-        window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : null,
-        `http://127.0.0.1:5060`, `http://localhost:5060`,
-        `http://127.0.0.1:5061`, `http://localhost:5061`,
-        `http://127.0.0.1:3000`, `http://localhost:3000`,
-        PROD_DOMAIN
-    ].filter(Boolean);
-
-    for (const host of candidateHosts) {
+    if (window.location.origin && window.location.origin.startsWith('http')) {
         try {
-            const cleanHost = host.replace(/\/$/, '');
-            const res = await fetch(`${cleanHost}/api/admin/users`);
-            if (res.ok) {
-                API_BASE = cleanHost;
-                return cleanHost;
+            const testRes = await fetch('/api/admin/users');
+            if (testRes.ok) {
+                const testData = await testRes.json();
+                if (testData && testData.users) {
+                    API_BASE = '';
+                    return '';
+                }
             }
         } catch (e) {}
+    }
+
+    const candidateHosts = [
+        `http://127.0.0.1:5060`, `http://localhost:5060`,
+        `http://127.0.0.1:5061`, `http://localhost:5061`,
+        `http://127.0.0.1:5062`, `http://localhost:5062`,
+        `http://127.0.0.1:5063`, `http://localhost:5063`,
+        `http://127.0.0.1:5064`, `http://localhost:5064`,
+        `http://127.0.0.1:5065`, `http://localhost:5065`,
+        `http://127.0.0.1:5050`, `http://localhost:5050`,
+        `http://127.0.0.1:3000`, `http://localhost:3000`,
+        `http://127.0.0.1:8080`, `http://localhost:8080`,
+        `http://127.0.0.1:8000`, `http://localhost:8000`,
+        PROD_DOMAIN
+    ];
+
+    const probeHost = async (host) => {
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 1200);
+            const res = await fetch(`${host}/api/admin/users`, { signal: controller.signal });
+            clearTimeout(timer);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.users) return host;
+            }
+        } catch (e) {}
+        return null;
+    };
+
+    const results = await Promise.all(candidateHosts.map(probeHost));
+    const found = results.find(h => h !== null);
+    if (found) {
+        API_BASE = found;
+        return found;
     }
     return API_BASE;
 }
