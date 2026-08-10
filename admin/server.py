@@ -149,20 +149,26 @@ def save_student_users(users_data, action_desc="Updated student database"):
 
 def merge_to_master():
     try:
-        subprocess.run(["git", "add", "admin/users_db.py", "admin/admin_users_db.py"], cwd=PROJECT_ROOT, check=True)
-        status_out = subprocess.check_output(["git", "status", "--porcelain", "admin/users_db.py", "admin/admin_users_db.py"], cwd=PROJECT_ROOT, text=True)
+        subprocess.run(["git", "add", "admin/users_db.py", "admin/admin_users_db.py", "login/users_db.py"], cwd=PROJECT_ROOT, check=True)
+        
+        status_out = subprocess.check_output(["git", "status", "--porcelain"], cwd=PROJECT_ROOT, text=True)
         if status_out.strip():
             subprocess.run(["git", "commit", "-m", "Admin Portal: Save changes & merge to main/master"], cwd=PROJECT_ROOT, check=True)
         
+        # Auto-fetch and merge remote main to avoid non-fast-forward push rejections
+        subprocess.run(["git", "fetch", "origin"], cwd=PROJECT_ROOT, capture_output=True)
+        subprocess.run(["git", "merge", "origin/main", "-m", "Merge remote main into local branch"], cwd=PROJECT_ROOT, capture_output=True)
+
         branch_out = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=PROJECT_ROOT, text=True).strip()
         res_main = subprocess.run(["git", "push", "origin", f"{branch_out}:main"], cwd=PROJECT_ROOT, capture_output=True, text=True)
         res_master = subprocess.run(["git", "push", "origin", f"{branch_out}:master"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        res_branch = subprocess.run(["git", "push", "origin", branch_out], cwd=PROJECT_ROOT, capture_output=True, text=True)
         
-        if res_main.returncode == 0 or res_master.returncode == 0:
+        if res_main.returncode == 0 or res_master.returncode == 0 or res_branch.returncode == 0:
             print("[GIT MERGE MASTER] Successfully merged database code to production master/main branch!")
             return True, "Successfully merged user database code to production master/main code!"
         else:
-            err = (res_main.stderr or res_master.stderr or "Push rejected").strip()
+            err = (res_main.stderr or res_master.stderr or res_branch.stderr or "Push rejected").strip()
             return False, f"Git push failed: {err}"
     except Exception as e:
         print(f"[GIT MERGE MASTER ERROR] {e}")

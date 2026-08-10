@@ -731,14 +731,16 @@ function handleLogout() {
 
 async function handleMergeToMaster() {
     const btn = document.getElementById("btnMergeMaster");
-    if (!confirm("Save current database changes and merge directly into production Master/Main code?")) return;
+    if (!confirm("Save current user database changes and push directly into production Master/Main code?")) return;
 
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Merging to Master...';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Merging to Master...';
+    }
 
     try {
-        await discoverApiBase();
-        const res = await fetch(`${API_BASE}/api/admin/merge-master`, { method: "POST" });
+        const activeBase = await discoverApiBase();
+        const res = await fetch(`${activeBase}/api/admin/merge-master`, { method: "POST" });
         const data = await res.json();
         if (res.ok && data.success) {
             alert("✅ " + data.message);
@@ -746,11 +748,13 @@ async function handleMergeToMaster() {
             alert("❌ " + (data.message || "Failed to merge to master branch."));
         }
     } catch (e) {
-        alert("Server not running or unable to reach API.");
+        alert("❌ Unable to reach Python server. Please ensure 'python3 admin/server.py' is running in terminal.");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save & Merge to Master';
+        }
     }
-
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save & Merge to Master';
 }
 
 function togglePassField(inputId, icon) {
