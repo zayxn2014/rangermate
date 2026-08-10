@@ -238,25 +238,29 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path
+        path = parsed.path.rstrip('/')
 
-        if path == "/api/admin/users":
+        if path in ["/api/admin/users"]:
             users = load_admin_users()
             self._send_json(200, {"success": True, "users": users})
             return
-        elif path == "/api/users" or path == "/api/student/users":
+        elif path in ["/api/users", "/api/student/users"]:
             users = load_student_users()
             self._send_json(200, {"success": True, "users": users})
+            return
+        elif path in ["/api/settings", "/api/user/profile"]:
+            students = load_student_users()
+            self._send_json(200, {"success": True, "profile": students[0] if students else {}})
             return
 
         super().do_GET()
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path
+        path = parsed.path.rstrip('/')
         data = self._read_body_json()
 
-        if path == "/api/admin/merge-master":
+        if path in ["/api/admin/merge-master", "/api/admin/merge"]:
             ok, msg = merge_to_master()
             if ok:
                 self._send_json(200, {"success": True, "message": msg})
@@ -264,7 +268,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 self._send_json(500, {"success": False, "message": msg})
             return
 
-        elif path == "/api/user/profile/update":
+        elif path in ["/api/user/profile/update", "/api/settings/profile", "/api/settings/profile/update"]:
             name = str(data.get("name", "")).strip()
             email = str(data.get("email", "")).strip()
             old_name = str(data.get("oldName", "")).strip()
@@ -362,7 +366,34 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 self._send_json(500, {"success": False, "message": "Failed to save admin user."})
             return
 
-        elif path == "/api/admin/users/delete":
+        elif path in ["/api/admin/users/edit", "/api/admin/users/update"]:
+            old_username = str(data.get("oldUsername", "") or data.get("username", "")).strip()
+            new_username = str(data.get("newUsername", "") or data.get("username", "")).strip()
+            name = str(data.get("name", "")).strip()
+            password = str(data.get("password", "")).strip()
+
+            if not old_username or not name:
+                self._send_json(400, {"success": False, "message": "Username and Name required."})
+                return
+
+            admins = load_admin_users()
+            updated = False
+            for a in admins:
+                if a.get("username", "").lower() == old_username.lower():
+                    a["name"] = name
+                    if new_username: a["username"] = new_username
+                    if password: a["password"] = password
+                    updated = True
+                    break
+
+            if updated:
+                save_admin_users(admins, f"Updated admin user '{new_username or old_username}'")
+                self._send_json(200, {"success": True, "message": f"Admin user '{new_username or old_username}' updated successfully!", "users": admins})
+            else:
+                self._send_json(404, {"success": False, "message": f"Admin user '{old_username}' not found."})
+            return
+
+        elif path in ["/api/admin/users/delete"]:
             username = str(data.get("username", "")).strip()
             if not username:
                 self._send_json(400, {"success": False, "message": "Username required."})
@@ -376,6 +407,34 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
 
             save_admin_users(filtered, f"Deleted admin user '{username}'")
             self._send_json(200, {"success": True, "message": f"Admin user '{username}' deleted.", "users": filtered})
+            return
+
+        # --- STUDENT USERS ENDPOINTS ---
+        elif path in ["/api/users/edit", "/api/users/update", "/api/student/users/edit"]:
+            old_username = str(data.get("oldUsername", "") or data.get("username", "")).strip()
+            new_username = str(data.get("newUsername", "") or data.get("username", "")).strip()
+            name = str(data.get("name", "")).strip()
+            password = str(data.get("password", "")).strip()
+
+            if not old_username or not name:
+                self._send_json(400, {"success": False, "message": "Username and Name required."})
+                return
+
+            students = load_student_users()
+            updated = False
+            for s in students:
+                if s.get("username", "").lower() == old_username.lower():
+                    s["name"] = name
+                    if new_username: s["username"] = new_username
+                    if password: s["password"] = password
+                    updated = True
+                    break
+
+            if updated:
+                save_student_users(students, f"Updated student user '{new_username or old_username}'")
+                self._send_json(200, {"success": True, "message": f"Student user '{new_username or old_username}' updated successfully!", "users": students})
+            else:
+                self._send_json(404, {"success": False, "message": f"Student user '{old_username}' not found."})
             return
 
         # --- STUDENT USERS ENDPOINTS ---
