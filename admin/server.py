@@ -183,8 +183,12 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
 
         if clean_path in ['/admin/login', '/admin/login.html']:
             return os.path.join(ADMIN_DIR, "login.html")
-        elif clean_path in ['', '/admin', '/admin/', '/admin/index.html', '/admin/admin.html']:
-            return os.path.join(ADMIN_DIR, "index.html")
+        elif clean_path in ['/admin/admin_users', '/admin/admin_users.html']:
+            return os.path.join(ADMIN_DIR, "admin_users.html")
+        elif clean_path in ['/admin/users', '/admin/users.html']:
+            return os.path.join(ADMIN_DIR, "users.html")
+        elif clean_path in ['', '/admin', '/admin/', '/admin/index.html']:
+            return os.path.join(ADMIN_DIR, "admin_users.html")
         elif clean_path in ['/login', '/login/', '/login/index.html', '/index.html']:
             return os.path.join(LOGIN_DIR, "index.html")
 
