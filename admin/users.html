@@ -542,11 +542,17 @@ tr:hover td {
             <p>Manage Student accounts stored in admin/users_db.py</p>
         </div>
 
-        <div class="admin-profile-chip">
-            <div class="admin-avatar" id="adminAvatar">A</div>
-            <div class="admin-info">
-                <div class="name" id="adminNameDisplay">Administrator</div>
-                <div class="role">Super Admin</div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <button type="button" id="btnMergeMaster" class="btn-primary" onclick="handleMergeToMaster()" style="padding: 10px 18px; width: auto; font-size: 14px; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Save & Merge to Master
+            </button>
+
+            <div class="admin-profile-chip">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div class="admin-info">
+                    <div class="name" id="adminNameDisplay">Administrator</div>
+                    <div class="role">Super Admin</div>
+                </div>
             </div>
         </div>
     </div>
@@ -697,6 +703,30 @@ function handleLogout() {
         localStorage.removeItem('rangermate_admin_session');
         window.location.href = "login.html";
     }
+}
+
+async function handleMergeToMaster() {
+    const btn = document.getElementById("btnMergeMaster");
+    if (!confirm("Save current database changes and merge directly into production Master/Main code?")) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Merging to Master...';
+
+    try {
+        await discoverApiBase();
+        const res = await fetch(`${API_BASE}/api/admin/merge-master`, { method: "POST" });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            alert("✅ " + data.message);
+        } else {
+            alert("❌ " + (data.message || "Failed to merge to master branch."));
+        }
+    } catch (e) {
+        alert("Server not running or unable to reach API.");
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save & Merge to Master';
 }
 
 function togglePassField(inputId, icon) {

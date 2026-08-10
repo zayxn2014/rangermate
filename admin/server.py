@@ -147,6 +147,28 @@ def save_student_users(users_data, action_desc="Updated student database"):
         return False
 
 
+def merge_to_master():
+    try:
+        subprocess.run(["git", "add", "admin/users_db.py", "admin/admin_users_db.py"], cwd=PROJECT_ROOT, check=True)
+        status_out = subprocess.check_output(["git", "status", "--porcelain", "admin/users_db.py", "admin/admin_users_db.py"], cwd=PROJECT_ROOT, text=True)
+        if status_out.strip():
+            subprocess.run(["git", "commit", "-m", "Admin Portal: Save changes & merge to main/master"], cwd=PROJECT_ROOT, check=True)
+        
+        branch_out = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=PROJECT_ROOT, text=True).strip()
+        res_main = subprocess.run(["git", "push", "origin", f"{branch_out}:main"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        res_master = subprocess.run(["git", "push", "origin", f"{branch_out}:master"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        
+        if res_main.returncode == 0 or res_master.returncode == 0:
+            print("[GIT MERGE MASTER] Successfully merged database code to production master/main branch!")
+            return True, "Successfully merged user database code to production master/main code!"
+        else:
+            err = (res_main.stderr or res_master.stderr or "Push rejected").strip()
+            return False, f"Git push failed: {err}"
+    except Exception as e:
+        print(f"[GIT MERGE MASTER ERROR] {e}")
+        return False, str(e)
+
+
 class RangerMateAdminHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
@@ -227,6 +249,14 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         data = self._read_body_json()
+
+        if path == "/api/admin/merge-master":
+            ok, msg = merge_to_master()
+            if ok:
+                self._send_json(200, {"success": True, "message": msg})
+            else:
+                self._send_json(500, {"success": False, "message": msg})
+            return
 
         # --- ADMIN USERS ENDPOINTS ---
         if path == "/api/admin/login":
