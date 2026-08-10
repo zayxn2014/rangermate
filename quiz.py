@@ -330,15 +330,18 @@ def calculate_user_levels(tool_data: Optional[Dict] = None) -> Dict:
         }
 
     # Overall RangerMate Scholar Level
-    if total_xp >= 800:
+    if total_xp >= 3000:
+        overall_lvl = 5 + (total_xp - 3000) // 2000
+    elif total_xp >= 1500:
+        overall_lvl = 4
+    elif total_xp >= 800:
         overall_lvl = 3
-        overall_title = "Grandmaster Scholar"
     elif total_xp >= 300:
         overall_lvl = 2
-        overall_title = "Active Ranger"
     else:
         overall_lvl = 1
-        overall_title = "Novice Scholar"
+
+    overall_title = f"Level {overall_lvl}"
 
     return {
         "subjects": levels_result,
