@@ -19,12 +19,5 @@ ADMIN_USERS = [
     "password": "zayanfahad",
     "role": "Administrator",
     "createdAt": "2026-08-10T12:42:15.788464Z"
-  },
-  {
-    "username": "prod_admin",
-    "name": "Prod Admin",
-    "password": "prodpassword123",
-    "role": "Administrator",
-    "createdAt": "2026-08-10T13:26:57.198020Z"
   }
 ]
