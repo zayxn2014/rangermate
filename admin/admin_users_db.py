@@ -8,7 +8,7 @@ When an Admin user is added on the Admin Portal, this Python file is updated dir
 ADMIN_USERS = [
   {
     "username": "zayan@admin.com",
-    "name": "Zayan Super Admin",
+    "name": "Super Admin",
     "password": "adminpassword123",
     "role": "Administrator",
     "createdAt": "2026-08-10T12:41:52.723471Z"
