@@ -25,6 +25,7 @@ LOGIN_DIR = os.path.join(PROJECT_ROOT, "login")
 
 ADMIN_USERS_PY_FILE = os.path.join(ADMIN_DIR, "admin_users_db.py")
 STUDENT_USERS_PY_FILE = os.path.join(ADMIN_DIR, "users_db.py")
+LIBRARY_PY_FILE = os.path.join(ADMIN_DIR, "library_db.py")
 
 # Add project root to sys.path for Levels module
 if PROJECT_ROOT not in sys.path:
@@ -159,9 +160,85 @@ def save_student_users(users_data, action_desc="Updated student database"):
         return False
 
 
+# --- LIBRARY RESOURCES DB HELPERS ---
+def load_library_resources():
+    if not os.path.exists(LIBRARY_PY_FILE):
+        default_resources = {
+            "RangerMate Guides": [
+                {
+                    "id": "res_101",
+                    "title": "Getting Started with RangerMate",
+                    "desc": "A quick walkthrough of all the features to get you up and running.",
+                    "link": "#",
+                    "type": "Guide",
+                    "createdAt": "2026-08-10T12:00:00.000Z"
+                },
+                {
+                    "id": "res_102",
+                    "title": "Mastering the Focus Timer",
+                    "desc": "Learn how to use the Pomodoro technique to maximize your study sessions.",
+                    "link": "#",
+                    "type": "Guide",
+                    "createdAt": "2026-08-10T12:05:00.000Z"
+                }
+            ],
+            "Recommended Books": [
+                {
+                    "id": "res_201",
+                    "title": "Atomic Habits by James Clear",
+                    "desc": "An easy and proven way to build good habits and break bad ones.",
+                    "link": "https://www.amazon.com/Atomic-Habits-Proven-Build-Breaks/dp/0735211299",
+                    "type": "Book",
+                    "createdAt": "2026-08-10T12:10:00.000Z"
+                },
+                {
+                    "id": "res_202",
+                    "title": "Deep Work by Cal Newport",
+                    "desc": "Rules for focused success in a distracted world.",
+                    "link": "https://www.amazon.com/Deep-Work-Focused-Success-Distracted/dp/1455586692",
+                    "type": "Book",
+                    "createdAt": "2026-08-10T12:15:00.000Z"
+                }
+            ]
+        }
+        save_library_resources(default_resources, "Initial default library resources")
+        return default_resources
+
+    try:
+        with open(LIBRARY_PY_FILE, "r", encoding="utf-8") as f:
+            code = f.read()
+        namespace = {}
+        exec(code, namespace)
+        resources = namespace.get("LIBRARY_RESOURCES", {})
+        return resources if isinstance(resources, dict) else {}
+    except Exception as e:
+        print(f"[ERROR] Reading admin/library_db.py: {e}")
+        return {}
+
+
+def save_library_resources(resources_data, action_desc="Updated library resources database"):
+    try:
+        py_content = (
+            '"""\n'
+            'RangerMate Library Resources Database\n'
+            '--------------------------------------\n'
+            'Auto-generated Python database file containing Library categories and resources.\n'
+            'When resources are added, edited, or deleted on the Admin Portal, this Python file is updated directly.\n'
+            '"""\n\n'
+            f"LIBRARY_RESOURCES = {json.dumps(resources_data, indent=2)}\n"
+        )
+        with open(LIBRARY_PY_FILE, "w", encoding="utf-8") as f:
+            f.write(py_content)
+        git_auto_sync(LIBRARY_PY_FILE, action_desc)
+        return True
+    except Exception as e:
+        print(f"[ERROR] Writing admin/library_db.py: {e}")
+        return False
+
+
 def merge_to_master():
     try:
-        subprocess.run(["git", "add", "admin/users_db.py", "admin/admin_users_db.py", "login/users_db.py"], cwd=PROJECT_ROOT, check=True)
+        subprocess.run(["git", "add", "admin/users_db.py", "admin/admin_users_db.py", "admin/library_db.py", "login/users_db.py"], cwd=PROJECT_ROOT, check=True)
         
         status_out = subprocess.check_output(["git", "status", "--porcelain"], cwd=PROJECT_ROOT, text=True)
         if status_out.strip():
@@ -227,6 +304,8 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
             return os.path.join(ADMIN_DIR, "admin_users.html")
         elif clean_path in ['/admin/users', '/admin/users.html', '/admin/users/']:
             return os.path.join(ADMIN_DIR, "users.html")
+        elif clean_path in ['/admin/library', '/admin/library.html', '/admin/library/']:
+            return os.path.join(ADMIN_DIR, "library.html")
         elif clean_path in ['', '/admin', '/admin/', '/admin/index.html']:
             return os.path.join(ADMIN_DIR, "admin_users.html")
         elif clean_path in ['/login', '/login/', '/login/index.html', '/index.html']:
@@ -259,6 +338,10 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
         elif path in ["/api/users", "/api/student/users"]:
             users = load_student_users()
             self._send_json(200, {"success": True, "users": users})
+            return
+        elif path in ["/api/library/resources", "/api/resources"]:
+            resources = load_library_resources()
+            self._send_json(200, {"success": True, "resources": resources})
             return
         elif path in ["/api/settings", "/api/user/profile"]:
             students = load_student_users()
@@ -548,6 +631,146 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
                 self._send_json(401, {"success": False, "message": "Invalid username or password."})
             return
 
+        # --- LIBRARY RESOURCES ENDPOINTS ---
+        elif path in ["/api/library/resources", "/api/library/resources/add"]:
+            title = str(data.get("title", "")).strip()
+            desc = str(data.get("desc", "") or data.get("description", "")).strip()
+            link = str(data.get("link", "") or data.get("url", "")).strip()
+            res_type = str(data.get("type", "Website")).strip()
+            category = str(data.get("category", "General")).strip() or "General"
+
+            if not title:
+                self._send_json(400, {"success": False, "message": "Resource title is required."})
+                return
+
+            resources = load_library_resources()
+            if category not in resources:
+                resources[category] = []
+
+            res_id = f"res_{int(datetime.datetime.utcnow().timestamp() * 1000)}"
+            new_item = {
+                "id": res_id,
+                "title": title,
+                "desc": desc,
+                "link": link or "#",
+                "type": res_type,
+                "createdAt": datetime.datetime.utcnow().isoformat() + "Z"
+            }
+
+            resources[category].append(new_item)
+
+            if save_library_resources(resources, f"Added library resource '{title}' under category '{category}'"):
+                print(f"[ADMIN SERVER] Added Library Resource: {title} ({category}) -> admin/library_db.py")
+                self._send_json(201, {
+                    "success": True,
+                    "message": f"Resource '{title}' added successfully to category '{category}'!",
+                    "item": new_item,
+                    "resources": resources
+                })
+            else:
+                self._send_json(500, {"success": False, "message": "Failed to save library resource."})
+            return
+
+        elif path in ["/api/library/resources/edit", "/api/library/resources/update"]:
+            res_id = str(data.get("id", "")).strip()
+            title = str(data.get("title", "")).strip()
+            desc = str(data.get("desc", "") or data.get("description", "")).strip()
+            link = str(data.get("link", "") or data.get("url", "")).strip()
+            res_type = str(data.get("type", "Website")).strip()
+            category = str(data.get("category", "General")).strip() or "General"
+            old_category = str(data.get("oldCategory", "")).strip()
+
+            if not res_id or not title:
+                self._send_json(400, {"success": False, "message": "Resource ID and Title required."})
+                return
+
+            resources = load_library_resources()
+            found_item = None
+            found_cat = None
+
+            # Find the item
+            for cat_name, items in list(resources.items()):
+                for idx, item in enumerate(items):
+                    if item.get("id") == res_id or (item.get("title", "").lower() == title.lower() and cat_name == (old_category or category)):
+                        found_item = item
+                        found_cat = cat_name
+                        items.pop(idx)
+                        if not items:
+                            del resources[cat_name]
+                        break
+                if found_item:
+                    break
+
+            if not found_item:
+                # If not found by ID, search by title globally
+                for cat_name, items in list(resources.items()):
+                    for idx, item in enumerate(items):
+                        if item.get("title", "").lower() == title.lower():
+                            found_item = item
+                            found_cat = cat_name
+                            items.pop(idx)
+                            if not items:
+                                del resources[cat_name]
+                            break
+                    if found_item:
+                        break
+
+            if not found_item:
+                found_item = {"id": res_id, "createdAt": datetime.datetime.utcnow().isoformat() + "Z"}
+
+            found_item["title"] = title
+            found_item["desc"] = desc
+            found_item["link"] = link or "#"
+            found_item["type"] = res_type
+
+            if category not in resources:
+                resources[category] = []
+            resources[category].append(found_item)
+
+            save_library_resources(resources, f"Updated library resource '{title}'")
+            self._send_json(200, {
+                "success": True,
+                "message": f"Resource '{title}' updated successfully!",
+                "resources": resources
+            })
+            return
+
+        elif path in ["/api/library/resources/delete", "/api/library/resources/remove"]:
+            res_id = str(data.get("id", "")).strip()
+            title = str(data.get("title", "")).strip()
+            category = str(data.get("category", "")).strip()
+
+            if not res_id and not title:
+                self._send_json(400, {"success": False, "message": "Resource ID or Title required."})
+                return
+
+            resources = load_library_resources()
+            deleted = False
+
+            for cat_name, items in list(resources.items()):
+                if category and cat_name != category:
+                    continue
+                for idx, item in enumerate(items):
+                    if (res_id and item.get("id") == res_id) or (title and item.get("title", "").lower() == title.lower()):
+                        items.pop(idx)
+                        deleted = True
+                        if not items:
+                            del resources[cat_name]
+                        break
+                if deleted:
+                    break
+
+            if deleted:
+                save_library_resources(resources, f"Deleted library resource '{title or res_id}'")
+                self._send_json(200, {
+                    "success": True,
+                    "message": "Resource deleted successfully.",
+                    "resources": resources
+                })
+            else:
+                self._send_json(404, {"success": False, "message": "Resource not found."})
+            return
+
         self._send_json(404, {"success": False, "message": "Endpoint not found."})
 
 
@@ -581,11 +804,13 @@ def run_server(port=PORT):
 
     print(f"\n=======================================================")
     print(f"🐍 RangerMate Admin Server ACTIVE on http://127.0.0.1:{selected_port}")
-    print(f"   👉 Admin Login:  http://127.0.0.1:{selected_port}/admin/login.html")
-    print(f"   👉 Admin Portal: http://127.0.0.1:{selected_port}/admin/")
-    print(f"   👉 Student Login:http://127.0.0.1:{selected_port}/login/")
-    print(f"   📁 Admin DB:    {ADMIN_USERS_PY_FILE}")
-    print(f"   📁 Student DB:  {STUDENT_USERS_PY_FILE}")
+    print(f"   👉 Admin Login:    http://127.0.0.1:{selected_port}/admin/login.html")
+    print(f"   👉 Admin Portal:   http://127.0.0.1:{selected_port}/admin/")
+    print(f"   👉 Library Admin:  http://127.0.0.1:{selected_port}/admin/library.html")
+    print(f"   👉 Student Login:  http://127.0.0.1:{selected_port}/login/")
+    print(f"   📁 Admin DB:      {ADMIN_USERS_PY_FILE}")
+    print(f"   📁 Student DB:    {STUDENT_USERS_PY_FILE}")
+    print(f"   📁 Library DB:    {LIBRARY_PY_FILE}")
     print(f"=======================================================\n")
     try:
         httpd.serve_forever()

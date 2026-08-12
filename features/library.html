@@ -119,28 +119,45 @@ const TYPE_CONFIG = {
   'Video':   { icon: 'video', color: '#e17055' },
 };
 
+let activeResources = RESOURCES;
+
+async function fetchLibraryResources() {
+    try {
+        const res = await fetch('/api/library/resources');
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.resources && Object.keys(data.resources).length > 0) {
+                activeResources = data.resources;
+            }
+        }
+    } catch (err) {
+        console.warn('Backend server not connected. Displaying default library resources.', err);
+    }
+    renderLibrary();
+}
+
 function renderLibrary() {
     const container = document.getElementById('library-content');
-    container.innerHTML = Object.entries(RESOURCES).map(([category, items]) => `
+    container.innerHTML = Object.entries(activeResources).map(([category, items]) => `
         <h2 class="category-title">${category}</h2>
         <div class="resource-grid">
             ${items.map(item => {
                 const config = TYPE_CONFIG[item.type] || TYPE_CONFIG['Website'];
                 return `
                 <div class="resource-card">
-                    <a href="${item.link}" target="_blank" class="resource-card-main">
+                    <a href="${item.link || '#'}" target="_blank" class="resource-card-main">
                         <div class="card-header">
                             <div class="card-icon" style="background:${config.color}22;">
                                 <i data-lucide="${config.icon}" style="width:18px;height:18px;color:${config.color};"></i>
                             </div>
                             <h3 class="card-title">${item.title}</h3>
                         </div>
-                        <p class="card-desc">${item.desc}</p>
+                        <p class="card-desc">${item.desc || ''}</p>
                     </a>
                     <div class="card-footer">
-                        <a href="${item.link}" download class="download-btn">
-                            <i data-lucide="download-cloud" style="width:14px;height:14px;"></i>
-                            Download
+                        <a href="${item.link || '#'}" target="_blank" class="download-btn">
+                            <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+                            Open
                         </a>
                     </div>
                 </div>
@@ -148,10 +165,12 @@ function renderLibrary() {
             }).join('')}
         </div>
     `).join('');
-    lucide.createIcons();
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        lucide.createIcons();
+    }
 }
 
-document.addEventListener('DOMContentLoaded', renderLibrary);
+document.addEventListener('DOMContentLoaded', fetchLibraryResources);
 </script>
 
 </body>
