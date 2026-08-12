@@ -85,6 +85,15 @@ const TYPE_CONFIG = {
   'Website': { icon: 'globe', color: '#00cec9', bg: '#00cec922' },
 };
 
+function formatUrl(url) {
+  if (!url || url === '#') return '#';
+  url = url.trim();
+  if (/^(https?:\/\/|file:\/\/|\/|\.\/|\.\.\/|mailto:|javascript:)/i.test(url) || url.startsWith('#')) {
+    return url;
+  }
+  return 'https://' + url;
+}
+
 function saveResources() {
   localStorage.setItem('resources', JSON.stringify(resources));
 }
@@ -107,6 +116,7 @@ function renderResources() {
 
   list.innerHTML = resources.map((res, i) => {
     const cfg = TYPE_CONFIG[res.type] || TYPE_CONFIG['Website'];
+    const formattedLink = formatUrl(res.link);
     return `
     <div class="rounded-xl p-3 flex items-center gap-3 fade-in" style="background:#1a1b26; border:1px solid #2a2b3d;">
       <div class="rounded-lg p-2 flex-shrink-0" style="background:${cfg.bg};">
@@ -116,16 +126,16 @@ function renderResources() {
         <p class="text-sm font-semibold truncate" style="color:#f0eef6;">${res.title}</p>
         <div class="flex items-center gap-2 mt-0.5">
           <span class="text-xs px-2 py-0.5 rounded-full" style="background:${cfg.bg};color:${cfg.color};">${res.type}</span>
-          <a href="${res.link}" target="_blank" class="text-xs truncate hover:underline" style="color:#8b83a8;">
+          <a href="${formattedLink}" target="_blank" rel="noopener noreferrer" class="text-xs truncate hover:underline" style="color:#8b83a8;">
             ${res.link}
           </a>
         </div>
       </div>
       <div class="flex items-center gap-2 flex-shrink-0">
-        <a href="${res.link}" target="_blank" class="rounded-lg p-2 transition-opacity hover:opacity-80" style="background:#6c5ce722; color:#6c5ce7; display:flex; align-items:center;">
+        <a href="${formattedLink}" target="_blank" rel="noopener noreferrer" class="rounded-lg p-2 transition-opacity hover:opacity-80" title="Open resource" style="background:#6c5ce722; color:#6c5ce7; display:flex; align-items:center;">
           <i data-lucide="external-link" style="width:14px;height:14px;"></i>
         </a>
-        <button onclick="deleteResource(${i})" class="rounded-lg p-2 transition-opacity hover:opacity-80" style="background:#e74c3c22; color:#e74c3c; border:none; cursor:pointer; display:flex; align-items:center;">
+        <button onclick="deleteResource(${i})" class="rounded-lg p-2 transition-opacity hover:opacity-80" title="Delete resource" style="background:#e74c3c22; color:#e74c3c; border:none; cursor:pointer; display:flex; align-items:center;">
           <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
         </button>
       </div>
@@ -137,10 +147,12 @@ function renderResources() {
 
 function addResource() {
   const title = document.getElementById('title').value.trim();
-  const link = document.getElementById('link').value.trim();
+  let link = document.getElementById('link').value.trim();
   const type = document.getElementById('type').value;
 
   if (!title || !link) return;
+
+  link = formatUrl(link);
 
   resources.push({ title, link, type });
   saveResources();

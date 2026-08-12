@@ -81,18 +81,41 @@
 </div>
 
 <script>
+function formatUrl(url) {
+    if (!url || url === '#') return '#';
+    url = url.trim();
+    if (/^(https?:\/\/|file:\/\/|\/|\.\/|\.\.\/|mailto:|javascript:)/i.test(url) || url.startsWith('#')) {
+        return url;
+    }
+    return 'https://' + url;
+}
+
+function openResourceLink(event, rawUrl) {
+    if (event) event.preventDefault();
+    const url = formatUrl(rawUrl);
+    if (!url || url === '#') return;
+
+    if (/^(https?:\/\/|file:\/\/)/i.test(url)) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+    } else if (window.parent && typeof window.parent.loadPage === 'function') {
+        window.parent.loadPage(url);
+    } else {
+        window.location.href = url;
+    }
+}
+
 const RESOURCES = {
     "RangerMate Guides": [
         {
             title: "Getting Started with RangerMate",
             desc: "A quick walkthrough of all the features to get you up and running.",
-            link: "#",
+            link: "../docs/index.html",
             type: "Guide"
         },
         {
             title: "Mastering the Focus Timer",
             desc: "Learn how to use the Pomodoro technique to maximize your study sessions.",
-            link: "#",
+            link: "../features/promodo.html",
             type: "Guide"
         }
     ],
@@ -143,9 +166,11 @@ function renderLibrary() {
         <div class="resource-grid">
             ${items.map(item => {
                 const config = TYPE_CONFIG[item.type] || TYPE_CONFIG['Website'];
+                const formattedLink = formatUrl(item.link || '#');
+                const isExternal = /^(https?:\/\/|file:\/\/)/i.test(formattedLink);
                 return `
-                <div class="resource-card">
-                    <a href="${item.link || '#'}" target="_blank" class="resource-card-main">
+                <div class="resource-card" onclick="openResourceLink(event, '${item.link || '#'}')">
+                    <a href="${formattedLink}" onclick="openResourceLink(event, '${item.link || '#'}')" class="resource-card-main">
                         <div class="card-header">
                             <div class="card-icon" style="background:${config.color}22;">
                                 <i data-lucide="${config.icon}" style="width:18px;height:18px;color:${config.color};"></i>
@@ -155,9 +180,9 @@ function renderLibrary() {
                         <p class="card-desc">${item.desc || ''}</p>
                     </a>
                     <div class="card-footer">
-                        <a href="${item.link || '#'}" target="_blank" class="download-btn">
-                            <i data-lucide="external-link" style="width:14px;height:14px;"></i>
-                            Open
+                        <a href="${formattedLink}" onclick="openResourceLink(event, '${item.link || '#'}')" class="download-btn">
+                            <i data-lucide="${isExternal ? 'external-link' : 'arrow-right'}" style="width:14px;height:14px;"></i>
+                            ${isExternal ? 'Open' : 'View'}
                         </a>
                     </div>
                 </div>

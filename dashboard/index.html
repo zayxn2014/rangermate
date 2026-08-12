@@ -333,13 +333,16 @@
         <p class="text-xs" style="color:#4a4660;">No flashcards added yet.</p>
       </div>
 
-      <!-- Resources count -->
-      <div style="height:1px;background:#2a2b3d;margin:16px 0;" onclick="event.stopPropagation(); parent.loadPage('../features/resources.html')"></div>
-      <div class="flex items-center gap-2 mb-3">
-        <div style="background:#00cec922; border-radius:8px; padding:6px;">
-          <i data-lucide="book-open" style="width:14px;height:14px;color:#00cec9;"></i>
+      <!-- Resources section -->
+      <div style="height:1px;background:#2a2b3d;margin:16px 0;"></div>
+      <div class="flex items-center justify-between mb-3 cursor-pointer hover:opacity-80 transition-opacity" onclick="event.stopPropagation(); parent.loadPage('../features/resources.html')">
+        <div class="flex items-center gap-2">
+          <div style="background:#00cec922; border-radius:8px; padding:6px;">
+            <i data-lucide="book-open" style="width:14px;height:14px;color:#00cec9;"></i>
+          </div>
+          <span class="text-sm font-semibold" style="color:#f0eef6;">Study Resources</span>
         </div>
-        <span class="text-sm font-semibold" style="color:#f0eef6;">Resources</span>
+        <span class="text-xs" style="color:#6c5ce7; font-weight:500;">View All &rarr;</span>
       </div>
       <div id="resources-preview" class="space-y-2">
         <p class="text-xs" style="color:#4a4660;">No resources saved yet.</p>
@@ -611,6 +614,15 @@ function loadFlashcards(){
 }
 
 /* ─── RESOURCES ─── */
+function formatUrl(url) {
+  if (!url || url === '#') return '#';
+  url = url.trim();
+  if (/^(https?:\/\/|file:\/\/|\/|\.\/|\.\.\/|mailto:|javascript:)/i.test(url) || url.startsWith('#')) {
+    return url;
+  }
+  return 'https://' + url;
+}
+
 function loadResources(){
   const resources = JSON.parse(localStorage.getItem('resources')||'[]');
   const TYPE_COLOR = { PDF:'#e17055', Video:'#6c5ce7', Website:'#00cec9' };
@@ -619,15 +631,17 @@ function loadResources(){
     ? resources.slice(0,3).map(r=>{
         const col = TYPE_COLOR[r.type]||'#8b83a8';
         const icon = TYPE_ICON[r.type]||'link';
-        return `<div class="flex items-center gap-2 rounded-lg p-2" style="background:#0f1117;border:1px solid #2a2b3d;">
+        const formattedLink = formatUrl(r.link);
+        return `<a href="${formattedLink}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 rounded-lg p-2 transition hover:border-indigo-500" style="background:#0f1117;border:1px solid #2a2b3d;text-decoration:none;display:flex;">
           <div class="rounded-md p-1.5" style="background:${col}22;flex-shrink:0;">
             <i data-lucide="${icon}" style="width:12px;height:12px;color:${col};"></i>
           </div>
           <p class="text-xs truncate flex-1" style="color:#f0eef6;">${r.title}</p>
-          <span class="text-xs" style="color:#4a4660;">${r.type}</span>
-        </div>`;
+          <span class="text-xs" style="color:#8b83a8;">${r.type}</span>
+          <i data-lucide="external-link" style="width:10px;height:10px;color:#8b83a8;flex-shrink:0;"></i>
+        </a>`;
       }).join('')
-    + (resources.length>3 ? `<p class="text-xs text-center pt-1" style="color:#4a4660;">+${resources.length-3} more</p>` : '')
+    + (resources.length>3 ? `<p class="text-xs text-center pt-1 cursor-pointer hover:underline" style="color:#6c5ce7;" onclick="parent.loadPage('../features/resources.html')">+${resources.length-3} more resources</p>` : '')
     : `<p class="text-xs" style="color:#4a4660;">No resources saved yet.</p>`;
 }
 

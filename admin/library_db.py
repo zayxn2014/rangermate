@@ -11,7 +11,7 @@ LIBRARY_RESOURCES = {
       "id": "res_101",
       "title": "Getting Started with RangerMate",
       "desc": "A quick walkthrough of all the features to get you up and running.",
-      "link": "#",
+      "link": "../docs/index.html",
       "type": "Guide",
       "createdAt": "2026-08-10T12:00:00.000Z"
     },
@@ -19,7 +19,7 @@ LIBRARY_RESOURCES = {
       "id": "res_102",
       "title": "Mastering the Focus Timer",
       "desc": "Learn how to use the Pomodoro technique to maximize your study sessions.",
-      "link": "#",
+      "link": "../features/promodo.html",
       "type": "Guide",
       "createdAt": "2026-08-10T12:05:00.000Z"
     }

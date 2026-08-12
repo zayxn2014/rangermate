@@ -991,6 +991,15 @@ function handleLogout() {
     window.location.href = "login";
 }
 
+function formatUrl(url) {
+    if (!url || url === '#') return '#';
+    url = url.trim();
+    if (/^(https?:\/\/|file:\/\/|\/|\.\/|\.\.\/|mailto:|javascript:)/i.test(url) || url.startsWith('#')) {
+        return url;
+    }
+    return 'https://' + url;
+}
+
 async function loadLibraryResources() {
     try {
         const res = await fetch("/api/library/resources");
@@ -1047,7 +1056,7 @@ function updateStats() {
 function renderLibraryContent() {
     const container = document.getElementById("libraryContainer");
     const emptyState = document.getElementById("libraryEmptyState");
-    const searchVal = document.getElementById("searchResourceInput").value.trim().lowerCase || document.getElementById("searchResourceInput").value.trim().toLowerCase();
+    const searchVal = document.getElementById("searchResourceInput").value.trim().toLowerCase();
     const filterCat = document.getElementById("categoryFilter").value;
 
     let hasMatches = false;
@@ -1074,6 +1083,7 @@ function renderLibraryContent() {
                 <div class="res-grid">
                     ${filteredItems.map(item => {
                         const cfg = TYPE_CONFIG[item.type] || TYPE_CONFIG['Website'];
+                        const formattedLink = formatUrl(item.link || '#');
                         return `
                             <div class="res-item-card">
                                 <div>
@@ -1091,7 +1101,7 @@ function renderLibraryContent() {
                                     <p class="res-desc">${escapeHtml(item.desc || 'No description provided.')}</p>
                                 </div>
                                 <div class="res-bottom">
-                                    <a href="${item.link || '#'}" target="_blank" class="res-link" title="${item.link || '#'}">
+                                    <a href="${formattedLink}" target="_blank" rel="noopener noreferrer" class="res-link" title="${escapeHtml(item.link || '#')}">
                                         <i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(item.link || 'No URL')}
                                     </a>
                                     <div class="action-btns">
@@ -1128,12 +1138,16 @@ async function handleAddResource(e) {
     const title = document.getElementById("resTitleInput").value.trim();
     const category = document.getElementById("resCategoryInput").value.trim();
     const type = document.getElementById("resTypeSelect").value;
-    const link = document.getElementById("resLinkInput").value.trim();
+    let link = document.getElementById("resLinkInput").value.trim();
     const desc = document.getElementById("resDescInput").value.trim();
 
     if (!title || !category) {
         showAlert(alertBox, "Title and Category are required.", "error");
         return;
+    }
+
+    if (link) {
+        link = formatUrl(link);
     }
 
     submitBtn.disabled = true;
@@ -1205,8 +1219,12 @@ async function handleSaveEditResource(e) {
     const title = document.getElementById("editResTitle").value.trim();
     const category = document.getElementById("editResCategory").value.trim();
     const type = document.getElementById("editResType").value;
-    const link = document.getElementById("editResLink").value.trim();
+    let link = document.getElementById("editResLink").value.trim();
     const desc = document.getElementById("editResDesc").value.trim();
+
+    if (link) {
+        link = formatUrl(link);
+    }
 
     try {
         const res = await fetch("/api/library/resources/edit", {
