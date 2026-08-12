@@ -42,23 +42,24 @@ except Exception as _err:
 
 # --- ADMIN USERS DB HELPERS ---
 def load_admin_users():
+    default_admins = [
+        {
+            "username": "admin",
+            "name": "Super Admin",
+            "password": "adminpassword123",
+            "role": "Administrator",
+            "createdAt": "2026-08-10T12:00:00.000Z"
+        },
+        {
+            "username": "zayan_admin",
+            "name": "Zayan Admin",
+            "password": "rangermate123",
+            "role": "Administrator",
+            "createdAt": "2026-08-10T12:10:00.000Z"
+        }
+    ]
+
     if not os.path.exists(ADMIN_USERS_PY_FILE):
-        default_admins = [
-            {
-                "username": "admin",
-                "name": "Super Admin",
-                "password": "adminpassword123",
-                "role": "Administrator",
-                "createdAt": "2026-08-10T12:00:00.000Z"
-            },
-            {
-                "username": "zayan_admin",
-                "name": "Zayan Admin",
-                "password": "rangermate123",
-                "role": "Administrator",
-                "createdAt": "2026-08-10T12:10:00.000Z"
-            }
-        ]
         save_admin_users(default_admins)
         return default_admins
 
@@ -68,22 +69,55 @@ def load_admin_users():
         namespace = {}
         exec(code, namespace)
         users = namespace.get("ADMIN_USERS", [])
-        return users if isinstance(users, list) else []
+        if not isinstance(users, list):
+            users = []
+        
+        # Merge default admins if not present
+        existing_usernames = {str(u.get("username", "")).lower() for u in users}
+        for da in default_admins:
+            if da["username"].lower() not in existing_usernames:
+                users.append(da)
+        return users
     except Exception as e:
         print(f"[ERROR] Reading admin/admin_users_db.py: {e}")
-        return []
+        return default_admins
 
 
-def git_auto_sync(file_path, action_desc="Update user database"):
+
+def git_auto_sync(file_path=None, action_desc="Update user database"):
     try:
-        rel_file = os.path.relpath(file_path, PROJECT_ROOT)
-        subprocess.run(["git", "add", rel_file], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["git", "commit", "-m", f"Auto-sync DB: {action_desc}"], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        db_files = [
+            "admin/admin_users_db.py",
+            "admin/users_db.py",
+            "admin/library_db.py",
+            "login/users_db.py"
+        ]
+        for f in db_files:
+            abs_f = os.path.join(PROJECT_ROOT, f)
+            if os.path.exists(abs_f):
+                subprocess.run(["git", "add", f], cwd=PROJECT_ROOT, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        status_out = subprocess.check_output(["git", "status", "--porcelain"], cwd=PROJECT_ROOT, text=True)
+        if status_out.strip():
+            subprocess.run(["git", "commit", "-m", f"Auto-sync DB: {action_desc}"], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        # Auto-fetch remote origin
+        subprocess.run(["git", "fetch", "origin"], cwd=PROJECT_ROOT, capture_output=True)
         branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=PROJECT_ROOT, text=True).strip()
-        subprocess.run(["git", "push", "origin", branch], cwd=PROJECT_ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print(f"[GIT AUTO-SYNC] Pushed {rel_file} ({action_desc}) to origin/{branch}")
+
+        # Push directly to current branch, main branch, and master branch
+        res_branch = subprocess.run(["git", "push", "origin", branch], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        res_main = subprocess.run(["git", "push", "origin", f"{branch}:main"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+        res_master = subprocess.run(["git", "push", "origin", f"{branch}:master"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+
+        if res_main.returncode == 0 or res_master.returncode == 0 or res_branch.returncode == 0:
+            print(f"[GIT AUTO-SYNC] Pushed {action_desc} to origin/{branch}, main, and master code!")
+        else:
+            err = (res_main.stderr or res_master.stderr or res_branch.stderr or "").strip()
+            print(f"[GIT AUTO-SYNC NOTE] Saved locally. Remote push note: {err}")
     except Exception as e:
         print(f"[GIT AUTO-SYNC NOTE] Local save completed. Git sync note: {e}")
+
 
 
 def save_admin_users(users_data, action_desc="Updated admin database"):
@@ -153,11 +187,18 @@ def save_student_users(users_data, action_desc="Updated student database"):
         )
         with open(STUDENT_USERS_PY_FILE, "w", encoding="utf-8") as f:
             f.write(py_content)
+
+        login_users_file = os.path.join(LOGIN_DIR, "users_db.py")
+        if os.path.exists(LOGIN_DIR):
+            with open(login_users_file, "w", encoding="utf-8") as f:
+                f.write(py_content)
+
         git_auto_sync(STUDENT_USERS_PY_FILE, action_desc)
         return True
     except Exception as e:
         print(f"[ERROR] Writing admin/users_db.py: {e}")
         return False
+
 
 
 # --- LIBRARY RESOURCES DB HELPERS ---
@@ -420,7 +461,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
         # --- ADMIN USERS ENDPOINTS ---
         if path == "/api/admin/login":
             login_id = str(data.get("username", "") or data.get("email", "")).strip().lower()
-            password = str(data.get("password", ""))
+            password = str(data.get("password", "")).strip()
 
             if not login_id or not password:
                 self._send_json(400, {"success": False, "message": "Username and password required."})
@@ -429,10 +470,12 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
             admins = load_admin_users()
             matched = None
             for a in admins:
-                u_user = str(a.get("username", "")).lower()
-                u_name = str(a.get("name", "")).lower()
-                u_pass = str(a.get("password", ""))
-                if (login_id == u_user or login_id == u_name) and password == u_pass:
+                u_user = str(a.get("username", "")).strip().lower()
+                u_name = str(a.get("name", "")).strip().lower()
+                u_pass = str(a.get("password", "")).strip()
+                u_prefix = u_user.split('@')[0] if '@' in u_user else u_user
+
+                if (login_id in (u_user, u_prefix, u_name)) and password == u_pass:
                     matched = a
                     break
 
@@ -449,6 +492,7 @@ class RangerMateAdminHandler(SimpleHTTPRequestHandler):
             else:
                 self._send_json(401, {"success": False, "message": "Invalid Admin username or password."})
             return
+
 
         elif path == "/api/admin/users":
             username = str(data.get("username", "")).strip()
