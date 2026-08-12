@@ -41,15 +41,5 @@ LIBRARY_RESOURCES = {
       "type": "Book",
       "createdAt": "2026-08-10T12:15:00.000Z"
     }
-  ],
-  "Test Category": [
-    {
-      "id": "res_test_999",
-      "title": "Unit Test Resource",
-      "desc": "Testing library DB functionality",
-      "link": "https://example.com",
-      "type": "Website",
-      "createdAt": "2026-08-12T12:00:00Z"
-    }
   ]
 }
