@@ -54,5 +54,12 @@ ADMIN_USERS = [
     "password": "i",
     "role": "Administrator",
     "createdAt": "2026-08-12T13:34:36.928372Z"
+  },
+  {
+    "username": "w3qr4",
+    "name": "e3e",
+    "password": "e3",
+    "role": "Administrator",
+    "createdAt": "2026-08-12T13:34:51.855634Z"
   }
 ]
