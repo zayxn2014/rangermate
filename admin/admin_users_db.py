@@ -40,5 +40,12 @@ ADMIN_USERS = [
     "password": "adrian67",
     "role": "Administrator",
     "createdAt": "2026-08-12T13:33:21.392751Z"
+  },
+  {
+    "username": "irfanfaaz@gmail.com",
+    "name": "irfan sigma",
+    "password": "irfanismyname",
+    "role": "Administrator",
+    "createdAt": "2026-08-12T13:33:56.141989Z"
   }
 ]
