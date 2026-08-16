@@ -539,7 +539,7 @@ tr:hover td {
     <div class="top-bar">
         <div class="header-title">
             <h1><i class="fa-solid fa-user-shield" style="color: #c084fc;"></i> Admin Users Management</h1>
-            <p>Manage Administrator accounts stored in admin/admin_users_db.py</p>
+            <p>Manage Administrator accounts stored in admin/admin_users.json</p>
         </div>
 
         <div style="display: flex; align-items: center; gap: 15px;">
@@ -565,7 +565,7 @@ tr:hover td {
             <h2 class="card-title">
                 <i class="fa-solid fa-user-plus" style="color: #c084fc;"></i> Add Admin User
             </h2>
-            <p class="card-subtitle">Create a new Administrator account stored in admin/admin_users_db.py</p>
+            <p class="card-subtitle">Create a new Administrator account stored in admin/admin_users.json</p>
 
             <form id="addAdminForm" onsubmit="handleAddAdmin(event)">
                 <div class="form-group">
@@ -608,7 +608,7 @@ tr:hover td {
                     <h2 class="card-title" style="margin-bottom: 2px;">
                         <i class="fa-solid fa-shield-halved" style="color: #c084fc;"></i> Admin Accounts
                     </h2>
-                    <p class="card-subtitle" style="margin-bottom: 0;">Administrators saved in admin/admin_users_db.py</p>
+                    <p class="card-subtitle" style="margin-bottom: 0;">Administrators saved in admin/admin_users.json</p>
                 </div>
                 <div class="count-badge" id="adminCountBadge">0 Admins</div>
             </div>
@@ -748,7 +748,7 @@ async function handleMergeToMaster() {
             alert("❌ " + (data.message || "Failed to merge to master branch."));
         }
     } catch (e) {
-        alert("❌ Unable to reach Python server. Please ensure 'python3 admin/server.py' is running in terminal.");
+        alert("❌ Unable to reach Node.js server. Please ensure 'node server.js' is running in terminal.");
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -808,14 +808,14 @@ async function handleAddAdmin(e) {
 
         if (res.ok && data.success) {
             adminUsersList = data.users || adminUsersList;
-            showAlert("alertBoxAdmin", `Admin '${name}' added to admin/admin_users_db.py!`, "success");
+            showAlert("alertBoxAdmin", `Admin '${name}' added to admin/admin_users.json!`, "success");
             document.getElementById("addAdminForm").reset();
             renderAdminTable();
         } else {
-            showAlert("alertBoxAdmin", data.message || "Failed to add admin user.", "error");
+            showAlert("alertBoxAdmin", data.message || "Failed to add admin.", "error");
         }
     } catch (err) {
-        showAlert("alertBoxAdmin", "Server not running. Start 'python3 admin/server.py' in terminal.", "error");
+        showAlert("alertBoxAdmin", "Server not running. Start 'node server.js' in terminal.", "error");
     }
 
     btn.disabled = false;

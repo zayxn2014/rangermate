@@ -26,6 +26,6 @@ window.sendRealNotification = function(title, message, sound = 'Glass', subtitle
     }
   })
   .catch(err => {
-    console.warn('⚠️ Could not connect to Python notification server (http://localhost:5050/notify). Make sure `python3 server/bridge_server.py` is running!');
+    console.warn('⚠️ Could not connect to notification server (http://localhost:5060/notify or :5050/notify). Make sure `node server.js` is running!');
   });
 };

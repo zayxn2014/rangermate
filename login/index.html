@@ -329,15 +329,14 @@
                     console.warn("Could not fetch users list from API.");
                 }
 
-                // 2. Read directly from raw Python code file if API empty
+                // 2. Read directly from JSON file if API empty
                 if (!usersList || usersList.length === 0) {
                     try {
-                        const pyCodeRes = await fetch(`${activeBase}/admin/users_db.py`);
-                        if (pyCodeRes.ok) {
-                            const pyCodeText = await pyCodeRes.text();
-                            const parsedFromCode = parsePythonUsersCode(pyCodeText);
-                            if (parsedFromCode && Array.isArray(parsedFromCode)) {
-                                usersList = parsedFromCode;
+                        const jsonRes = await fetch(`${activeBase}/admin/users.json`);
+                        if (jsonRes.ok) {
+                            const parsedData = await jsonRes.json();
+                            if (parsedData && Array.isArray(parsedData)) {
+                                usersList = parsedData;
                             }
                         }
                     } catch (e) {}

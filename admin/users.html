@@ -539,7 +539,7 @@ tr:hover td {
     <div class="top-bar">
         <div class="header-title">
             <h1><i class="fa-solid fa-graduation-cap" style="color: #a29bfe;"></i> Users / Students Management</h1>
-            <p>Manage Student accounts stored in admin/users_db.py</p>
+            <p>Manage Student accounts stored in admin/users.json</p>
         </div>
 
         <div style="display: flex; align-items: center; gap: 15px;">
@@ -565,7 +565,7 @@ tr:hover td {
             <h2 class="card-title">
                 <i class="fa-solid fa-user-plus" style="color: #6c5ce7;"></i> Add Student User
             </h2>
-            <p class="card-subtitle">Create a new student account stored in admin/users_db.py</p>
+            <p class="card-subtitle">Create a new student account stored in admin/users.json</p>
 
             <form id="addStudentForm" onsubmit="handleAddStudent(event)">
                 <div class="form-group">
@@ -608,7 +608,7 @@ tr:hover td {
                     <h2 class="card-title" style="margin-bottom: 2px;">
                         <i class="fa-solid fa-users" style="color: #a29bfe;"></i> Student Users
                     </h2>
-                    <p class="card-subtitle" style="margin-bottom: 0;">Students saved in admin/users_db.py</p>
+                    <p class="card-subtitle" style="margin-bottom: 0;">Students saved in admin/users.json</p>
                 </div>
                 <div class="count-badge" id="studentCountBadge">0 Students</div>
             </div>
@@ -748,7 +748,7 @@ async function handleMergeToMaster() {
             alert("❌ " + (data.message || "Failed to merge to master branch."));
         }
     } catch (e) {
-        alert("❌ Unable to reach Python server. Please ensure 'python3 admin/server.py' is running in terminal.");
+        alert("❌ Unable to reach Node.js server. Please ensure 'node server.js' is running in terminal.");
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -808,14 +808,14 @@ async function handleAddStudent(e) {
 
         if (res.ok && data.success) {
             studentUsersList = data.users || studentUsersList;
-            showAlert("alertBoxStudent", `Student '${name}' added to admin/users_db.py!`, "success");
+            showAlert("alertBoxStudent", `Student '${name}' added to admin/users.json!`, "success");
             document.getElementById("addStudentForm").reset();
             renderStudentTable();
         } else {
             showAlert("alertBoxStudent", data.message || "Failed to add student.", "error");
         }
     } catch (err) {
-        showAlert("alertBoxStudent", "Server not running. Start 'python3 admin/server.py' in terminal.", "error");
+        showAlert("alertBoxStudent", "Server not running. Start 'node server.js' in terminal.", "error");
     }
 
     btn.disabled = false;
