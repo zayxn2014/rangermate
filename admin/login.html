@@ -257,6 +257,10 @@ body {
             <i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin Portal
         </button>
 
+        <button type="button" onclick="quickFillAndLogin('y.mohdriaz@gmail.com', 'zayanfahad')" style="width: 100%; margin-top: 10px; padding: 12px; border: 1px solid rgba(162, 155, 254, 0.4); border-radius: 12px; background: rgba(108, 92, 231, 0.15); color: #a29bfe; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;">
+            <i class="fa-solid fa-bolt"></i> Auto-Fill & Sign In as Riyaz Mohamed
+        </button>
+
         <div id="alertBox" class="alert-box"></div>
     </form>
 
@@ -321,6 +325,12 @@ function togglePasswordVisibility() {
         icon.classList.remove("fa-eye-slash");
         icon.classList.add("fa-eye");
     }
+}
+
+function quickFillAndLogin(username, password) {
+    document.getElementById("adminUsername").value = username;
+    document.getElementById("adminPassword").value = password;
+    handleAdminLogin(new Event('submit'));
 }
 
 async function handleAdminLogin(e) {

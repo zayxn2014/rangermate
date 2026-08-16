@@ -190,6 +190,91 @@ function triggerMacOsNotification(title, message, sound = 'Glass', subtitle = ''
   }
 }
 
+// --- JSON FILE DATABASE & AUTO-DEPLOY MANAGER ---
+function getSafeJsonPath(relPath) {
+  if (!relPath) return null;
+  const normalized = path.normalize(relPath).replace(/\\/g, '/').replace(/^\/+/, '');
+  if (normalized.includes('..') || !normalized.endsWith('.json')) {
+    return null;
+  }
+  const fullPath = path.join(PROJECT_ROOT, normalized);
+  if (!fullPath.startsWith(PROJECT_ROOT)) {
+    return null;
+  }
+  return { relPath: normalized, fullPath };
+}
+
+function listManagedJsonFiles() {
+  return [
+    { name: "Admin Accounts Database", path: "admin/admin_users.json", description: "Admin user credentials & access control" },
+    { name: "Student Accounts Database", path: "admin/users.json", description: "Student accounts primary database" },
+    { name: "Login Sync Mirror", path: "login/users.json", description: "Login authentication user database copy" },
+    { name: "System Settings", path: "server/settings.json", description: "Application & server preferences configuration" }
+  ];
+}
+
+function readManagedJson(relPath) {
+  const safe = getSafeJsonPath(relPath);
+  if (!safe || !fs.existsSync(safe.fullPath)) {
+    return { success: false, message: `File '${relPath}' not found or invalid.` };
+  }
+  try {
+    const content = fs.readFileSync(safe.fullPath, 'utf8');
+    return { success: true, file: safe.relPath, content };
+  } catch (err) {
+    return { success: false, message: `Error reading file: ${err.message}` };
+  }
+}
+
+function saveAndAutoDeployJson(relPath, contentData, actionDesc = "Saved JSON from Admin Portal") {
+  const safe = getSafeJsonPath(relPath);
+  if (!safe) {
+    return { success: false, message: `Invalid or unauthorized JSON file path: ${relPath}` };
+  }
+
+  let parsed;
+  try {
+    parsed = typeof contentData === 'object' ? contentData : JSON.parse(contentData);
+  } catch (err) {
+    return { success: false, message: `JSON Syntax Error: ${err.message}` };
+  }
+
+  const formatted = JSON.stringify(parsed, null, 2);
+  const ok = saveJsonFile(safe.fullPath, parsed);
+  if (!ok) {
+    return { success: false, message: `Failed to write JSON file to ${safe.relPath}` };
+  }
+
+  // If student users database was edited, synchronize all copies
+  if (safe.relPath === 'admin/users.json' || safe.relPath === 'login/users.json') {
+    saveJsonFile(STUDENT_USERS_JSON_FILE, parsed);
+    saveJsonFile(LOGIN_USERS_JSON_FILE, parsed);
+    try {
+      const jsContent = `/**\n * RangerMate Student Users Code Database\n */\nwindow.RANGERMATE_USERS = ${formatted};\n`;
+      fs.writeFileSync(path.join(LOGIN_DIR, 'users.js'), jsContent, 'utf8');
+    } catch (e) {}
+  }
+
+  // Execute Git Auto-Sync & Push Auto-Deploy
+  let deployResult = { deployed: false, gitMessage: "" };
+  try {
+    gitAutoSync(safe.fullPath, `${actionDesc} (${safe.relPath})`);
+    const mergeRes = mergeToMaster();
+    deployResult.deployed = mergeRes.success;
+    deployResult.gitMessage = mergeRes.message;
+  } catch (gitErr) {
+    deployResult.gitMessage = gitErr.message;
+  }
+
+  return {
+    success: true,
+    message: `JSON saved successfully to '${safe.relPath}'! ${deployResult.deployed ? 'Auto-deployed to production main/master branch.' : 'Local save complete (git status: ' + deployResult.gitMessage + ').'}`,
+    file: safe.relPath,
+    deployed: deployResult.deployed,
+    timestamp: new Date().toISOString()
+  };
+}
+
 // --- HTTP SERVER ---
 function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
@@ -267,6 +352,15 @@ const server = http.createServer(async (req, res) => {
 
   // --- API GET ROUTES ---
   if (req.method === 'GET') {
+    if (reqUrl === '/api/admin/json/list' || reqUrl === '/api/admin/json/files') {
+      return sendJson(res, 200, { success: true, files: listManagedJsonFiles() });
+    }
+    if (reqUrl === '/api/admin/json/read') {
+      const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+      const file = urlObj.searchParams.get('file') || 'admin/admin_users.json';
+      const result = readManagedJson(file);
+      return sendJson(res, result.success ? 200 : 404, result);
+    }
     if (reqUrl === '/api/admin/users') {
       const users = loadAdminUsers();
       return sendJson(res, 200, { success: true, users });
@@ -294,6 +388,28 @@ const server = http.createServer(async (req, res) => {
 
     if (reqUrl === '/notify') {
       const result = triggerMacOsNotification(data.title, data.message, data.sound, data.subtitle);
+      return sendJson(res, result.success ? 200 : 500, result);
+    }
+
+    if (reqUrl === '/api/admin/json/read') {
+      const file = data.file || 'admin/admin_users.json';
+      const result = readManagedJson(file);
+      return sendJson(res, result.success ? 200 : 404, result);
+    }
+
+    if (reqUrl === '/api/admin/json/save') {
+      const file = data.file || data.path;
+      const content = data.content !== undefined ? data.content : data.json;
+      const action = data.action || data.description || "Saved JSON from Admin Portal";
+      if (!file || content === undefined) {
+        return sendJson(res, 400, { success: false, message: "File path and JSON content are required." });
+      }
+      const result = saveAndAutoDeployJson(file, content, action);
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+
+    if (reqUrl === '/api/admin/json/deploy' || reqUrl === '/api/admin/deploy') {
+      const result = mergeToMaster();
       return sendJson(res, result.success ? 200 : 500, result);
     }
 
