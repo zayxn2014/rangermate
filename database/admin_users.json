@@ -1,0 +1,16 @@
+[
+  {
+    "username": "zayan@admin.com",
+    "name": "Zayan Fahadudeen",
+    "password": "rangermate",
+    "role": "Administrator",
+    "createdAt": "2026-08-10T12:41:52.723471Z"
+  },
+  {
+    "username": "y.mohdriaz@gmail.com",
+    "name": "Riyaz Mohamed",
+    "password": "zayanfahad",
+    "role": "Administrator",
+    "createdAt": "2026-08-10T12:42:15.788464Z"
+  }
+]

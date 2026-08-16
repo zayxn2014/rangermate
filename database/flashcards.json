@@ -1,0 +1,31 @@
+[
+  {
+    "deckId": "deck-1",
+    "title": "Computer Science Concepts",
+    "subject": "Computer Science",
+    "cards": [
+      {
+        "id": "card-1",
+        "question": "What is time complexity of Binary Search?",
+        "answer": "O(log n)"
+      },
+      {
+        "id": "card-2",
+        "question": "What does ACID stand for in databases?",
+        "answer": "Atomicity, Consistency, Isolation, Durability"
+      }
+    ]
+  },
+  {
+    "deckId": "deck-2",
+    "title": "Physics Fundamentals",
+    "subject": "Physics",
+    "cards": [
+      {
+        "id": "card-3",
+        "question": "What is Newton's Second Law of Motion?",
+        "answer": "F = m * a (Force equals mass times acceleration)"
+      }
+    ]
+  }
+]

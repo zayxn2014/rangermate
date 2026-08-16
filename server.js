@@ -206,10 +206,20 @@ function getSafeJsonPath(relPath) {
 
 function listManagedJsonFiles() {
   return [
-    { name: "Admin Accounts Database", path: "admin/admin_users.json", description: "Admin user credentials & access control" },
-    { name: "Student Accounts Database", path: "admin/users.json", description: "Student accounts primary database" },
-    { name: "Login Sync Mirror", path: "login/users.json", description: "Login authentication user database copy" },
-    { name: "System Settings", path: "server/settings.json", description: "Application & server preferences configuration" }
+    { name: "Admin Accounts DB", path: "database/admin_users.json", description: "Admin user credentials & permissions" },
+    { name: "Student Accounts DB", path: "database/users.json", description: "Student accounts primary database" },
+    { name: "Tasks & To-Do DB", path: "database/tasks.json", description: "Tasks, priorities & to-do items database" },
+    { name: "Notes & Notebooks DB", path: "database/notes.json", description: "Study notes, notebooks & tags database" },
+    { name: "Flashcards DB", path: "database/flashcards.json", description: "Decks & flashcards revision database" },
+    { name: "Quizzes DB", path: "database/quizzes.json", description: "Quizzes, questions & user score history" },
+    { name: "Lessons & Courses DB", path: "database/lessons.json", description: "Courses, modules & study topics database" },
+    { name: "Study Planner DB", path: "database/study_planner.json", description: "Study schedules, goals & calendar events" },
+    { name: "Pomodoro Sessions DB", path: "database/pomodoro.json", description: "Focus timer logs & productivity sessions" },
+    { name: "Progress Analytics DB", path: "database/progress.json", description: "Student progress, hours & streak analytics" },
+    { name: "System Settings DB", path: "database/settings.json", description: "Application configuration & preferences" },
+    { name: "Legacy Admin Users", path: "admin/admin_users.json", description: "Legacy path copy of admin_users.json" },
+    { name: "Legacy Student Users", path: "admin/users.json", description: "Legacy path copy of users.json" },
+    { name: "Login Sync Mirror", path: "login/users.json", description: "Login authentication user database copy" }
   ];
 }
 
@@ -361,6 +371,50 @@ const server = http.createServer(async (req, res) => {
       const result = readManagedJson(file);
       return sendJson(res, result.success ? 200 : 404, result);
     }
+    if (reqUrl === '/api/tasks') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/tasks.json')) });
+    }
+    if (reqUrl === '/api/notes') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/notes.json')) });
+    }
+    if (reqUrl === '/api/flashcards') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/flashcards.json')) });
+    }
+    if (reqUrl === '/api/quizzes') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/quizzes.json')) });
+    }
+    if (reqUrl === '/api/lessons') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/lessons.json')) });
+    }
+    if (reqUrl === '/api/study-planner') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/study_planner.json')) });
+    }
+    if (reqUrl === '/api/pomodoro') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/pomodoro.json')) });
+    }
+    if (reqUrl === '/api/progress') {
+      return sendJson(res, 200, { success: true, data: loadJsonFile(path.join(PROJECT_ROOT, 'database/progress.json')) });
+    }
+    if (reqUrl === '/api/database/export') {
+      return sendJson(res, 200, {
+        success: true,
+        exportedAt: new Date().toISOString(),
+        databases: {
+          adminUsers: loadJsonFile(path.join(PROJECT_ROOT, 'database/admin_users.json')),
+          users: loadJsonFile(path.join(PROJECT_ROOT, 'database/users.json')),
+          tasks: loadJsonFile(path.join(PROJECT_ROOT, 'database/tasks.json')),
+          notes: loadJsonFile(path.join(PROJECT_ROOT, 'database/notes.json')),
+          flashcards: loadJsonFile(path.join(PROJECT_ROOT, 'database/flashcards.json')),
+          quizzes: loadJsonFile(path.join(PROJECT_ROOT, 'database/quizzes.json')),
+          lessons: loadJsonFile(path.join(PROJECT_ROOT, 'database/lessons.json')),
+          studyPlanner: loadJsonFile(path.join(PROJECT_ROOT, 'database/study_planner.json')),
+          pomodoro: loadJsonFile(path.join(PROJECT_ROOT, 'database/pomodoro.json')),
+          progress: loadJsonFile(path.join(PROJECT_ROOT, 'database/progress.json')),
+          settings: loadJsonFile(path.join(PROJECT_ROOT, 'database/settings.json'))
+        }
+      });
+    }
+
     if (reqUrl === '/api/admin/users') {
       const users = loadAdminUsers();
       return sendJson(res, 200, { success: true, users });
@@ -370,13 +424,15 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { success: true, users });
     }
     if (reqUrl === '/api/settings' || reqUrl === '/api/user/profile') {
+      const settings = loadJsonFile(path.join(PROJECT_ROOT, 'database/settings.json'));
       const students = loadStudentUsers();
       return sendJson(res, 200, {
         success: true,
         nodeVersion: process.version,
         platform: process.platform,
         uptime: process.uptime(),
-        profile: students[0] || {}
+        profile: students[0] || {},
+        settings
       });
     }
     return serveStaticFile(res, req.url);
@@ -389,6 +445,60 @@ const server = http.createServer(async (req, res) => {
     if (reqUrl === '/notify') {
       const result = triggerMacOsNotification(data.title, data.message, data.sound, data.subtitle);
       return sendJson(res, result.success ? 200 : 500, result);
+    }
+
+    if (reqUrl === '/api/tasks') {
+      const result = saveAndAutoDeployJson('database/tasks.json', data.tasks || data, "Updated tasks database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/notes') {
+      const result = saveAndAutoDeployJson('database/notes.json', data.notes || data, "Updated notes database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/flashcards') {
+      const result = saveAndAutoDeployJson('database/flashcards.json', data.decks || data, "Updated flashcards database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/quizzes') {
+      const result = saveAndAutoDeployJson('database/quizzes.json', data.quizzes || data, "Updated quizzes database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/lessons') {
+      const result = saveAndAutoDeployJson('database/lessons.json', data.lessons || data, "Updated lessons database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/study-planner') {
+      const result = saveAndAutoDeployJson('database/study_planner.json', data.events || data, "Updated study planner database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/pomodoro') {
+      const current = loadJsonFile(path.join(PROJECT_ROOT, 'database/pomodoro.json'), []);
+      if (Array.isArray(current)) current.push(data);
+      const result = saveAndAutoDeployJson('database/pomodoro.json', current, "Logged pomodoro session");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/progress') {
+      const result = saveAndAutoDeployJson('database/progress.json', data, "Updated progress database");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/settings') {
+      const result = saveAndAutoDeployJson('database/settings.json', data, "Updated system settings");
+      return sendJson(res, result.success ? 200 : 400, result);
+    }
+    if (reqUrl === '/api/database/import') {
+      const dbs = data.databases || data;
+      if (dbs.adminUsers) saveAndAutoDeployJson('database/admin_users.json', dbs.adminUsers, "Imported adminUsers");
+      if (dbs.users) saveAndAutoDeployJson('database/users.json', dbs.users, "Imported users");
+      if (dbs.tasks) saveAndAutoDeployJson('database/tasks.json', dbs.tasks, "Imported tasks");
+      if (dbs.notes) saveAndAutoDeployJson('database/notes.json', dbs.notes, "Imported notes");
+      if (dbs.flashcards) saveAndAutoDeployJson('database/flashcards.json', dbs.flashcards, "Imported flashcards");
+      if (dbs.quizzes) saveAndAutoDeployJson('database/quizzes.json', dbs.quizzes, "Imported quizzes");
+      if (dbs.lessons) saveAndAutoDeployJson('database/lessons.json', dbs.lessons, "Imported lessons");
+      if (dbs.studyPlanner) saveAndAutoDeployJson('database/study_planner.json', dbs.studyPlanner, "Imported studyPlanner");
+      if (dbs.pomodoro) saveAndAutoDeployJson('database/pomodoro.json', dbs.pomodoro, "Imported pomodoro");
+      if (dbs.progress) saveAndAutoDeployJson('database/progress.json', dbs.progress, "Imported progress");
+      if (dbs.settings) saveAndAutoDeployJson('database/settings.json', dbs.settings, "Imported settings");
+      return sendJson(res, 200, { success: true, message: "Full database package imported & deployed successfully!" });
     }
 
     if (reqUrl === '/api/admin/json/read') {

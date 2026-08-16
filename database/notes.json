@@ -1,0 +1,18 @@
+[
+  {
+    "id": "note-1",
+    "title": "Data Structures & Algorithms Overview",
+    "subject": "Computer Science",
+    "content": "Key topics: Arrays, Linked Lists, Trees, Graphs, Sorting Algorithms (QuickSort, MergeSort), and Dynamic Programming strategies.",
+    "tags": ["dsa", "cs", "exam-prep"],
+    "updatedAt": "2026-08-16T15:20:00.000Z"
+  },
+  {
+    "id": "note-2",
+    "title": "Calculus II - Integration Formulas",
+    "subject": "Mathematics",
+    "content": "Integration by Parts: integral u dv = uv - integral v du. Substitution rule and trigonometric identities.",
+    "tags": ["math", "calculus", "formulas"],
+    "updatedAt": "2026-08-14T09:45:00.000Z"
+  }
+]

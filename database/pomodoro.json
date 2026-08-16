@@ -1,0 +1,14 @@
+[
+  {
+    "sessionId": "pomo-1",
+    "durationMins": 25,
+    "taskName": "Read Chapter 4 Notes",
+    "completedAt": "2026-08-16T14:30:00.000Z"
+  },
+  {
+    "sessionId": "pomo-2",
+    "durationMins": 25,
+    "taskName": "Solve Calculus Problems",
+    "completedAt": "2026-08-16T16:00:00.000Z"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "totalStudyHours": 42.5,
+  "completedTasks": 18,
+  "quizzesTaken": 5,
+  "averageScore": 92.4,
+  "currentStreakDays": 7,
+  "lastActiveDate": "2026-08-16",
+  "subjectBreakdown": {
+    "Computer Science": 18.5,
+    "Mathematics": 12.0,
+    "Physics": 8.0,
+    "General Science": 4.0
+  }
+}

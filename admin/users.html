@@ -1121,6 +1121,29 @@ async function handleSaveAndAutoDeployJson() {
         saveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save & Auto Deploy';
     }
 }
+
+async function exportFullDatabaseBackup() {
+    try {
+        const activeBase = await discoverApiBase();
+        const res = await fetch(`${activeBase}/api/database/export`);
+        if (res.ok) {
+            const data = await res.json();
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rangermate_database_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert("✅ Full database package exported successfully!");
+        } else {
+            alert("❌ Failed to export full database.");
+        }
+    } catch (e) {
+        alert("❌ Server error exporting database.");
+    }
+}
 </script>
 
     <!-- EDIT STUDENT USER MODAL -->
@@ -1172,15 +1195,28 @@ async function handleSaveAndAutoDeployJson() {
             </div>
 
             <div style="margin-bottom: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <label style="font-size: 12px; font-weight: 700; color: #cbd5e1; text-transform: uppercase;">Select JSON File:</label>
+                <label style="font-size: 12px; font-weight: 700; color: #cbd5e1; text-transform: uppercase;">Select JSON Database:</label>
                 <select id="jsonFileSelect" onchange="loadSelectedJsonContent()" style="flex: 1; min-width: 250px; padding: 10px 14px; background: #0b0c14; border: 1px solid #3b3e5b; border-radius: 10px; color: #fff; font-size: 14px; outline: none; font-weight: 600;">
-                    <option value="admin/users.json">Student Accounts Database (admin/users.json)</option>
-                    <option value="admin/admin_users.json">Admin Accounts Database (admin/admin_users.json)</option>
+                    <option value="database/users.json">Student Accounts DB (database/users.json)</option>
+                    <option value="database/admin_users.json">Admin Accounts DB (database/admin_users.json)</option>
+                    <option value="database/tasks.json">Tasks & To-Do DB (database/tasks.json)</option>
+                    <option value="database/notes.json">Notes & Notebooks DB (database/notes.json)</option>
+                    <option value="database/flashcards.json">Flashcards Decks DB (database/flashcards.json)</option>
+                    <option value="database/quizzes.json">Quizzes & Questions DB (database/quizzes.json)</option>
+                    <option value="database/lessons.json">Lessons & Courses DB (database/lessons.json)</option>
+                    <option value="database/study_planner.json">Study Planner DB (database/study_planner.json)</option>
+                    <option value="database/pomodoro.json">Pomodoro Sessions DB (database/pomodoro.json)</option>
+                    <option value="database/progress.json">Progress Analytics DB (database/progress.json)</option>
+                    <option value="database/settings.json">System Settings DB (database/settings.json)</option>
+                    <option value="admin/admin_users.json">Legacy Admin Users (admin/admin_users.json)</option>
+                    <option value="admin/users.json">Legacy Student Users (admin/users.json)</option>
                     <option value="login/users.json">Login Sync Mirror (login/users.json)</option>
-                    <option value="server/settings.json">System Settings (server/settings.json)</option>
                 </select>
                 <button type="button" onclick="formatJsonEditorContent()" style="padding: 10px 16px; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); color: #a5b4fc; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> Format JSON
+                </button>
+                <button type="button" onclick="exportFullDatabaseBackup()" style="padding: 10px 16px; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-file-export"></i> Export All DBs
                 </button>
             </div>
 

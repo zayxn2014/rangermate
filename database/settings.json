@@ -1,0 +1,46 @@
+{
+  "profile": {
+    "name": "Zayan F",
+    "email": "zayan@ranger.com",
+    "school": "Oxford University",
+    "academicLevel": "Undergraduate",
+    "targetHours": "4",
+    "preferredSessionMins": "25",
+    "bio": "Consistency over intensity. Conquering goals one Pomodoro at a time!",
+    "avatar": "👨‍🎓",
+    "language": "en",
+    "timezone": "UTC"
+  },
+  "theme": {
+    "currentTheme": "emerald",
+    "accentColor": "#6366f1",
+    "fontSize": "medium",
+    "compactView": false
+  },
+  "timer": {
+    "focus": 25,
+    "shortBreak": 5,
+    "longBreak": 15,
+    "autostart": true,
+    "reminder": true
+  },
+  "preferences": {
+    "sounds": true,
+    "volume": 80,
+    "defaultPage": "features/study_planner.html",
+    "autoSaveNotes": true,
+    "serverSync": true,
+    "offlineMode": false
+  },
+  "notifications": {
+    "masterEnabled": true,
+    "desktopPopups": true,
+    "soundType": "Glass",
+    "studyReminders": true,
+    "taskDeadlineAlerts": true
+  },
+  "system": {
+    "version": "1.0.0",
+    "lastUpdated": "2026-08-16T20:55:00Z"
+  }
+}

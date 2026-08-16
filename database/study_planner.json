@@ -1,0 +1,20 @@
+[
+  {
+    "eventId": "evt-101",
+    "title": "Algorithms Exam Study Session",
+    "date": "2026-08-19",
+    "startTime": "09:00",
+    "endTime": "11:30",
+    "type": "Exam Prep",
+    "status": "Scheduled"
+  },
+  {
+    "eventId": "evt-102",
+    "title": "Physics Group Discussion",
+    "date": "2026-08-21",
+    "startTime": "14:00",
+    "endTime": "15:30",
+    "type": "Group Study",
+    "status": "Scheduled"
+  }
+]

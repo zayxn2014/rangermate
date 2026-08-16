@@ -1,0 +1,29 @@
+[
+  {
+    "id": "task-101",
+    "title": "Complete Computer Science Chapter 4 Notes",
+    "category": "Studies",
+    "priority": "High",
+    "dueDate": "2026-08-20",
+    "completed": false,
+    "createdAt": "2026-08-16T10:00:00.000Z"
+  },
+  {
+    "id": "task-102",
+    "title": "Review Organic Chemistry Flashcards",
+    "category": "Revision",
+    "priority": "Medium",
+    "dueDate": "2026-08-18",
+    "completed": true,
+    "createdAt": "2026-08-15T14:30:00.000Z"
+  },
+  {
+    "id": "task-103",
+    "title": "Prepare Weekly Study Schedule in Planner",
+    "category": "Planning",
+    "priority": "High",
+    "dueDate": "2026-08-17",
+    "completed": false,
+    "createdAt": "2026-08-16T11:15:00.000Z"
+  }
+]

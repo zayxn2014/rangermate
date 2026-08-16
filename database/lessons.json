@@ -1,0 +1,19 @@
+[
+  {
+    "courseId": "course-cs101",
+    "title": "Introduction to Computer Science",
+    "instructor": "Dr. Zayan",
+    "modules": [
+      {
+        "id": "mod-1",
+        "title": "Module 1: Foundations of Programming",
+        "completed": true
+      },
+      {
+        "id": "mod-2",
+        "title": "Module 2: Object-Oriented Architecture",
+        "completed": false
+      }
+    ]
+  }
+]
