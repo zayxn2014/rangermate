@@ -120,6 +120,10 @@ function loadStudentUsers() {
 function saveStudentUsers(data, actionDesc = "Updated student database") {
   const ok1 = saveJsonFile(STUDENT_USERS_JSON_FILE, data);
   const ok2 = saveJsonFile(LOGIN_USERS_JSON_FILE, data);
+  try {
+    const jsContent = `/**\n * RangerMate Student Users Code Database\n */\nwindow.RANGERMATE_USERS = ${JSON.stringify(data, null, 2)};\n`;
+    fs.writeFileSync(path.join(LOGIN_DIR, 'users.js'), jsContent, 'utf8');
+  } catch (e) {}
   if (ok1 || ok2) gitAutoSync(STUDENT_USERS_JSON_FILE, actionDesc);
   return ok1 && ok2;
 }
@@ -525,7 +529,7 @@ function startServer(preferredPort = PORT) {
       process.exit(1);
     }
     const currentPort = candidatePorts[portIndex];
-    server.listen(currentPort, '0.0.0.0', () => {
+    server.listen(currentPort, () => {
       console.log(`\n=======================================================`);
       console.log(`🟢 RangerMate Node.js Server ACTIVE on http://127.0.0.1:${currentPort}`);
       console.log(`   👉 Admin Login:  http://127.0.0.1:${currentPort}/admin/login.html`);
