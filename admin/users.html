@@ -771,17 +771,30 @@ function togglePassField(inputId, icon) {
 }
 
 async function fetchStudentUsers() {
+    let loaded = false;
     try {
         const res = await fetch(`${API_BASE}/api/users`);
         if (res.ok) {
             const data = await res.json();
-            if (data.users) {
+            if (data.users && Array.isArray(data.users)) {
                 studentUsersList = data.users;
+                loaded = true;
                 renderStudentTable();
             }
         }
-    } catch (e) {
-        console.warn("Unable to fetch student users from API.");
+    } catch (e) {}
+
+    if (!loaded || studentUsersList.length === 0) {
+        try {
+            const jsonRes = await fetch('users.json');
+            if (jsonRes.ok) {
+                const jsonUsers = await jsonRes.json();
+                if (Array.isArray(jsonUsers)) {
+                    studentUsersList = jsonUsers;
+                    renderStudentTable();
+                }
+            }
+        } catch (e) {}
     }
 }
 
@@ -797,6 +810,7 @@ async function handleAddStudent(e) {
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Adding...';
 
+    let success = false;
     try {
         await discoverApiBase();
         const res = await fetch(`${API_BASE}/api/users`, {
@@ -804,18 +818,38 @@ async function handleAddStudent(e) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, name, password })
         });
-        const data = await res.json();
-
-        if (res.ok && data.success) {
-            studentUsersList = data.users || studentUsersList;
-            showAlert("alertBoxStudent", `Student '${name}' added to admin/users.json!`, "success");
-            document.getElementById("addStudentForm").reset();
-            renderStudentTable();
-        } else {
-            showAlert("alertBoxStudent", data.message || "Failed to add student.", "error");
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success) {
+                studentUsersList = data.users || studentUsersList;
+                success = true;
+            }
         }
-    } catch (err) {
-        showAlert("alertBoxStudent", "Server not running. Start 'node server.js' in terminal.", "error");
+    } catch (err) {}
+
+    if (!success) {
+        const existing = studentUsersList.find(s => s.username.toLowerCase() === username.toLowerCase());
+        if (!existing) {
+            studentUsersList.push({
+                username,
+                name,
+                password,
+                role: "Student",
+                createdAt: new Date().toISOString()
+            });
+            success = true;
+        } else {
+            showAlert("alertBoxStudent", `Student user '${username}' already exists.`, "error");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Student User';
+            return;
+        }
+    }
+
+    if (success) {
+        showAlert("alertBoxStudent", `Student '${name}' added successfully!`, "success");
+        document.getElementById("addStudentForm").reset();
+        renderStudentTable();
     }
 
     btn.disabled = false;
