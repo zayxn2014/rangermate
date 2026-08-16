@@ -1,55 +1,47 @@
-# RangerMate In-App Web Notification System
+# RangerMate Full-Stack Web Suite
 
-A Python & HTML/JS notification engine that manages in-app notifications displayed exclusively inside the **RangerMate HTML Web Application Notification Bell drawer**, featuring the official **RangerMate logo icon** on every notification card.
+A modern Node.js & HTML/JS platform for study, admin management, and desktop notifications.
 
 ---
-python3 -m http.server 8000 --bind 127.0.0.1 -d rangermate
 
-## 📁 Active Files
+```bash
+npm start
+# or: node server.js
+```
 
-| File | Description |
+---
+
+## 📁 Active Files & System Components
+
+| Component / File | Description |
 | :--- | :--- |
-| [`server/bridge_server.py`](file:///Users/fathima/RangerMate/rangermate/server/bridge_server.py) | Main Python bridge server serving `/employee/notification`, `/api/notify` & `/api/chat` |
-| [`server/web_notif_server.py`](file:///Users/fathima/RangerMate/rangermate/server/web_notif_server.py) | Core notification request handler & OpenAI proxy server logic |
-| [`server/notifier.py`](file:///Users/fathima/RangerMate/rangermate/server/notifier.py) | Python module & CLI for sending in-app notifications directly to the web app bell drawer |
-| [`server/pomodoro_notifier.py`](file:///Users/fathima/RangerMate/rangermate/server/pomodoro_notifier.py) | Focus & Pomodoro timer sending break reminders to the Notification Bell |
-| [`server/task_reminder.py`](file:///Users/fathima/RangerMate/rangermate/server/task_reminder.py) | Task reminder scheduler sending study alerts to the Notification Bell |
-| [`assets/js/web_notifications.js`](file:///Users/fathima/RangerMate/rangermate/assets/js/web_notifications.js) | Frontend client script managing the notification drawer, badge pulse, & sound chime |
+| [`server.js`](file:///Users/fathima/Programs/RangerMate/rangermate/server.js) | Core Node.js HTTP server managing authentication, API routes, static serving & desktop notifications |
+| [`admin/users.json`](file:///Users/fathima/Programs/RangerMate/rangermate/admin/users.json) | Student User accounts database |
+| [`admin/admin_users.json`](file:///Users/fathima/Programs/RangerMate/rangermate/admin/admin_users.json) | Administrator accounts database |
+| [`assets/js/web_notifications.js`](file:///Users/fathima/Programs/RangerMate/rangermate/assets/js/web_notifications.js) | Frontend client script managing notification drawer, badge pulse & sound chimes |
 
 ---
 
 ## 🚀 How to Run
 
-### 1. Start the In-App Web Notification & AI Server
+### 1. Start the Node.js Server
 
 ```bash
-python3 rangermate/server/bridge_server.py
+npm start
 ```
+
+Default server port: `http://127.0.0.1:5060`
+
+- **Student Login:** `http://127.0.0.1:5060/login/`
+- **Admin Portal:** `http://127.0.0.1:5060/admin/`
+- **Admin Sign In:** `http://127.0.0.1:5060/admin/login.html`
 
 ---
 
-### 2. Send Notification to Web App Bell Drawer via CLI
+### 2. Trigger Desktop Notification via API
 
 ```bash
-python3 rangermate/server/notifier.py -t "Study Reminder" -m "Time to review 15 new flashcards!" -c "Study"
+curl -X POST http://localhost:5060/notify \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Study Reminder", "message": "Time to review flashcards!", "sound": "Glass"}'
 ```
-
----
-
-### 3. Send Notification in Python Code
-
-```python
-from rangermate.server.notifier import send_notification
-
-send_notification(
-    title="RangerMate Goal",
-    message="You completed 3 study modules today!",
-    category="Study"
-)
-```
-
----
-
-### 4. View Notifications in Web App
-
-Open [`home.html`](file:///Users/fathima/RangerMate/rangermate/home.html) and click the **Notification Bell icon** (top-right) to view all notifications with the RangerMate Logo!

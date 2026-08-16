@@ -1,11 +1,4 @@
-"""
-RangerMate Admin Users Database
--------------------------------
-Auto-generated Python database file containing Administrator accounts.
-When an Admin user is added on the Admin Portal, this Python file is updated directly.
-"""
-
-ADMIN_USERS = [
+[
   {
     "username": "zayan@admin.com",
     "name": "Zayan Fahadudeen",

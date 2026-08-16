@@ -639,8 +639,8 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         <div class="p-4 rounded-xl border" style="background:var(--bg-input); border-color:var(--border-color);">
           <p class="form-label text-xs mb-1">Server Runtime</p>
-          <p id="sys-python-ver" class="text-base font-bold text-indigo-400">Python 3.9</p>
-          <p class="text-xs mt-1" style="color:var(--text-dim);">Port 5050 Operational</p>
+          <p id="sys-python-ver" class="text-base font-bold text-indigo-400">Node.js Server</p>
+          <p class="text-xs mt-1" style="color:var(--text-dim);">Port 5060 Operational</p>
         </div>
 
         <div class="p-4 rounded-xl border" style="background:var(--bg-input); border-color:var(--border-color);">
@@ -1226,7 +1226,8 @@ function fetchSystemDiagnostics() {
   fetch('http://localhost:5050/api/settings/system')
     .then(res => res.json())
     .then(data => {
-      if (data.pythonVersion) document.getElementById('sys-python-ver').innerText = `Python ${data.pythonVersion}`;
+      if (data.nodeVersion) document.getElementById('sys-python-ver').innerText = `Node.js ${data.nodeVersion}`;
+      else if (data.pythonVersion) document.getElementById('sys-python-ver').innerText = `Node.js ${data.pythonVersion}`;
       if (data.storageUsedMb) document.getElementById('sys-storage-mb').innerText = `${data.storageUsedMb} MB`;
       if (data.fileCount) document.getElementById('sys-file-count').innerText = `${data.fileCount} Server files`;
       

@@ -1,0 +1,550 @@
+#!/usr/bin/env node
+/**
+ * RangerMate Pure Node.js Backend Server
+ * ---------------------------------------
+ * Replaces Python servers and manages JSON databases:
+ *   - Admin Accounts: admin/admin_users.json
+ *   - Student Accounts: admin/users.json & login/users.json
+ * 
+ * Usage:
+ *   node server.js
+ */
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { exec, execSync } = require('child_process');
+
+const PORT = 5060;
+const PROJECT_ROOT = __dirname;
+const ADMIN_DIR = path.join(PROJECT_ROOT, 'admin');
+const LOGIN_DIR = path.join(PROJECT_ROOT, 'login');
+
+const ADMIN_USERS_JSON_FILE = path.join(ADMIN_DIR, 'admin_users.json');
+const STUDENT_USERS_JSON_FILE = path.join(ADMIN_DIR, 'users.json');
+const LOGIN_USERS_JSON_FILE = path.join(LOGIN_DIR, 'users.json');
+
+// --- MIME TYPES ---
+const MIME_TYPES = {
+  '.html': 'text/html; charset=UTF-8',
+  '.css': 'text/css; charset=UTF-8',
+  '.js': 'application/javascript; charset=UTF-8',
+  '.json': 'application/json; charset=UTF-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf'
+};
+
+// --- DATABASE HELPERS ---
+function loadJsonFile(filepath, fallbackData = []) {
+  try {
+    if (!fs.existsSync(filepath)) {
+      saveJsonFile(filepath, fallbackData);
+      return fallbackData;
+    }
+    const content = fs.readFileSync(filepath, 'utf8');
+    return JSON.parse(content);
+  } catch (err) {
+    console.error(`[ERROR] Loading ${filepath}:`, err.message);
+    return fallbackData;
+  }
+}
+
+function saveJsonFile(filepath, data) {
+  try {
+    const dir = path.dirname(filepath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(filepath, JSON.stringify(data, null, 2), 'utf8');
+    return true;
+  } catch (err) {
+    console.error(`[ERROR] Writing ${filepath}:`, err.message);
+    return false;
+  }
+}
+
+function loadAdminUsers() {
+  const defaultAdmins = [
+    {
+      username: "zayan@admin.com",
+      name: "Zayan Fahadudeen",
+      password: "rangermate",
+      role: "Administrator",
+      createdAt: "2026-08-10T12:41:52.723471Z"
+    },
+    {
+      username: "y.mohdriaz@gmail.com",
+      name: "Riyaz Mohamed",
+      password: "zayanfahad",
+      role: "Administrator",
+      createdAt: "2026-08-10T12:42:15.788464Z"
+    }
+  ];
+  return loadJsonFile(ADMIN_USERS_JSON_FILE, defaultAdmins);
+}
+
+function saveAdminUsers(data, actionDesc = "Updated admin database") {
+  const ok = saveJsonFile(ADMIN_USERS_JSON_FILE, data);
+  if (ok) gitAutoSync(ADMIN_USERS_JSON_FILE, actionDesc);
+  return ok;
+}
+
+function loadStudentUsers() {
+  const defaultStudents = [
+    {
+      username: "zayan@admin.com",
+      name: "Zayan Fahadudeen",
+      password: "rangermate",
+      role: "Student",
+      createdAt: "2026-08-10T12:40:47.940091Z"
+    },
+    {
+      username: "y.mohdriaz@gmail.com",
+      name: "Riyaz Mohamed",
+      password: "zayanfahad",
+      role: "Student",
+      createdAt: "2026-08-10T12:41:23.249850Z"
+    }
+  ];
+  return loadJsonFile(STUDENT_USERS_JSON_FILE, defaultStudents);
+}
+
+function saveStudentUsers(data, actionDesc = "Updated student database") {
+  const ok1 = saveJsonFile(STUDENT_USERS_JSON_FILE, data);
+  const ok2 = saveJsonFile(LOGIN_USERS_JSON_FILE, data);
+  if (ok1 || ok2) gitAutoSync(STUDENT_USERS_JSON_FILE, actionDesc);
+  return ok1 && ok2;
+}
+
+function gitAutoSync(filePath, actionDesc = "Update user database") {
+  try {
+    const relFile = path.relative(PROJECT_ROOT, filePath);
+    execSync(`git add "${relFile}"`, { cwd: PROJECT_ROOT, stdio: 'ignore' });
+    execSync(`git commit -m "Auto-sync DB: ${actionDesc}"`, { cwd: PROJECT_ROOT, stdio: 'ignore' });
+    const branch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: PROJECT_ROOT, encoding: 'utf8' }).trim();
+    execSync(`git push origin ${branch}`, { cwd: PROJECT_ROOT, stdio: 'ignore' });
+    console.log(`[GIT AUTO-SYNC] Pushed ${relFile} (${actionDesc}) to origin/${branch}`);
+  } catch (err) {
+    console.log(`[GIT AUTO-SYNC NOTE] Local save completed. Git sync note: ${err.message}`);
+  }
+}
+
+function mergeToMaster() {
+  try {
+    execSync('git add admin/users.json admin/admin_users.json login/users.json', { cwd: PROJECT_ROOT, stdio: 'ignore' });
+    const statusOut = execSync('git status --porcelain', { cwd: PROJECT_ROOT, encoding: 'utf8' }).trim();
+    if (statusOut) {
+      execSync('git commit -m "Admin Portal: Save changes & merge to main/master"', { cwd: PROJECT_ROOT, stdio: 'ignore' });
+    }
+    execSync('git fetch origin', { cwd: PROJECT_ROOT, stdio: 'ignore' });
+    execSync('git merge origin/main -m "Merge remote main into local branch"', { cwd: PROJECT_ROOT, stdio: 'ignore' });
+
+    const branch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: PROJECT_ROOT, encoding: 'utf8' }).trim();
+    let pushed = false;
+    try { execSync(`git push origin ${branch}:main`, { cwd: PROJECT_ROOT, stdio: 'ignore' }); pushed = true; } catch (e) {}
+    try { execSync(`git push origin ${branch}:master`, { cwd: PROJECT_ROOT, stdio: 'ignore' }); pushed = true; } catch (e) {}
+    try { execSync(`git push origin ${branch}`, { cwd: PROJECT_ROOT, stdio: 'ignore' }); pushed = true; } catch (e) {}
+
+    if (pushed) {
+      console.log("[GIT MERGE MASTER] Successfully merged database code to production master/main branch!");
+      return { success: true, message: "Successfully merged user database code to production master/main code!" };
+    } else {
+      return { success: false, message: "Git push failed." };
+    }
+  } catch (err) {
+    console.error("[GIT MERGE MASTER ERROR]", err.message);
+    return { success: false, message: err.message };
+  }
+}
+
+function triggerMacOsNotification(title, message, sound = 'Glass', subtitle = '') {
+  if (process.platform !== 'darwin') {
+    return { success: false, message: "Desktop notifications via osascript only supported on macOS." };
+  }
+  const safeTitle = (title || 'RangerMate').replace(/"/g, '\\"');
+  const safeMsg = (message || '').replace(/"/g, '\\"');
+  const safeSound = (sound || 'Glass').replace(/"/g, '\\"');
+  const safeSub = (subtitle || '').replace(/"/g, '\\"');
+
+  let script = `display notification "${safeMsg}" with title "${safeTitle}"`;
+  if (safeSub) script += ` subtitle "${safeSub}"`;
+  if (safeSound) script += ` sound name "${safeSound}"`;
+
+  try {
+    execSync(`osascript -e '${script}'`);
+    return { success: true, message: "Notification sent successfully!" };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+// --- HTTP SERVER ---
+function sendJson(res, statusCode, data) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+  });
+  res.end(JSON.stringify(data));
+}
+
+function readBodyJson(req) {
+  return new Promise((resolve) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (e) {
+        resolve({});
+      }
+    });
+  });
+}
+
+function serveStaticFile(res, reqPath) {
+  let cleanPath = decodeURIComponent(reqPath.split('?')[0]).replace(/\/+$/, '');
+
+  if (cleanPath === '' || cleanPath === '/admin' || cleanPath === '/admin/index.html') {
+    cleanPath = '/admin/admin_users.html';
+  } else if (cleanPath === '/login') {
+    cleanPath = '/login/index.html';
+  }
+
+  let filePath = path.join(PROJECT_ROOT, cleanPath);
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    filePath = path.join(filePath, 'index.html');
+  }
+
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    res.writeHead(404, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+    res.end('404 Not Found');
+    return;
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+  fs.readFile(filePath, (err, content) => {
+    if (err) {
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      res.end('500 Internal Server Error');
+    } else {
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Access-Control-Allow-Origin': '*'
+      });
+      res.end(content);
+    }
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(200, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    });
+    res.end();
+    return;
+  }
+
+  const reqUrl = req.url.split('?')[0].replace(/\/+$/, '');
+
+  // --- API GET ROUTES ---
+  if (req.method === 'GET') {
+    if (reqUrl === '/api/admin/users') {
+      const users = loadAdminUsers();
+      return sendJson(res, 200, { success: true, users });
+    }
+    if (reqUrl === '/api/users' || reqUrl === '/api/student/users') {
+      const users = loadStudentUsers();
+      return sendJson(res, 200, { success: true, users });
+    }
+    if (reqUrl === '/api/settings' || reqUrl === '/api/user/profile') {
+      const students = loadStudentUsers();
+      return sendJson(res, 200, {
+        success: true,
+        nodeVersion: process.version,
+        platform: process.platform,
+        uptime: process.uptime(),
+        profile: students[0] || {}
+      });
+    }
+    return serveStaticFile(res, req.url);
+  }
+
+  // --- API POST ROUTES ---
+  if (req.method === 'POST') {
+    const data = await readBodyJson(req);
+
+    if (reqUrl === '/notify') {
+      const result = triggerMacOsNotification(data.title, data.message, data.sound, data.subtitle);
+      return sendJson(res, result.success ? 200 : 500, result);
+    }
+
+    if (reqUrl === '/api/admin/merge-master' || reqUrl === '/api/admin/merge') {
+      const result = mergeToMaster();
+      return sendJson(res, result.success ? 200 : 500, result);
+    }
+
+    if (reqUrl === '/api/user/profile/update' || reqUrl === '/api/settings/profile/update') {
+      const name = String(data.name || '').trim();
+      const email = String(data.email || '').trim();
+      const oldName = String(data.oldName || '').trim();
+
+      if (!name) {
+        return sendJson(res, 400, { success: false, message: "Full Name is required." });
+      }
+
+      const students = loadStudentUsers();
+      let updated = false;
+      for (const s of students) {
+        if ((email && (s.username || '').toLowerCase() === email.toLowerCase()) ||
+            (name && (s.name || '').toLowerCase() === name.toLowerCase()) ||
+            (oldName && (s.name || '').toLowerCase() === oldName.toLowerCase())) {
+          s.name = name;
+          if (email) s.username = email;
+          updated = true;
+          break;
+        }
+      }
+
+      if (!updated && students.length > 0) {
+        students[0].name = name;
+        if (email) students[0].username = email;
+        updated = true;
+      }
+
+      if (updated) {
+        saveStudentUsers(students, `Update profile for ${name}`);
+        return sendJson(res, 200, { success: true, message: "Profile saved successfully!" });
+      } else {
+        return sendJson(res, 404, { success: false, message: "User profile not found." });
+      }
+    }
+
+    // --- ADMIN USER MANAGEMENT ---
+    if (reqUrl === '/api/admin/login') {
+      const loginId = String(data.username || data.email || '').trim().toLowerCase();
+      const password = String(data.password || '');
+
+      if (!loginId || !password) {
+        return sendJson(res, 400, { success: false, message: "Username and password required." });
+      }
+
+      const admins = loadAdminUsers();
+      const matched = admins.find(a => {
+        const uUser = String(a.username || '').toLowerCase();
+        const uName = String(a.name || '').toLowerCase();
+        return (loginId === uUser || loginId === uName) && String(a.password || '') === password;
+      });
+
+      if (matched) {
+        return sendJson(res, 200, {
+          success: true,
+          token: `admin-token-${matched.username}`,
+          user: { username: matched.username, name: matched.name, role: matched.role || "Administrator" }
+        });
+      } else {
+        return sendJson(res, 401, { success: false, message: "Invalid Admin username or password." });
+      }
+    }
+
+    if (reqUrl === '/api/admin/users') {
+      const username = String(data.username || '').trim();
+      const name = String(data.name || '').trim();
+      const password = String(data.password || '').trim();
+
+      if (!username || !name || !password) {
+        return sendJson(res, 400, { success: false, message: "Username, name, and password required." });
+      }
+
+      const admins = loadAdminUsers();
+      if (admins.some(a => (a.username || '').toLowerCase() === username.toLowerCase())) {
+        return sendJson(res, 400, { success: false, message: `Admin user '${username}' already exists.` });
+      }
+
+      const newAdmin = {
+        username,
+        name,
+        password,
+        role: "Administrator",
+        createdAt: new Date().toISOString()
+      };
+      admins.push(newAdmin);
+      if (saveAdminUsers(admins, `Added admin user '${username}'`)) {
+        return sendJson(res, 201, { success: true, message: "Admin user added successfully to admin/admin_users.json!", user: newAdmin, users: admins });
+      } else {
+        return sendJson(res, 500, { success: false, message: "Failed to save admin user." });
+      }
+    }
+
+    if (reqUrl === '/api/admin/users/edit' || reqUrl === '/api/admin/users/update') {
+      const oldUsername = String(data.oldUsername || data.username || '').trim();
+      const newUsername = String(data.newUsername || data.username || '').trim();
+      const name = String(data.name || '').trim();
+      const password = String(data.password || '').trim();
+
+      const admins = loadAdminUsers();
+      const target = admins.find(a => (a.username || '').toLowerCase() === oldUsername.toLowerCase());
+      if (target) {
+        target.name = name;
+        if (newUsername) target.username = newUsername;
+        if (password) target.password = password;
+        saveAdminUsers(admins, `Updated admin user '${newUsername || oldUsername}'`);
+        return sendJson(res, 200, { success: true, message: `Admin user updated successfully!`, users: admins });
+      } else {
+        return sendJson(res, 404, { success: false, message: `Admin user '${oldUsername}' not found.` });
+      }
+    }
+
+    if (reqUrl === '/api/admin/users/delete') {
+      const username = String(data.username || '').trim();
+      const admins = loadAdminUsers();
+      const filtered = admins.filter(a => (a.username || '').toLowerCase() !== username.toLowerCase());
+      if (filtered.length === admins.length) {
+        return sendJson(res, 404, { success: false, message: `Admin user '${username}' not found.` });
+      }
+      saveAdminUsers(filtered, `Deleted admin user '${username}'`);
+      return sendJson(res, 200, { success: true, message: `Admin user '${username}' deleted.`, users: filtered });
+    }
+
+    // --- STUDENT USER MANAGEMENT ---
+    if (reqUrl === '/api/users/edit' || reqUrl === '/api/users/update' || reqUrl === '/api/student/users/edit') {
+      const oldUsername = String(data.oldUsername || data.username || '').trim();
+      const newUsername = String(data.newUsername || data.username || '').trim();
+      const name = String(data.name || '').trim();
+      const password = String(data.password || '').trim();
+
+      const students = loadStudentUsers();
+      const target = students.find(s => (s.username || '').toLowerCase() === oldUsername.toLowerCase());
+      if (target) {
+        target.name = name;
+        if (newUsername) target.username = newUsername;
+        if (password) target.password = password;
+        saveStudentUsers(students, `Updated student user '${newUsername || oldUsername}'`);
+        return sendJson(res, 200, { success: true, message: "Student user updated successfully!", users: students });
+      } else {
+        return sendJson(res, 404, { success: false, message: `Student user '${oldUsername}' not found.` });
+      }
+    }
+
+    if (reqUrl === '/api/users' || reqUrl === '/api/student/users') {
+      const username = String(data.username || '').trim();
+      const name = String(data.name || '').trim();
+      const password = String(data.password || '').trim();
+
+      if (!username || !name || !password) {
+        return sendJson(res, 400, { success: false, message: "Username, name, and password required." });
+      }
+
+      const students = loadStudentUsers();
+      if (students.some(s => (s.username || '').toLowerCase() === username.toLowerCase())) {
+        return sendJson(res, 400, { success: false, message: `Student user '${username}' already exists.` });
+      }
+
+      const newStudent = {
+        username,
+        name,
+        password,
+        role: "Student",
+        createdAt: new Date().toISOString()
+      };
+      students.push(newStudent);
+      if (saveStudentUsers(students, `Added student user '${username}'`)) {
+        return sendJson(res, 201, { success: true, message: "Student user added successfully to admin/users.json!", user: newStudent, users: students });
+      } else {
+        return sendJson(res, 500, { success: false, message: "Failed to save student user." });
+      }
+    }
+
+    if (reqUrl === '/api/users/delete') {
+      const username = String(data.username || '').trim();
+      const students = loadStudentUsers();
+      const filtered = students.filter(s => (s.username || '').toLowerCase() !== username.toLowerCase());
+      if (filtered.length === students.length) {
+        return sendJson(res, 404, { success: false, message: `Student user '${username}' not found.` });
+      }
+      saveStudentUsers(filtered, `Deleted student user '${username}'`);
+      return sendJson(res, 200, { success: true, message: `Student user '${username}' deleted.`, users: filtered });
+    }
+
+    if (reqUrl === '/api/login') {
+      const loginId = String(data.email || data.username || '').trim().toLowerCase();
+      const password = String(data.password || '');
+
+      if (!loginId || !password) {
+        return sendJson(res, 400, { success: false, message: "Please fill in all fields." });
+      }
+
+      const students = loadStudentUsers();
+      const matched = students.find(s => {
+        const uUser = String(s.username || '').toLowerCase();
+        const uName = String(s.name || '').toLowerCase();
+        return (loginId === uUser || loginId === uName || loginId.split('@')[0] === uUser) && String(s.password || '') === password;
+      });
+
+      if (matched) {
+        return sendJson(res, 200, {
+          success: true,
+          token: `student-token-${matched.username}`,
+          user: {
+            username: matched.username,
+            name: matched.name,
+            role: matched.role || "Student Member",
+            email: `${matched.username}@student.rangermate.edu`
+          }
+        });
+      } else {
+        return sendJson(res, 401, { success: false, message: "Invalid username or password." });
+      }
+    }
+
+    return sendJson(res, 404, { success: false, message: "Endpoint not found." });
+  }
+});
+
+function startServer(preferredPort = PORT) {
+  const candidatePorts = [preferredPort, 5060, 5061, 5062, 5063, 5050, 3000, 8080];
+  let portIndex = 0;
+
+  function tryBind() {
+    if (portIndex >= candidatePorts.length) {
+      console.error("[ERROR] Could not bind server to any candidate port.");
+      process.exit(1);
+    }
+    const currentPort = candidatePorts[portIndex];
+    server.listen(currentPort, '0.0.0.0', () => {
+      console.log(`\n=======================================================`);
+      console.log(`🟢 RangerMate Node.js Server ACTIVE on http://127.0.0.1:${currentPort}`);
+      console.log(`   👉 Admin Login:  http://127.0.0.1:${currentPort}/admin/login.html`);
+      console.log(`   👉 Admin Portal: http://127.0.0.1:${currentPort}/admin/`);
+      console.log(`   👉 Student Login:http://127.0.0.1:${currentPort}/login/`);
+      console.log(`   📁 Admin DB:    ${ADMIN_USERS_JSON_FILE}`);
+      console.log(`   📁 Student DB:  ${STUDENT_USERS_JSON_FILE}`);
+      console.log(`=======================================================\n`);
+    }).on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        portIndex++;
+        tryBind();
+      } else {
+        console.error("[SERVER ERROR]", err);
+      }
+    });
+  }
+
+  tryBind();
+}
+
+startServer();
